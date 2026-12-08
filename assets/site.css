@@ -489,3 +489,12 @@ body.bk-lock{overflow:hidden}
 h1:hover .o-ns::after,h2:hover .o-ns::after,.hero-t:hover .o-ns::after,.foot-big:hover .o-ns::after,.depth-l:hover .o-ns::after{transform:rotate(120deg)}
 .hero-t .o-ns::after{animation:ns-spin 30s linear infinite}
 @media (prefers-reduced-motion:reduce){.hero-t .o-ns::after{animation:none}}
+
+/* adinkra troca de cor a cada passada do mouse */
+.o-ns::after{background:var(--nc,var(--a))!important;transition:transform 1.2s var(--ease),background-color .35s}
+.ns{transition:background-color .35s,transform .8s var(--ease)}
+.brand .ns,.foot-sym .ns,.scroll-cue .ns{background:var(--nc,var(--a))}
+.bk-ns{background:var(--nc,currentColor)}
+.kick::before,.read::before,.ix-head .huge2 sup::before,.depth-l sup::before{background:var(--nc,var(--a));transition:background-color .35s}
+.o-ns,.ns,.kick,.read,.ix-head sup,.depth-l sup{cursor:default}
+a .o-ns,a .ns{cursor:pointer}
