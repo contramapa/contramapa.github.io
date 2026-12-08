@@ -27,7 +27,10 @@ def redes_html(cls):
         f'<li><a href="{u}" rel="me noopener" target="_blank">{_SV.format(i)}<span>{n}</span></a></li>' for n, u, i in REDES) + '</ul>'
 
 
-SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde'])
+# paleta: primárias, secundárias e terciárias (entre primária e secundária vizinhas na roda)
+CORES = ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde',
+         'vermelho-laranja', 'amarelo-laranja', 'amarelo-verde', 'azul-verde', 'azul-roxo', 'vermelho-roxo']
+SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in CORES)
 
 
 def page(file, title, search, color, body, current=None, lb=False):

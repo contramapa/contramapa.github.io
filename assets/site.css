@@ -1,6 +1,7 @@
 /* contramapa v3 · estilo editorial claro 🗺️ */
 :root{
   --azul:#2F6FDB;--vermelho:#E2402A;--amarelo:#F2C230;--laranja:#E5996B;--roxo:#8A5CC7;--verde:#3FA66B;
+  --vermelho-laranja:#E2633C;--amarelo-laranja:#EBA447;--amarelo-verde:#A2BF40;--azul-verde:#31949B;--azul-roxo:#5656D2;--vermelho-roxo:#C4458D;
   --bg:#EEEDE9;--paper:#F9F8F5;--ink:#161616;--mute:#66655F;--line:rgba(22,22,22,.14);
   --a:var(--azul);--pad:clamp(16px,3vw,40px);--r:14px;
   --serif:"Lora",Georgia,serif;--sans:"Work Sans",system-ui,sans-serif;--lab:"graphie","Work Sans",system-ui,sans-serif;
@@ -8,6 +9,7 @@
 }
 .c-azul{--a:var(--azul)}.c-vermelho{--a:var(--vermelho)}.c-amarelo{--a:var(--amarelo)}
 .c-laranja{--a:var(--laranja)}.c-roxo{--a:var(--roxo)}.c-verde{--a:var(--verde)}
+.c-vermelho-laranja{--a:var(--vermelho-laranja)}.c-amarelo-laranja{--a:var(--amarelo-laranja)}.c-amarelo-verde{--a:var(--amarelo-verde)}.c-azul-verde{--a:var(--azul-verde)}.c-azul-roxo{--a:var(--azul-roxo)}.c-vermelho-roxo{--a:var(--vermelho-roxo)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:hidden}
@@ -516,13 +518,19 @@ a .o-ns,a .ns{cursor:pointer}
 .c-laranja{--a-on:var(--ink);--a-tx:#A9521E}
 .c-roxo{--a-on:#fff;--a-tx:#8251C3}
 .c-verde{--a-on:var(--ink);--a-tx:#2D784D}
+.c-vermelho-laranja{--a-on:var(--ink);--a-tx:#BC421C}
+.c-amarelo-laranja{--a-on:var(--ink);--a-tx:#985D10}
+.c-amarelo-verde{--a-on:var(--ink);--a-tx:#607126}
+.c-azul-verde{--a-on:var(--ink);--a-tx:#27757B}
+.c-azul-roxo{--a-on:#fff;--a-tx:#5656D2}
+.c-vermelho-roxo{--a-on:#fff;--a-tx:#B73A81}
 .pill-a,.c-amarelo .pill-a{color:var(--a-on)}
 .c-vermelho .pill-a{background:#CA301C}
 .redes a:hover,.redes a:focus-visible,.c-amarelo .redes a:hover,.c-amarelo .redes a:focus-visible{color:var(--a-on)}
 .c-vermelho .redes a:hover,.c-vermelho .redes a:focus-visible{background:#CA301C;border-color:#CA301C}
 .tl-row.on .tl-y,.ix-go{color:var(--a-tx)}
-[style*="--laranja"].tile,[style*="--verde"].tile{color:var(--ink)}
-[style*="--c:var(--laranja)"].bk-cor .bk-sp,[style*="--c:var(--verde)"].bk-cor .bk-sp{color:var(--ink)}
+[style*="--laranja"].tile,[style*="--verde"].tile,[style*="--vermelho-laranja)"].tile,[style*="--amarelo-laranja)"].tile,[style*="--amarelo-verde)"].tile,[style*="--azul-verde)"].tile{color:var(--ink)}
+[style*="--c:var(--laranja)"].bk-cor .bk-sp,[style*="--c:var(--verde)"].bk-cor .bk-sp,[style*="--c:var(--vermelho-laranja)"].bk-cor .bk-sp,[style*="--c:var(--amarelo-laranja)"].bk-cor .bk-sp,[style*="--c:var(--amarelo-verde)"].bk-cor .bk-sp,[style*="--c:var(--azul-verde)"].bk-cor .bk-sp{color:var(--ink)}
 [style*="--c:var(--vermelho)"].bk-cor .bk-sp{background:#CA301C}
 
 /* destaque: artigo novo no SpatialNode 📰 */
