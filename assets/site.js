@@ -110,7 +110,7 @@
       timer = setTimeout(() => {
         ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`); fit();
         const x = tex || { tx: BASE_TX };
-        ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile);
+        ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile); ht.classList.toggle('is-base', t === base);
         ht.classList.remove('out');
       }, reduce ? 0 : 220);
     };
