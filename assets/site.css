@@ -480,3 +480,12 @@ body.bk-lock{overflow:hidden}
 .sh-row{background:radial-gradient(circle at 98% 40%,transparent 0 0)}
 @media (prefers-reduced-motion:reduce){.ns-spin,.bk-ns{animation:none}}
 .sig{text-transform:none!important;letter-spacing:.01em}
+
+/* letra O trocada pelo Ananse Ntontan nos títulos grandes */
+.o-ns{position:relative;display:inline-block;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.o-ns::after{content:"";position:absolute;left:50%;top:50%;width:.74em;height:.74em;translate:-50% -38%;background:var(--a);
+  -webkit-mask:url(ananse.svg) center/contain no-repeat;mask:url(ananse.svg) center/contain no-repeat;transition:transform 1.2s var(--ease)}
+.foot-big .o-ns::after{background:var(--a)}
+h1:hover .o-ns::after,h2:hover .o-ns::after,.hero-t:hover .o-ns::after,.foot-big:hover .o-ns::after,.depth-l:hover .o-ns::after{transform:rotate(120deg)}
+.hero-t .o-ns::after{animation:ns-spin 30s linear infinite}
+@media (prefers-reduced-motion:reduce){.hero-t .o-ns::after{animation:none}}

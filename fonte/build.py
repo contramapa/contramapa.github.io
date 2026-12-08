@@ -44,7 +44,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 {body}
 </main>
 <footer class="foot">
-  <p class="foot-big"><i class="ns ns-spin" aria-hidden="true"></i>Territoriar</p>
+  <p class="foot-big">Territ<span class="o-ns">o</span>riar</p>
   <p class="foot-sym lab"><i class="ns" aria-hidden="true"></i>Ananse Ntontan, a teia de Ananse: símbolo adinkra da sabedoria, da criatividade e das tramas que ligam lugares e pessoas.</p>
   <div class="foot-row lab">
     <span>Mapas e pensamentos territoriais de <span class="sig">lu(i)z dosanjos</span></span>
@@ -133,10 +133,16 @@ def of_rows(start=1, tags=True):
                    for i, o in enumerate(OFICINAS, start))
 
 
+
+import re as _re
+def osw(t):
+    """Troca o primeiro 'o' do título pelo Ananse Ntontan (a letra fica para leitores de tela e para o espaçamento)."""
+    return _re.sub(r'([oO])', r'<span class="o-ns">\1</span>', t, count=1)
+
 def head(kick, title, lede, count=None):
     sup = f'<sup>({count:02d})</sup>' if count is not None else ''
     return (f'<section class="phead"><p class="lab kick rv">{kick}</p>'
-            f'<h1 class="huge rv"><span class="ovh">{title}</span>{sup}</h1>'
+            f'<h1 class="huge rv"><span class="ovh">{osw(title)}</span>{sup}</h1>'
             f'<p class="lede rv">{lede}</p></section>')
 
 
@@ -225,7 +231,7 @@ colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})"
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
   <div class="colagem">{colagem}</div>
-  <h1 class="hero-t" aria-label="Territoriar"><span id="hero-t">Territoriar</span></h1>
+  <h1 class="hero-t" aria-label="Territoriar"><span id="hero-t">Territ<span class="o-ns">o</span>riar</span></h1>
   <div class="hero-f lab">
     <span>Mapas e pensamentos territoriais</span>
     <span><span class="sig">lu(i)z dosanjos</span> · Salvador e São Paulo</span>
@@ -236,7 +242,7 @@ index = f'''<section class="hero">
 <section class="depth" aria-label="Mostra de trabalhos">
   <div class="depth-pin">
     <div class="scene">{depth}</div>
-    <p class="depth-l"><span>Mostra</span><sup>({len(DEPTH):02d})</sup></p>
+    <p class="depth-l"><span>M<span class="o-ns">o</span>stra</span><sup>({len(DEPTH):02d})</sup></p>
     <p class="depth-r lab">Mapas, cadernos e cores do Territoriar.<br>Role para atravessar.</p>
   </div>
 </section>
@@ -293,7 +299,7 @@ ed = ''.join(f'<figure class="ed-fig" id="{mid}" data-title="{t}" data-k="{k}">'
              for i, (mid, t, k) in enumerate(PLATES))
 serie = f'''<section class="phead">
   <p class="lab kick rv">Série 1 · Economia urbana e relações raciais</p>
-  <h1 class="huge-s rv">O circuito inferior da economia urbana da Zona Leste</h1>
+  <h1 class="huge-s rv"><span class="o-ns">O</span> circuito inferior da economia urbana da Zona Leste</h1>
   <p class="lede rv">Onze mapas sobre como a periferização paulistana marca os usos do território. A leitura parte da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais em São Paulo.</p>
   <dl class="facts rv">
     <div><dt class="lab">Origem</dt><dd>Iniciação científica, UFABC, 2021 a 2022</dd></div>
@@ -351,7 +357,7 @@ serie = f'''<section class="phead">
 </section>
 
 <section class="campo" id="campo">
-  <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataforma</h2></div>
+  <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataf<span class="o-ns">o</span>rma</h2></div>
   <div class="campo-g">
     <figure class="campo-v rv"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
     <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
