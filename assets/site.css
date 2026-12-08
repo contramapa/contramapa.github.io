@@ -287,3 +287,25 @@ a:focus-visible,button:focus-visible,.plate:focus-visible{outline:2px solid var(
 .dc:hover .dc-cap,.dc:focus-visible .dc-cap{opacity:1;translate:0 0}
 .scene.hov .dc:not(:hover){opacity:.55!important}
 .scene{pointer-events:none}.dc{pointer-events:auto}
+
+/* índice v2: título ao lado da imagem, sem sobrepor */
+.ix-row{grid-template-columns:minmax(0,1.25fr) auto minmax(0,.6fr);align-items:stretch}
+.ix-side{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:2px 0 4px;min-width:0}
+.ix-l{color:var(--mute);display:flex;gap:12px}
+.ix-l .ix-n{position:static;font-weight:500;color:var(--ink)}
+.ix-name{position:relative;inset:auto;display:block;mix-blend-mode:normal;opacity:1;padding:0;text-align:left;white-space:normal;
+  font:500 clamp(28px,3.6vw,60px)/1 var(--serif);letter-spacing:-.025em;color:color-mix(in srgb,var(--ink) calc(25% + 75%*var(--k)),var(--bg));
+  transform:translateX(calc(-24px*(1 - var(--k))));transition:color .2s}
+.ix-name>span{background:linear-gradient(var(--a),var(--a)) 0 100%/calc(100%*var(--k)) 3px no-repeat;padding-bottom:.08em}
+.ix-go{color:var(--a);opacity:var(--k);transform:translateY(calc(8px*(1 - var(--k))))}
+.ix-row:hover .ix-name{color:var(--ink);transform:none}
+.ix-row:hover .ix-name>span{background-size:100% 3px}
+.ix-row:hover .ix-go{opacity:1;transform:none}
+.ix-r{align-self:start}
+.ix-m{align-self:center}
+@media (max-width:900px){
+  .ix-row{grid-template-columns:1fr}
+  .ix-name{font-size:28px;transform:none;color:var(--ink)}
+  .ix-name>span{background-size:100% 3px}
+  .ix-go{opacity:1;transform:none}
+}
