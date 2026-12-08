@@ -108,7 +108,7 @@
       if (t === cur) return; cur = t; clearTimeout(timer);
       ht.classList.add('out');
       timer = setTimeout(() => {
-        ht.textContent = t; fit();
+        ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`); fit();
         const x = tex || { tx: BASE_TX };
         ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile);
         ht.classList.remove('out');
