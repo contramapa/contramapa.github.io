@@ -1,4 +1,4 @@
-/* Territoriar v3 · estilo editorial claro 🗺️ */
+/* contramapa v3 · estilo editorial claro 🗺️ */
 :root{
   --azul:#2F6FDB;--vermelho:#E2402A;--amarelo:#F2C230;--laranja:#E5996B;--roxo:#8A5CC7;--verde:#3FA66B;
   --bg:#EEEDE9;--paper:#F9F8F5;--ink:#161616;--mute:#6D6C68;--line:rgba(22,22,22,.14);
@@ -459,7 +459,7 @@ body.bk-lock{overflow:hidden}
 @keyframes wipe{from{clip-path:inset(50% 50% 50% 50%)}to{clip-path:inset(0)}}
 @media (max-width:900px){.colagem{justify-content:flex-start;overflow-x:auto;height:200px}.cx:nth-child(n+5){display:none}}
 
-/* ── Ananse Ntontan (adinkra): símbolo do Territoriar ── */
+/* ── Ananse Ntontan (adinkra): símbolo do contramapa ── */
 .ns{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:url(ananse.svg) center/contain no-repeat;mask:url(ananse.svg) center/contain no-repeat;vertical-align:-.12em}
 .brand .ns{width:16px;height:16px;border-radius:0;background:var(--a);transition:transform .8s var(--ease)}
 .brand:hover .ns{transform:rotate(60deg)}
