@@ -250,6 +250,7 @@ COLAGEM = [  # recorte, cor do duotone, destino, rótulo, altura relativa
 colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})" aria-label="{t}"><img class="cx-g" src="img/colagem/{k}-g.webp" alt="" loading="eager">'
                   f'<span class="cx-w"><img class="cx-d" src="img/colagem/{k}-d.webp" alt=""></span><span class="cx-cap lab">{t}</span></a>' for k, c, h, t, a in COLAGEM)
 
+ARTIGO = 'https://spatialnode.net/articles/o-que-a-economia-urbana-esconde-a-zona-leste-expoe76da66'
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
   <div class="colagem">{colagem}</div>
@@ -258,6 +259,16 @@ index = f'''<section class="hero">
     <span>Mapas e pensamentos territoriais</span>
     <span><span class="sig">lu(i)z dosanjos</span> · Salvador e São Paulo</span>
     <span class="scroll-cue"><i class="ns ns-spin" aria-hidden="true"></i>Rolar</span>
+  </div>
+</section>
+
+<section class="novo c-azul" aria-labelledby="novo-t">
+  <a class="novo-m rv" href="{ARTIGO}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/artigo-spatialnode.webp" alt="" width="900" height="540" loading="lazy"></a>
+  <div class="novo-x">
+    <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Novo · Artigo no SpatialNode · Série 1</p>
+    <h2 class="novo-t rv" id="novo-t">O que a economia urbana esconde, a Zona Leste expõe</h2>
+    <p class="novo-l rv">Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?</p>
+    <div class="novo-a rv"><a class="pill-a" href="{ARTIGO}" target="_blank" rel="noopener">Ler o artigo ↗</a><a class="novo-s" href="serie-circuito-inferior.html">Ver os mapas da série</a></div>
   </div>
 </section>
 
