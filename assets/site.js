@@ -180,3 +180,12 @@
   }));
   document.querySelectorAll('video').forEach(v => vo.observe(v));
 }
+
+/* mostra: ao passar o mouse num cartão, os outros recuam */
+{
+  const scene = document.querySelector('.scene');
+  if (scene) scene.querySelectorAll('.dc').forEach(d => {
+    d.addEventListener('mouseenter', () => scene.classList.add('hov'));
+    d.addEventListener('mouseleave', () => scene.classList.remove('hov'));
+  });
+}
