@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Gera as páginas do site Territoriar (v3, estilo editorial claro). 🗺️"""
+"""Gera as páginas do site contramapa (v3, estilo editorial claro). 🗺️"""
 import pathlib, html
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
 NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'Oficinas'),
        ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
-IG = 'https://www.instagram.com/territoriar/'
+IG = 'https://www.instagram.com/territoriar/'  # trocar quando o @ mudar
+IG_AT = '@territoriar'
 SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde'])
 
 
@@ -21,7 +22,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="claude:search" content="{html.escape(search)}">
-<meta name="description" content="Territoriar: mapas e pensamentos territoriais de Luiz Felipe dos Anjos.">
+<meta name="description" content="contramapa: mapas e pensamentos territoriais de Luiz Felipe dos Anjos.">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +36,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 </head>
 <body class="c-{color}">
 <header class="top">
-  <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>Territoriar</a>
+  <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>contramapa</a>
   <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
   <a class="pill-a" href="{IG}">Instagram</a>
@@ -44,12 +45,12 @@ def page(file, title, search, color, body, current=None, lb=False):
 {body}
 </main>
 <footer class="foot">
-  <p class="foot-big">Territ<span class="o-ns">o</span>riar</p>
+  <p class="foot-big">c<span class="o-ns">o</span>ntramapa</p>
   <p class="foot-sym lab"><i class="ns" aria-hidden="true"></i>Ananse Ntontan, a teia de Ananse: símbolo adinkra da sabedoria, da criatividade e das tramas que ligam lugares e pessoas.</p>
   <div class="foot-row lab">
     <span>Mapas e pensamentos territoriais de <span class="sig">lu(i)z dosanjos</span></span>
     <span class="sw" aria-hidden="true">{SW}</span>
-    <a href="{IG}">@territoriar</a>
+    <a href="{IG}">{IG_AT}</a>
   </div>
 </footer>
 {dialog}
@@ -175,8 +176,8 @@ BOOK_HTML = f'''<div class="book" id="book" hidden>
       <a class="pill-a bk-go" id="bk-go" href="#">Abrir</a>
     </div>
     <div class="bk-cover">
-      <div class="bk-front"><span class="lab">Territoriar · livreto</span><i class="ns bk-ns" aria-hidden="true"></i><b id="bk-n"></b><span class="bk-ct" id="bk-ct"></span></div>
-      <div class="bk-back bk-page bk-l"><div class="bk-media" id="bk-media"></div><span class="lab bk-fol">Territoriar</span></div>
+      <div class="bk-front"><span class="lab"><span class="nm">contramapa</span> · livreto</span><i class="ns bk-ns" aria-hidden="true"></i><b id="bk-n"></b><span class="bk-ct" id="bk-ct"></span></div>
+      <div class="bk-back bk-page bk-l"><div class="bk-media" id="bk-media"></div><span class="lab bk-fol"><span class="nm">contramapa</span></span></div>
     </div>
   </div>
   <button class="lb-close bk-x" type="button" data-close>Fechar</button>
@@ -204,7 +205,7 @@ strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for 
 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
-    (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o Territoriar'),
+    (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o contramapa'),
     (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-alta")}</span>', 'serie-circuito-inferior.html#empregos-alta', 'Empregos de alta escolaridade'),
     (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>', 'serie-circuito-inferior.html', 'Série 1'),
     (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras-90")}</span>', 'serie-circuito-inferior.html#acesso-negras-90', 'Pessoas negras em 90 min'),
@@ -231,7 +232,7 @@ colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})"
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
   <div class="colagem">{colagem}</div>
-  <h1 class="hero-t" aria-label="Territoriar"><span id="hero-t">Territ<span class="o-ns">o</span>riar</span></h1>
+  <h1 class="hero-t" aria-label="contramapa"><span id="hero-t" class="is-base">c<span class="o-ns">o</span>ntramapa</span></h1>
   <div class="hero-f lab">
     <span>Mapas e pensamentos territoriais</span>
     <span><span class="sig">lu(i)z dosanjos</span> · Salvador e São Paulo</span>
@@ -243,7 +244,7 @@ index = f'''<section class="hero">
   <div class="depth-pin">
     <div class="scene">{depth}</div>
     <p class="depth-l"><span>M<span class="o-ns">o</span>stra</span><sup>({len(DEPTH):02d})</sup></p>
-    <p class="depth-r lab">Mapas, cadernos e cores do Territoriar.<br>Role para atravessar.</p>
+    <p class="depth-r lab">Mapas, cadernos e cores do <span class="nm">contramapa</span>.<br>Role para atravessar.</p>
   </div>
 </section>
 
@@ -267,7 +268,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + BOOK_HTML
-page('index.html', 'Territoriar', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS)) + f'''
@@ -279,7 +280,7 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
   <div class="ix" id="mlist">{map_rows()}</div>
   <p class="note">Quando entrarem mapas de outras pesquisas (Itaquera, Maricá, Taboão da Serra, Tocantins), eles aparecem aqui com novos filtros.</p>
 </section>'''
-page('mapas.html', 'Mapas · Territoriar', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
+page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
 
 # ═════════ Séries ═════════
 NEXT = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
@@ -289,7 +290,7 @@ series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fot
   <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t}</li>' for i, t in enumerate(NEXT, 2))}</ul>
   <p class="note">Lista provisória, a partir do material da graduação. A ordem ainda será decidida.</p></div>
 </section>'''
-page('series.html', 'Séries · Territoriar', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
+page('series.html', 'Séries · contramapa', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
 # ═════════ Série 1 ═════════
 PLATES = [(m['id'], m['t'], {'raca': 'Prancha 1 · Raça', 'empregos': 'Prancha 2 · Empregos', 'acesso': 'Prancha 3 · Quem chega'}[m['g']]) for m in MAPS]
@@ -377,7 +378,7 @@ serie = f'''<section class="phead">
   </ol>
   <p class="note">Rascunho: os textos de leitura de cada prancha descrevem o que os mapas mostram e ainda serão revistos pelo autor.</p>
 </section>'''
-page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'azul', serie, current='series.html', lb=True)
+page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · contramapa', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'azul', serie, current='series.html', lb=True)
 
 # ═════════ Oficinas ═════════
 
@@ -484,14 +485,14 @@ oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy b
   </div>
   <div class="ofs" id="olist">{orows}</div>
 </section>'''
-page('oficinas.html', 'Oficinas · Territoriar', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas, lb=True)
+page('oficinas.html', 'Oficinas · contramapa', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas, lb=True)
 
 # ═════════ Reflexões ═════════
 reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''
 <section class="ix-wrap">
   <div class="soon rv"><p class="lab">Primeiro ensaio em breve</p>
   <p class="big-quote">Os textos saem primeiro no Instagram, às quintas, 19h20, e ficam arquivados aqui.</p>
-  <p class="mute">Enquanto isso, acompanhe em <a href="{IG}">@territoriar</a>.</p></div>
+  <p class="mute">Enquanto isso, acompanhe em <a href="{IG}">{IG_AT}</a>.</p></div>
   <div class="cal">
     <div class="rv"><p class="lab">01 · Mapa</p><p>A prancha principal, com fonte e legenda.</p></div>
     <div class="rv"><p class="lab">02 · Texto</p><p>Um ensaio curto, de leitura em cinco minutos.</p></div>
@@ -499,7 +500,7 @@ reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas
     <div class="rv"><p class="lab">04 · Série</p><p>Link para a pesquisa completa de onde o mapa veio.</p></div>
   </div>
 </section>'''
-page('reflexoes.html', 'Reflexões · Territoriar', 'Seção de ensaios curtos que acompanham os mapas, ainda sem textos publicados, com um aviso do primeiro ensaio e o formato de cada publicação.', 'roxo', reflexoes)
+page('reflexoes.html', 'Reflexões · contramapa', 'Seção de ensaios curtos que acompanham os mapas, ainda sem textos publicados, com um aviso do primeiro ensaio e o formato de cada publicação.', 'roxo', reflexoes)
 
 # ═════════ Sobre (linha do tempo da formação) ═════════
 TL = [  # ano (2 dígitos), texto, detalhe, mídia opcional
@@ -536,9 +537,9 @@ sobre = head('Quem faz', 'Luiz Felipe dos Anjos', 'Planejamento territorial, geo
 </section>
 
 <section class="about-strip">
-  <p class="lab rv">Por que Territoriar</p>
-  <p class="big-quote rv">Territoriar é tratar o território como ação: algo que se faz, se disputa e se desfaz. A página junta os mapas que produzo em pesquisa com o que fica de fora deles.</p>
-  <p class="note rv">Texto “Por que Territoriar” é uma proposta, para você reescrever.</p>
+  <p class="lab rv">Por que contramapa</p>
+  <p class="big-quote rv">Um contramapa lê o território pelo avesso do mapa oficial: mostra quem fica de fora, o que não entra na legenda e o que se disputa no chão. A página junta os mapas que produzo em pesquisa com o que fica de fora deles.</p>
+  <p class="note rv">Texto “Por que contramapa” é uma proposta, para você reescrever.</p>
 </section>'''
-page('sobre.html', 'Sobre · Territoriar', 'Página de apresentação do autor com biografia, filiações e uma linha do tempo da formação acadêmica em que o século fica fixo e os anos grandes passam ao rolar.', 'verde', sobre)
+page('sobre.html', 'Sobre · contramapa', 'Página de apresentação do autor com biografia, filiações e uma linha do tempo da formação acadêmica em que o século fica fixo e os anos grandes passam ao rolar.', 'verde', sobre)
 print('🏁 site gerado')
