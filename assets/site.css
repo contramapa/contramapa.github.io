@@ -364,3 +364,12 @@ body.bk-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .book-obj,.bk-cover,.bk-r>*,.book-bg{transition:none!important}
 }
+
+/* título gigante recortado com mapa por dentro */
+.hero-t{font-weight:600}
+.hero-t span{--tx:url(../img/tx-raca-negra.webp);--bx:50%;--by:40%;
+  background:var(--tx) var(--bx) var(--by)/115% auto no-repeat,var(--ink);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  transition:opacity .35s,filter .35s,transform .45s var(--ease),background-position 1.2s var(--ease)}
+.hero-t span.tile-tx{background-size:100% 100%}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.hero-t span{color:var(--ink);-webkit-text-fill-color:var(--ink)}}

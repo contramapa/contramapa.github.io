@@ -40,24 +40,28 @@
   /* comparador pessoas negras x brancas (página da série) */
   const cmpImg = document.getElementById('cmp-img');
   if (cmpImg) {
-    const sets = {
-      negras: { src: 'img/acesso-negras.webp', alt: 'Três mapas de São Paulo em grade hexagonal, em tons de vermelho, com a quantidade de pessoas negras que chegam a cada hexágono em 30, 60 e 90 minutos de transporte público. Em 30 minutos quase tudo fica nas faixas baixas; em 90 minutos o centro chega ao vermelho escuro.', cap: 'Pessoas negras (x1000): de 0 a 100 até 2.500 a 4.000', read: 'Mesmo com 90 minutos de viagem, as faixas mais altas (2,5 a 4 milhões de pessoas negras) aparecem só num núcleo estreito do centro e nos eixos de trilho. Em 30 minutos, quase todo o município fica abaixo de 100 mil.' },
-      brancas: { src: 'img/acesso-brancas.webp', alt: 'Três mapas de São Paulo em grade hexagonal, em tons de azul, com a quantidade de pessoas brancas que chegam a cada hexágono em 30, 60 e 90 minutos de transporte público. Em 90 minutos uma grande mancha azul escura cobre o centro expandido.', cap: 'Pessoas brancas (x1000): de 0 a 100 até 4.000 a 6.500', read: 'A escala vai mais longe: até 6,5 milhões de pessoas brancas. Em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.' }
-    };
     const cap = document.getElementById('cmp-cap');
     const read = document.getElementById('cmp-read');
     const plate = cmpImg.closest('.plate');
-    const btns = [...document.querySelectorAll('.seg button')];
-    const show = k => {
-      const s = sets[k];
-      cmpImg.src = s.src; cmpImg.alt = s.alt; plate.dataset.src = s.src;
-      cap.innerHTML = '<b>Escala</b><span></span>';
-      cap.querySelector('span').textContent = s.cap;
-      read.textContent = s.read;
-      btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+    const pops = [...document.querySelectorAll('.seg [data-k]')];
+    const tms = [...document.querySelectorAll('.seg [data-tm]')];
+    const st = { k: 'negras', tm: '90' };
+    const txt = {
+      negras: 'Com a mesma escala dos mapas de pessoas brancas, as faixas mais altas de pessoas negras ficam restritas a um núcleo estreito do centro e aos eixos de trilho, mesmo em 90 minutos.',
+      brancas: 'Na mesma escala, a mancha de pessoas brancas cresce mais rápido: em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.'
     };
-    btns.forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
-    show('negras');
+    const show = () => {
+      const id = `acesso-${st.k}-${st.tm}`, src = `img/${id}.webp`;
+      cmpImg.src = src; plate.dataset.src = src;
+      cmpImg.alt = `Mapa de São Paulo em grade hexagonal com a quantidade de pessoas ${st.k} que chegam a cada hexágono em até ${st.tm} minutos de transporte público, em tons de azul.`;
+      cap.textContent = `Pessoas ${st.k} · até ${st.tm} minutos · escala de até 100 mil a 6,5 milhões`;
+      read.textContent = txt[st.k];
+      pops.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === st.k)));
+      tms.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tm === st.tm)));
+    };
+    pops.forEach(b => b.addEventListener('click', () => { st.k = b.dataset.k; show(); }));
+    tms.forEach(b => b.addEventListener('click', () => { st.tm = b.dataset.tm; show(); }));
+    show();
   }
 }
 
@@ -88,16 +92,39 @@
       const max = h1.clientWidth * .94, w = ht.scrollWidth;
       if (w > max) ht.style.fontSize = (parseFloat(getComputedStyle(h1).fontSize) * max / w) + 'px';
     };
-    const set = (t, dim) => {
+    const BASE_TX = `url(${new URL('img/tx-raca-negra.webp', location.href).href})`;
+    const texOf = st => {
+      const img = st.querySelector('img:not(.paper img)');
+      const tile = st.querySelector('.tile');
+      if (tile) return { tx: `linear-gradient(120deg, ${getComputedStyle(tile).backgroundColor}, ${getComputedStyle(tile).backgroundColor} 55%, #161616)`, tile: true };
+      if (img && !st.querySelector('.paper')) return { tx: `url(${new URL(img.getAttribute('src').replace('img/', 'img/tx-').replace('-p.webp', '.webp'), location.href).href})` };
+      return { tx: BASE_TX };
+    };
+    const set = (t, tex) => {
       if (t === cur) return; cur = t; clearTimeout(timer);
       ht.classList.add('out');
-      timer = setTimeout(() => { ht.textContent = t; ht.classList.toggle('dim', !!dim); fit(); ht.classList.remove('out'); }, reduce ? 0 : 220);
+      timer = setTimeout(() => {
+        ht.textContent = t; fit();
+        const x = tex || { tx: BASE_TX };
+        ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile);
+        ht.classList.remove('out');
+      }, reduce ? 0 : 220);
     };
+    ht.style.setProperty('--tx', BASE_TX);
     document.querySelectorAll('.st').forEach(st => {
-      st.addEventListener('mouseenter', () => set(st.dataset.name));
-      st.addEventListener('focus', () => set(st.dataset.name));
+      st.addEventListener('mouseenter', () => set(st.dataset.name, texOf(st)));
+      st.addEventListener('focus', () => set(st.dataset.name, texOf(st)));
     });
     document.querySelector('.strip').addEventListener('mouseleave', () => set(base));
+    /* o mapa dentro das letras acompanha o mouse */
+    if (!reduce) {
+      const hero = document.querySelector('.hero');
+      hero.addEventListener('mousemove', e => {
+        const r = hero.getBoundingClientRect();
+        ht.style.setProperty('--bx', (20 + 60 * (e.clientX - r.left) / r.width).toFixed(1) + '%');
+        ht.style.setProperty('--by', (15 + 60 * (e.clientY - r.top) / r.height).toFixed(1) + '%');
+      });
+    }
     addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); fit();
   }
 
