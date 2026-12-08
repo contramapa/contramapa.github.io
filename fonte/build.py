@@ -350,11 +350,67 @@ serie = f'''<section class="phead">
 page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'vermelho', serie, current='series.html', lb=True)
 
 # ═════════ Oficinas ═════════
+
+# ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
+OF_GAL = {
+    'arqc1820261': ('arqc18', [
+        ('roteiro', 'Ananse Ntontan', 'Ananse Ntontan', 1242, 1755)]),
+    'opgm20233': ('opgm', [
+        ('macrozoneamento-rmm', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('sociodemografico-2', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('sociodemografico', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('capa-diagnostico', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1013),
+        ('capa-macrozoneamento', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1013)]),
+    'opu20232': ('opu', [
+        ('sintese', 'Mapa-síntese', 'Ananse Ntontan', 1800, 1272),
+        ('proposta-zoneamento', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('proposta-zoneamento-2', 'Zoneamento especial', 'Ananse Ntontan', 1800, 1272),
+        ('ambiente-urbano-4', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('ipvs-2010-10', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('ambiente-urbano', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('vetores-expansao-adensamento-7', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('uso-cobertura-solo-6', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('od', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272)]),
+    'opapir20231': ('opapir', [
+        ('capa-policy-brief', 'Policy brief nº 4', 'Ananse Ntontan', 1240, 1755),
+        ('sintese', 'Mapa-síntese', 'Ananse Ntontan', 1800, 1272),
+        ('mancha-urbana-2023', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('uso-cobertura-solo', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('cenario-inercial', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('cenario-propositivo', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('perfil-sociodemografico', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('perfil-sociodemografico-7-7', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('perfil-sociodemografico-3', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272)]),
+    'opmmr20223': ('opmmr', [
+        ('populacao-negra-total', 'População negra', 'Ananse Ntontan', 1800, 1273),
+        ('populacao-indigena-total', 'População indígena', 'Ananse Ntontan', 1800, 1273),
+        ('territorios-indigena-quilombola-2', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('territorios-indigena-quilombola', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('idhm', 'IDHM 2010', 'Ananse Ntontan', 1800, 1272),
+        ('indice-theil', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
+        ('socioeconomico-5', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1273),
+        ('densidade-demografica-2010', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1273),
+        ('homicidio', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1273)]),
+}
+
+
+def of_gal(oid):
+    if oid not in OF_GAL:
+        return ''
+    pasta, items = OF_GAL[oid]
+    figs = ''.join(
+        f'<figure class="og-i"><div class="plate" role="button" tabindex="0" data-src="img/oficinas/{pasta}/{f}.webp" aria-label="Ampliar: {html.escape(t)}">'
+        f'<img src="img/oficinas/{pasta}/{f}-p.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
+        f'<figcaption class="lab"><b>{n:02d}</b> {html.escape(t)}</figcaption></figure>'
+        for n, (f, t, a, w, h) in enumerate(items, 1))
+    return f'<div class="og"><p class="lab og-h">Trabalhos · {len(items):02d} <span class="mute">clique para ampliar</span></p><div class="og-row">{figs}</div></div>'
+
 orows = ''.join(
     f'<article class="of rv" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
     f'<div class="of-tile">{tile(o[2], o[8])}</div>'
     f'<div class="of-a"><p class="lab">{o[0]} · {o[4]}</p><h3>{o[1]}</h3><p class="mute">{o[3]}</p></div>'
-    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div></article>' for o in OFICINAS)
+    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
+    f'{of_gal(o[2].lower() + o[0].replace(".", ""))}</article>' for o in OFICINAS)
 oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).', len(OFICINAS)) + f'''
 <section class="ix-wrap">
   <div class="chips" data-for="olist" data-count="ocount" role="group" aria-label="Filtrar por instituição">
@@ -363,7 +419,7 @@ oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy b
   </div>
   <div class="ofs" id="olist">{orows}</div>
 </section>'''
-page('oficinas.html', 'Oficinas · Territoriar', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas)
+page('oficinas.html', 'Oficinas · Territoriar', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas, lb=True)
 
 # ═════════ Reflexões ═════════
 reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''
