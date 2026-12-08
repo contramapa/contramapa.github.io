@@ -58,8 +58,8 @@ def page(file, title, search, color, body, current=None, lb=False):
 
 
 MAPS = [
-    dict(id='raca-distritos', short='Raça', ix='Branca e negra', t='População branca e negra por distrito', d='Proporção de população branca e negra (pretos e pardos) nos 96 distritos do município de São Paulo.', f='IBGE, Censo 2010', ano='2022', tags='raca', w=2400, h=1697,
-         alt='Dois mapas do município de São Paulo por distrito. À esquerda, em azul, a proporção de população branca, mais alta no centro expandido e no sudoeste. À direita, em vermelho, a proporção de população negra, mais alta nos extremos leste, sul e norte.'),
+    dict(id='raca-negra', short='Raça', ix='Onde vive', t='Onde vive a população negra paulistana', d='Proporção de pessoas pretas e pardas nos 96 distritos do município de São Paulo, com a Zona Leste em destaque, sobre imagem de satélite em preto e branco.', f='IBGE, Censo 2010', ano='2022', tags='raca', w=1275, h=1594,
+         alt='Mapa do município de São Paulo por distrito sobre imagem de satélite em preto e branco, com a proporção de pessoas pretas e pardas em tons de vermelho. As faixas mais altas, de 40 a 60%, ficam nos extremos leste, sul e norte; a Zona Leste aparece contornada em preto.'),
     dict(id='empregos-60min', short='Empregos', ix='Empregos em 60 min', t='Empregos alcançáveis em 60 minutos', d='Vínculos formais de baixa, média e alta escolaridade que se alcançam em até uma hora de transporte público, em grade hexagonal.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='mobilidade', w=2400, h=2057,
          alt='Três mapas de São Paulo em grade hexagonal com empregos de baixa, média e alta escolaridade acessíveis em até 60 minutos de transporte público. As cores fortes aparecem só no centro e ao longo dos eixos de transporte.'),
     dict(id='acesso-negras', short='Quem chega', ix='Quem chega: negras', t='Quem chega: pessoas negras', d='Quantas pessoas negras alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade', w=2400, h=2057,
@@ -127,13 +127,13 @@ def head(kick, title, lede, count=None):
 
 # ═════════ Início ═════════
 STRIP = [
-    ('Raça', mimg('raca-distritos', '20% 50%'), 'serie-circuito-inferior.html#raca-distritos', 'w2'),
+    ('Raça', mimg('raca-negra', '50% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
     ('Maceió', tile('OPGM', 'azul'), 'oficinas.html', 'w1'),
     ('Empregos', mimg('empregos-60min', '15% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
     ('Caderno', ms('o-que-e-tudo', 'Recorte manuscrito do caderno de campo.'), 'sobre.html', 'w2'),
     ('Quem chega', mimg('acesso-negras', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
     ('Taboão', tile('OPU', 'amarelo'), 'oficinas.html', 'w1'),
-    ('Zona Leste', mimg('raca-distritos', '95% 45%'), 'serie-circuito-inferior.html', 'w1'),
+    ('Zona Leste', mimg('raca-negra', '62% 38%'), 'serie-circuito-inferior.html', 'w1'),
     ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html', 'w1'),
     ('Quem chega', mimg('acesso-brancas', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
     ('Caderno', ms('componentes', 'Recorte manuscrito sobre os componentes do território.'), 'sobre.html', 'w2'),
@@ -144,7 +144,7 @@ STRIP = [
 strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for n, media, h, c in STRIP)
 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo
-    (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-distritos")}</span>'),
+    (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>'),
     (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>'),
     (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-60min")}</span>'),
     (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>'),
@@ -172,6 +172,15 @@ index = f'''<section class="hero">
     <div class="scene">{depth}</div>
     <p class="depth-l"><span>Mostra</span><sup>(10)</sup></p>
     <p class="depth-r lab">Mapas, cadernos e cores do Territoriar.<br>Role para atravessar.</p>
+  </div>
+</section>
+
+<section class="film" aria-label="Campo na Zona Leste">
+  <div class="film-pin">
+    <div class="film-box"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video></div>
+    <p class="film-w film-w1" aria-hidden="true">a uma hora</p>
+    <p class="film-w film-w2" aria-hidden="true">do centro</p>
+    <p class="film-c lab">Campo · Zona Leste de São Paulo</p>
   </div>
 </section>
 
@@ -203,7 +212,7 @@ page('mapas.html', 'Mapas · Territoriar', 'Arquivo de mapas em lista editorial:
 NEXT = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
 series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 1) + f'''
 <section class="ix-wrap">
-  <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', '4 mapas', 'Circuito inferior', mimg('raca-distritos'), 'serie-circuito-inferior.html')}</div>
+  <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', '4 mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}</div>
   <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t}</li>' for i, t in enumerate(NEXT, 2))}</ul>
   <p class="note">Lista provisória, a partir do material da graduação. A ordem ainda será decidida.</p></div>
 </section>'''
@@ -211,7 +220,7 @@ page('series.html', 'Séries · Territoriar', 'Lista das séries cartográficas 
 
 # ═════════ Série 1 ═════════
 PLATES = [
-    ('raca-distritos', 'Onde vive a população negra paulistana', 'Mapa 2 do artigo'),
+    ('raca-negra', 'Onde vive a população negra paulistana', 'Mapa 2 do artigo, refeito'),
     ('empregos-60min', 'Empregos a uma hora do centro', 'Mapa 3 do artigo'),
     ('acesso-negras', 'Quem chega: pessoas negras', 'Mapa 5 do artigo'),
     ('acesso-brancas', 'Quem chega: pessoas brancas', 'Mapa 4 do artigo'),
@@ -239,14 +248,13 @@ serie = f'''<section class="phead">
 </section>
 
 <section class="reads">
-  <article class="read-a rv" id="raca-distritos">
+  <article class="read-a rv" id="raca-negra">
     <p class="lab num">Prancha 1</p>
     <h2>Onde vive a população negra paulistana</h2>
     <div class="read-b">
-      <p>Os dois mapas usam o mesmo recorte de distritos lado a lado. A população branca se concentra no centro expandido e no vetor sudoeste. A população negra é maioria relativa nas bordas: extremo leste, extremo sul e parte da zona norte.</p>
+      <p>O mapa mostra a proporção de pessoas pretas e pardas em cada um dos 96 distritos, sobre a imagem de satélite da metrópole em preto e branco. As faixas mais altas ficam nas bordas: extremo leste, extremo sul e parte da zona norte. O centro expandido e o vetor sudoeste concentram as faixas mais baixas.</p>
       <p class="read">A Zona Leste aparece dividida: os distritos mais próximos do centro seguem o padrão do centro expandido, enquanto os mais distantes concentram de 40% a 60% de população negra.</p>
-      <div class="legend"><span><i style="background:linear-gradient(90deg,#deebf7,#08306b)"></i>População branca: de 0 a 35% até 65 a 91%</span>
-      <span><i style="background:linear-gradient(90deg,#fee0d2,#67000d)"></i>População negra (pretos e pardos): de 0 a 10% até 40 a 60%</span></div>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#f4f2ee,#f3b6a6,#e86e55,#e2402a)"></i>População negra (pretos e pardos): até 10% · 10 a 25% · 25 a 40% · 40 a 60%</span></div>
     </div>
   </article>
   <article class="read-a rv" id="empregos-60min">
@@ -275,9 +283,10 @@ serie = f'''<section class="phead">
   </article>
 </section>
 
-<section class="soon rv" style="margin-inline:var(--pad)">
-  <p class="lab">Campo · Zona Leste</p>
-  <p>Espaço para as fotos e vídeos do trabalho de campo. A pasta campo-zona-leste ainda está vazia; assim que as fotos entrarem, elas aparecem aqui.</p>
+<section class="campo">
+  <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataforma</h2></div>
+  <figure class="campo-v rv"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video>
+  <figcaption class="lab"><span>Registro de campo, trem na Zona Leste</span><span>Vídeo: Luiz Felipe dos Anjos</span></figcaption></figure>
 </section>
 
 <section class="refs">
@@ -327,7 +336,7 @@ TL = [  # ano (2 dígitos), texto, detalhe, mídia opcional
     ('17', 'Começa o técnico em Edificações', 'ETEC Júlio de Mesquita, de 2017 a 2019.', None),
     ('19', 'Conclui o técnico em Edificações', 'ETEC Júlio de Mesquita.', None),
     ('20', 'Entra na UFABC', 'Bacharelado Interdisciplinar em Ciências e Humanidades e Bacharelado em Planejamento Territorial.', None),
-    ('21', 'Iniciação científica sobre o circuito inferior da Zona Leste', 'UFABC, 2021 a 2022, com orientação do Prof. Dr. André Pasti. Origem da Série 1.', mimg('raca-distritos')),
+    ('21', 'Iniciação científica sobre o circuito inferior da Zona Leste', 'UFABC, 2021 a 2022, com orientação do Prof. Dr. André Pasti. Origem da Série 1.', mimg('raca-negra')),
     ('23', 'Conclui Ciências e Humanidades', 'UFABC. No mesmo ano, apresenta a pesquisa no XX ENANPUR e publica no Boletim Campineiro de Geografia.', None),
     ('24', 'Conclui Planejamento Territorial', 'UFABC. TCC sobre saneamento e o não-viver da população negra na Macrometrópole Paulista.', mimg('empregos-60min', '50% 40%')),
     ('26', 'Mestrado em Urbanismo', 'PPGAU, Universidade Federal da Bahia, Salvador, de 2026 a 2028. Tirocínio docente em ARQC18.', tile('UFBA', 'verde', 'PPGAU')),
