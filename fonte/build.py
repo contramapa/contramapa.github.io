@@ -403,15 +403,33 @@ OF_GAL = {
 
 
 def of_gal(oid):
+    """Estante: cada mapa ou documento vira uma lombada que abre mostrando a capa e a ficha."""
     if oid not in OF_GAL:
         return ''
+    o = next(x for x in OFICINAS if x[2].lower() + x[0].replace('.', '') == oid)
+    cor = o[8]
     pasta, items = OF_GAL[oid]
-    figs = ''.join(
-        f'<figure class="og-i"><div class="plate" role="button" tabindex="0" data-src="img/oficinas/{pasta}/{f}.webp" aria-label="Ampliar: {html.escape(t)}">'
-        f'<img src="img/oficinas/{pasta}/{f}-p.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
-        f'<figcaption class="lab"><b>{n:02d}</b> {html.escape(t)}</figcaption></figure>'
-        for n, (f, t, a, w, h) in enumerate(items, 1))
-    return f'<div class="og"><p class="lab og-h">Trabalhos · {len(items):02d} <span class="mute">clique para ampliar</span></p><div class="og-row">{figs}</div></div>'
+    import random
+    r = random.Random(oid)
+    books = []
+    for n, (f, t, a, w, h) in enumerate(items, 1):
+        estilo = ['cor', 'papel', 'img'][(n + len(oid)) % 3]
+        bw = r.choice([40, 46, 52, 58, 64])
+        bh = r.choice([84, 88, 92, 96, 100])
+        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else 'Mapa')
+        books.append(
+            f'<div class="bk bk-{estilo}" style="--bw:{bw}px;--bh:{bh}%;--c:var(--{cor});--pos:{r.randint(10, 90)}%">'
+            f'<button class="bk-sp" type="button" aria-expanded="false" aria-label="Abrir: {html.escape(t)}">'
+            f'<span class="bk-tx" style="background-image:url(img/oficinas/{pasta}/{f}-p.webp)"></span>'
+            f'<b class="bk-ti">{html.escape(t)}</b><i class="bk-no">{n:02d}</i></button>'
+            f'<div class="bk-op">'
+            f'<div class="plate bk-cv" role="button" tabindex="-1" data-src="img/oficinas/{pasta}/{f}.webp" aria-label="Ampliar: {html.escape(t)}">'
+            f'<img src="img/oficinas/{pasta}/{f}-p.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
+            f'<div class="bk-inf"><p class="lab">{o[2]} · {o[0]} · {n:02d}/{len(items):02d}</p><h4>{html.escape(t)}</h4><p>{html.escape(a)}</p>'
+            f'<dl><div><dt>Tipo</dt><dd>{tipo}</dd></div><div><dt>Território</dt><dd>{html.escape(o[3])}</dd></div><div><dt>Instituição</dt><dd>{html.escape(o[4])}</dd></div></dl>'
+            f'<p class="bk-act"><button type="button" class="pill-a bk-zoom">Ampliar</button><button type="button" class="bk-cl">Fechar</button></p></div></div></div>')
+    return (f'<div class="og shelf"><p class="lab og-h">Estante · {len(items):02d} <span class="mute">passe o mouse e clique numa lombada para abrir</span></p>'
+            f'<div class="sh"><div class="sh-row">{"".join(books)}</div></div></div>')
 
 orows = ''.join(
     f'<article class="of rv" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'

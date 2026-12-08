@@ -266,3 +266,24 @@
     addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   }
 }
+
+/* oficinas: estante, uma lombada aberta por vez */
+{
+  document.querySelectorAll('.sh-row').forEach(row => {
+    const books = [...row.querySelectorAll('.bk')];
+    const close = b => { b.classList.remove('open'); b.querySelector('.bk-sp').setAttribute('aria-expanded', 'false'); };
+    books.forEach(b => {
+      const sp = b.querySelector('.bk-sp');
+      sp.addEventListener('click', () => {
+        books.forEach(o => o !== b && close(o));
+        b.classList.add('open'); sp.setAttribute('aria-expanded', 'true');
+        setTimeout(() => {
+          b.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+          b.querySelector('.bk-cl').focus({ preventScroll: true });
+        }, 450);
+      });
+      b.querySelector('.bk-cl').addEventListener('click', () => { close(b); sp.focus(); });
+      b.querySelector('.bk-zoom').addEventListener('click', () => b.querySelector('.bk-cv').click());
+    });
+  });
+}
