@@ -58,7 +58,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 
 
 MAPS = [
-    dict(id='raca-negra', short='Raça', ix='Onde vive', t='Onde vive a população negra paulistana', d='Proporção de pessoas pretas e pardas nos 96 distritos do município de São Paulo, com a Zona Leste em destaque, sobre imagem de satélite em preto e branco.', f='IBGE, Censo 2010', ano='2022', tags='raca', w=1275, h=1594,
+    dict(id='raca-negra', short='Raça', ix='Onde vive a população negra', t='Onde vive a população negra paulistana', d='Proporção de pessoas pretas e pardas nos 96 distritos do município de São Paulo, com a Zona Leste em destaque, sobre imagem de satélite em preto e branco.', f='IBGE, Censo 2010', ano='2022', tags='raca', w=1275, h=1594,
          alt='Mapa do município de São Paulo por distrito sobre imagem de satélite em preto e branco, com a proporção de pessoas pretas e pardas em tons de vermelho. As faixas mais altas, de 40 a 60%, ficam nos extremos leste, sul e norte; a Zona Leste aparece contornada em preto.'),
     dict(id='empregos-60min', short='Empregos', ix='Empregos em 60 min', t='Empregos alcançáveis em 60 minutos', d='Vínculos formais de baixa, média e alta escolaridade que se alcançam em até uma hora de transporte público, em grade hexagonal.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='mobilidade', w=2400, h=2057,
          alt='Três mapas de São Paulo em grade hexagonal com empregos de baixa, média e alta escolaridade acessíveis em até 60 minutos de transporte público. As cores fortes aparecem só no centro e ao longo dos eixos de transporte.'),
@@ -104,8 +104,9 @@ def ms(name, alt):
 # ───────── componente: índice (linhas com imagem que cresce no centro da tela) ─────────
 def ix_row(n, left, right, name, media, href, tags=''):
     return (f'<a class="ix-row rv" href="{href}"{f" data-t=\"{tags}\"" if tags else ""}>'
-            f'<span class="lab ix-l">{left}</span><span class="ix-m">{media}</span><span class="lab ix-r">{right}</span>'
-            f'<span class="ix-name" aria-hidden="true">{name}</span><span class="ix-n lab">{n:02d}</span></a>')
+            f'<span class="ix-side"><span class="lab ix-l"><b class="ix-n">{n:02d}</b>{left}</span>'
+            f'<span class="ix-name"><span>{name}</span></span><span class="ix-go lab">Abrir →</span></span>'
+            f'<span class="ix-m">{media}</span><span class="lab ix-r">{right}</span></a>')
 
 
 def map_rows(start=1):
