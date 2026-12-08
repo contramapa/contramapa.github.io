@@ -189,3 +189,49 @@
     d.addEventListener('mouseleave', () => scene.classList.remove('hov'));
   });
 }
+
+/* livreto: mapas, série e oficinas abrem como um livreto na página inicial */
+{
+  const book = document.getElementById('book');
+  const data = document.getElementById('books');
+  if (book && data) {
+    const B = JSON.parse(data.textContent);
+    const $ = id => document.getElementById(id);
+    const front = book.querySelector('.bk-front');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = null, t1, t2;
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const open = (key, from) => {
+      const b = B[key]; if (!b) return false;
+      last = from;
+      front.style.setProperty('--bk', `var(--${b.c})`); front.className = 'bk-front ' + b.c;
+      $('bk-n').textContent = b.n; $('bk-ct').textContent = b.t;
+      $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
+      $('bk-media').innerHTML = b.media;
+      $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');
+      $('bk-meta').innerHTML = b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+      $('bk-go').href = key; $('bk-go').textContent = b.go + ' →';
+      clearTimeout(t1); clearTimeout(t2);
+      book.hidden = false; document.body.classList.add('bk-lock');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        book.classList.add('on');
+        t1 = setTimeout(() => { book.classList.add('open'); $('bk-go').focus({ preventScroll: true }); }, reduce ? 0 : 420);
+      }));
+      return true;
+    };
+    const close = () => {
+      if (book.hidden) return;
+      book.classList.remove('open');
+      clearTimeout(t1); clearTimeout(t2);
+      t1 = setTimeout(() => book.classList.remove('on'), reduce ? 0 : 650);
+      t2 = setTimeout(() => { book.hidden = true; document.body.classList.remove('bk-lock'); last && last.focus({ preventScroll: true }); }, reduce ? 0 : 1250);
+    };
+    document.addEventListener('click', e => {
+      const a = e.target.closest('.strip a, .scene a, .ix a');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (open(a.getAttribute('href'), a)) e.preventDefault();
+    });
+    book.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+}

@@ -126,21 +126,59 @@ def head(kick, title, lede, count=None):
             f'<p class="lede rv">{lede}</p></section>')
 
 
+
+import json
+READ = {
+    'raca-negra': 'As faixas mais altas, de 40 a 60% de pessoas pretas e pardas, ficam nas bordas: extremo leste, extremo sul e parte da zona norte. A Zona Leste aparece dividida entre os distritos próximos do centro e os do extremo.',
+    'empregos-60min': 'Nos três níveis de escolaridade, o que se alcança em uma hora se concentra no centro e nos eixos de metrô e trem. O extremo leste fica nas faixas mais baixas em todos os casos.',
+    'acesso-negras': 'Mesmo com 90 minutos de viagem, as faixas mais altas aparecem só num núcleo estreito do centro e nos eixos de trilho.',
+    'acesso-brancas': 'A escala vai mais longe: em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.',
+}
+BOOKS = {}
+for i, m in enumerate(MAPS, 1):
+    BOOKS[f'serie-circuito-inferior.html#{m["id"]}'] = dict(n=f'{i:02d}', c='vermelho', kick=f'Série 1 · {m["ano"]} · São Paulo', t=m['t'],
+        media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d'], READ[m['id']]],
+        meta=[('Fonte', m['f']), ('Série', 'Circuito inferior da Zona Leste')], go='Abrir na série')
+BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='vermelho', kick='Série 1 · 2021 a 2022', t='O circuito inferior da economia urbana da Zona Leste',
+    media='<img src="img/raca-negra-p.webp" alt="Mapa da população negra por distrito em São Paulo.">', paper=True,
+    text=['Quatro mapas sobre como a periferização paulistana marca os usos do território, a partir da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais.'],
+    meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Boletim Campineiro de Geografia, 2023')], go='Abrir a série')
+for o in OFICINAS:
+    BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
+        media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas')
+BOOKS_JSON = json.dumps(BOOKS, ensure_ascii=False).replace('</', '<\\/')
+BOOK_HTML = f'''<div class="book" id="book" hidden>
+  <div class="book-bg" data-close></div>
+  <div class="book-obj" role="dialog" aria-modal="true" aria-labelledby="bk-t">
+    <div class="bk-page bk-r">
+      <p class="lab bk-kick" id="bk-kick"></p><h2 id="bk-t"></h2>
+      <div class="bk-text" id="bk-text"></div><dl class="bk-meta" id="bk-meta"></dl>
+      <a class="pill-a bk-go" id="bk-go" href="#">Abrir</a>
+    </div>
+    <div class="bk-cover">
+      <div class="bk-front"><span class="lab">Territoriar · livreto</span><b id="bk-n"></b><span class="bk-ct" id="bk-ct"></span></div>
+      <div class="bk-back bk-page bk-l"><div class="bk-media" id="bk-media"></div><span class="lab bk-fol">Territoriar</span></div>
+    </div>
+  </div>
+  <button class="lb-close bk-x" type="button" data-close>Fechar</button>
+</div>
+<script type="application/json" id="books">{BOOKS_JSON}</script>'''
+
 # ═════════ Início ═════════
 STRIP = [
     ('Raça', mimg('raca-negra', '50% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
-    ('Maceió', tile('OPGM', 'azul'), 'oficinas.html', 'w1'),
+    ('Maceió', tile('OPGM', 'azul'), 'oficinas.html#opgm20233', 'w1'),
     ('Empregos', mimg('empregos-60min', '15% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
     ('Caderno', ms('o-que-e-tudo', 'Recorte manuscrito do caderno de campo.'), 'sobre.html', 'w2'),
     ('Quem chega', mimg('acesso-negras', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
-    ('Taboão', tile('OPU', 'amarelo'), 'oficinas.html', 'w1'),
+    ('Taboão', tile('OPU', 'amarelo'), 'oficinas.html#opu20232', 'w1'),
     ('Zona Leste', mimg('raca-negra', '62% 38%'), 'serie-circuito-inferior.html', 'w1'),
-    ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html', 'w1'),
+    ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html#arqc1820262', 'w1'),
     ('Quem chega', mimg('acesso-brancas', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
     ('Caderno', ms('componentes', 'Recorte manuscrito sobre os componentes do território.'), 'sobre.html', 'w2'),
-    ('Maricá', tile('OPAPIR', 'verde'), 'oficinas.html', 'w1'),
+    ('Maricá', tile('OPAPIR', 'verde'), 'oficinas.html#opapir20231', 'w1'),
     ('Empregos', mimg('empregos-60min', '50% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
-    ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html', 'w1'),
+    ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
 ]
 strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for n, media, h, c in STRIP)
 
@@ -194,7 +232,8 @@ index = f'''<section class="hero">
   <p class="lab rv">Quem faz</p>
   <p class="big-quote rv">Planejador territorial, mestrando em Urbanismo na UFBA. Pesquiso desigualdades territoriais, segregação-racialização e racismo ambiental em cidades brasileiras.</p>
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
-</section>'''
+</section>
+''' + BOOK_HTML
 page('index.html', 'Territoriar', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
 
 # ═════════ Mapas ═════════
