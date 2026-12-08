@@ -1,4 +1,6 @@
-# Territoriar
+# contramapa
+
+Antes chamado Territoriar (nome trocado em 2026-12-08). O repositório e o endereço do GitHub Pages ainda usam `territoriar`.
 
 Mapas e pensamentos territoriais de Luiz Felipe dos Anjos.
 

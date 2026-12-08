@@ -79,7 +79,7 @@ W = []   # linhas SVG
 # título
 N.append('''<div class="n" style="left:80px;top:80px;width:560px">
   <p class="lab" style="color:var(--azul)">Mapas e pensamentos territoriais</p>
-  <h1 class="big">Territoriar</h1>
+  <h1 class="big">contramapa</h1>
   <p class="hand" style="font-size:27px;line-height:1.25">Território é verbo. Um mural dos mapas que faço e do que eles me fazem pensar: periferização, relações raciais, racismo ambiental e as formas como a cidade se divide.</p>
   <p class="t mute">Arraste para percorrer. Use + e − para aproximar. Passe o cursor nos mapas para ver a cor.</p>
 </div>''')
@@ -176,7 +176,7 @@ N.append(word('cuidado', 2050, 1440, 4, 'm5'))
 G = ''.join(f'<span class="gl" style="left:{c*200+6}px;top:4px">{chr(65+c)}</span>' for c in range(12))
 G += ''.join(f'<span class="gl" style="left:6px;top:{r*200+6}px">{r+1}</span>' for r in range(1, 8))
 
-index = f'''<section class="stagewrap" aria-label="Mural do Territoriar">
+index = f'''<section class="stagewrap" aria-label="Mural do contramapa">
   <div class="stage" id="stage" tabindex="0" aria-describedby="hint">
     <div class="board">
       {G}
@@ -193,4 +193,4 @@ index = f'''<section class="stagewrap" aria-label="Mural do Territoriar">
   <p class="lab mute" style="margin-bottom:12px">Índice do mural</p>
   <div class="links index"><a href="series.html">Séries</a><a href="serie-circuito-inferior.html">Série 1 · Circuito inferior</a><a href="mapas.html">Mapas</a><a href="oficinas.html">Oficinas e disciplinas</a><a href="reflexoes.html">Reflexões</a><a href="sobre.html">Sobre</a><a href="{IG}">Instagram</a></div>
 </div></section>'''
-page('index.html', 'Territoriar', 'Página inicial em forma de mural: uma grande folha branca quadriculada que se arrasta e aproxima, com recortes de mapas em preto e branco, elipses que nomeiam as seções, linhas finas e um percurso numerado de oficinas. Lembra um painel de referências, um mapa mental ou uma prancha de atlas colada na parede.', 'azul', index)
+page('index.html', 'contramapa', 'Página inicial em forma de mural: uma grande folha branca quadriculada que se arrasta e aproxima, com recortes de mapas em preto e branco, elipses que nomeiam as seções, linhas finas e um percurso numerado de oficinas. Lembra um painel de referências, um mapa mental ou uma prancha de atlas colada na parede.', 'azul', index)
