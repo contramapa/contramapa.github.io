@@ -23,7 +23,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&family=Dawning+of+a+New+Day&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- Graphie (Adobe Fonts). No site publicado, adicione o domínio ao kit em fonts.adobe.com -->
 <link rel="stylesheet" href="https://use.typekit.net/akp1maz.css">
 <link rel="stylesheet" href="assets/site.css">
