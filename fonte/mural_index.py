@@ -147,7 +147,7 @@ N.append(ellipse(330, 1330, 220, 110, 'Sobre', 'quem faz', 'sobre.html', 'verde'
 N.append(f'''<div class="n" style="left:500px;top:1250px;width:440px">
   <p class="lab"><span class="dot" style="--c:var(--verde)"></span>Luiz Felipe dos Anjos</p>
   <p class="t">Planejador territorial, mestrando em Urbanismo no PPGAU/UFBA, pesquisador associado do Cebrap e cientista de dados do CEDRA. Baseado em Salvador.</p>
-  <p class="t"><a href="sobre.html">Conhecer</a> · <a href="{IG}">@territoriar</a></p>
+  <p class="t"><a href="sobre.html">Conhecer</a> · <a href="{IG}">@contramapa</a></p>
 </div>''')
 W.append(yarn([(440,1330),(500,1300)], loop_end=True, c='verde'))
 W.append(yarn([(290,1110),(330,1275)], loop_start=True, c='verde'))
