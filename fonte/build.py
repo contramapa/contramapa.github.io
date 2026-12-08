@@ -361,6 +361,23 @@ page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territori
 
 # ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
 OF_GAL = {
+    'arqc1820262': ('cheganca', [
+        ('assembleia-2449', 'Assembleia: arquitetura, cidade e relações étnico-raciais', 'Cartaz da assembleia de conceitos vivos escrito a mão em várias cores, com palavras como gênero, espaço e diversidade e o desenho de um prédio.', 577, 433),
+        ('assembleia-2451', 'Assembleia: conceito escrito', 'Folha com um texto manuscrito em letras de forma sobre arquitetura e cidade, relações étnico-raciais e de gênero.', 577, 433),
+        ('oficina-2343', 'Fio vermelho', 'Folha branca com um fio de lã vermelho enrolado em laçadas e um pequeno recorte preso por um prendedor.', 433, 577),
+        ('oficina-2344', 'Comida e casa', 'Colagem com recortes de pratos de comida, casas e um mapa antigo sobre folha branca.', 433, 577),
+        ('oficina-2345', 'Cidade desenhada sobre fotos', 'Colagem de fotos de rua e de um interior com desenhos de linhas azuis e verdes por cima.', 433, 577),
+        ('oficina-2348', 'Paisagens recortadas', 'Colagem com recortes de praia, mata, rio e uma abóbora.', 577, 433),
+        ('oficina-2349', 'Papel kraft e jornal', 'Colagem com papel kraft rasgado, recortes de jornal e uma imagem colorida no centro.', 577, 433),
+        ('oficina-2350', 'Responsabilidade', 'Colagem com a palavra Responsabilidade em letras recortadas, comidas, um mapa e paisagens.', 577, 433),
+        ('oficina-2351', 'Tramas e texturas', 'Colagem de papéis com padrões vermelhos, folhagem e um quadrado azul.', 577, 433),
+        ('oficina-2353', 'Liberdade', 'Colagem com a palavra Liberdade na vertical, recortes de casarios e uma foto de festa popular.', 577, 433),
+        ('oficina-2356', 'Trajeto em linha azul', 'Desenho em caneta azul de um trajeto com viaduto, ônibus e trem.', 577, 433),
+        ('oficina-2358', 'Mapa de lã', 'Folha recortada com um mapa desenhado e contornado por fio de lã vermelho, cercado de frases escritas à mão.', 577, 433),
+        ('oficina-2360', 'Mosaico de recortes', 'Colagem densa de fotos, padrões coloridos e palavras recortadas de revista.', 577, 433),
+        ('oficina-2364', 'Adapte-se', 'Colagem com um mapa colorido recortado, um personagem e a palavra Adapte-se escrita embaixo.', 577, 433),
+        ('oficina-2366', 'Cidade e mapa azul', 'Colagem com uma vista aérea de bairro e um mapa azul dobrado que se estende para fora da folha.', 577, 433),
+        ('oficina-2367', 'Raízes', 'Desenho de uma árvore com raízes em linhas vermelhas e pretas, mãos coloridas na base e um botão vermelho no alto.', 433, 577)]),
     'arqc1820261': ('arqc18', [
         ('roteiro', 'Roteiro da oficina de campo', 'Primeira página do roteiro da Oficina Vida Urbana, Transporte e Mobilidade, com informações gerais, ponto de encontro na estação Bonocô e apresentação da proposta.', 1242, 1755)]),
     'opgm20233': ('opgm', [
@@ -416,7 +433,7 @@ def of_gal(oid):
         estilo = ['cor', 'papel', 'img'][(n + len(oid)) % 3]
         bw = r.choice([40, 46, 52, 58, 64])
         bh = r.choice([84, 88, 92, 96, 100])
-        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else 'Mapa')
+        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa'))
         books.append(
             f'<div class="bk bk-{estilo}" style="--bw:{bw}px;--bh:{bh}%;--c:var(--{cor});--pos:{r.randint(10, 90)}%">'
             f'<button class="bk-sp" type="button" aria-expanded="false" aria-label="Abrir: {html.escape(t)}">'
