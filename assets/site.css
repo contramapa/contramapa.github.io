@@ -322,3 +322,12 @@ main.revista{position:relative}
 .fio path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fio .y0{stroke:color-mix(in srgb,var(--vermelho) 80%,#000);stroke-width:3.4}
 .fio .y1{stroke:color-mix(in srgb,var(--vermelho) 55%,#fff);stroke-width:1.2;stroke-dasharray:2.5 3.5;opacity:.75}
+
+/* fonte manuscrita removida: textos de destaque em Graphie */
+:root{--hand:"graphie","Work Sans",system-ui,sans-serif}
+.hand,.note-it,.cover .lede,.fly .t small,.mag.m5{-webkit-text-stroke:0!important}
+.hand{font-size:21px!important;line-height:1.45!important;font-weight:400}
+.note-it{font:400 16px/1.4 var(--hand)}
+.cover .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.5}
+.fly .t small{font-size:clamp(16px,1.6vw,20px)}
+.mag.m5{font-size:28px}
