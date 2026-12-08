@@ -350,11 +350,67 @@ serie = f'''<section class="phead">
 page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'vermelho', serie, current='series.html', lb=True)
 
 # ═════════ Oficinas ═════════
+
+# ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
+OF_GAL = {
+    'arqc1820261': ('arqc18', [
+        ('roteiro', 'Roteiro da oficina de campo', 'Primeira página do roteiro da Oficina Vida Urbana, Transporte e Mobilidade, com informações gerais, ponto de encontro na estação Bonocô e apresentação da proposta.', 1242, 1755)]),
+    'opgm20233': ('opgm', [
+        ('macrozoneamento-rmm', 'Macrozoneamento proposto', 'Mapa da Região Metropolitana de Maceió dividida em cinco macrozonas: expansão urbana e centralidade, interesse turístico, núcleo metropolitano, requalificação socioeconômica e ambiental, e rural metropolitano.', 1800, 1272),
+        ('sociodemografico-2', 'Renda acima de 5 salários mínimos', 'Mapa dos municípios da Região Metropolitana de Maceió em tons de roxo, com a renda de mais de 5 salários mínimos mais alta em Maceió e no litoral.', 1800, 1272),
+        ('sociodemografico', 'Razão de dependência', 'Mapa dos municípios da Região Metropolitana de Maceió com a razão de dependência em 2010, do verde ao vermelho, mais alta nos municípios do interior.', 1800, 1272),
+        ('capa-diagnostico', 'Etapa 1: diagnóstico', 'Capa do diagnóstico da Região Metropolitana de Maceió, com formas geométricas em verde, amarelo e vermelho.', 1800, 1013),
+        ('capa-macrozoneamento', 'Etapa 2: macrozoneamento e diretrizes', 'Capa da etapa de macrozoneamento e diretrizes da Região Metropolitana de Maceió.', 1800, 1013)]),
+    'opu20232': ('opu', [
+        ('sintese', 'Mapa-síntese', 'Mapa-síntese de Taboão da Serra sobre imagem de satélite, com densidade demográfica, vulnerabilidade, aglomerados subnormais, centralidades e vetores de urbanização.', 1800, 1272),
+        ('proposta-zoneamento', 'Proposta de zoneamento', 'Mapa de Taboão da Serra com a proposta de zoneamento: zonas de diversificação econômica, qualificação urbana, proteção ambiental, mista, predominantemente residencial e residencial.', 1800, 1272),
+        ('proposta-zoneamento-2', 'Zoneamento especial', 'Mapa da proposta de zoneamento especial de Taboão da Serra, com zonas especiais de interesse social, de preservação ambiental e de conservação ambiental.', 1800, 1272),
+        ('ambiente-urbano-4', 'Equipamentos urbanos por tipo', 'Seis pequenos mapas de Taboão da Serra com a concentração de equipamentos de saúde, segurança, esporte e lazer, cultura e escolas estaduais e municipais.', 1800, 1272),
+        ('ipvs-2010-10', 'Vulnerabilidade social (IPVS 2010)', 'Mapa de Taboão da Serra pelo Índice Paulista de Vulnerabilidade Social, com as áreas de vulnerabilidade alta e muito alta concentradas no sul do município.', 1800, 1272),
+        ('ambiente-urbano', 'ZEIS ocupadas e aglomerados subnormais', 'Mapa de Taboão da Serra sobre imagem de satélite com aglomerados subnormais, ZEIS ocupadas e assentamentos precários em tons de rosa.', 1800, 1272),
+        ('vetores-expansao-adensamento-7', 'Vetores de expansão e adensamento', 'Mapa de Taboão da Serra com densidade demográfica em tons de laranja, ZEIS e círculos tracejados marcando os vetores de expansão e adensamento.', 1800, 1272),
+        ('uso-cobertura-solo-6', 'Uso e cobertura do solo, 2006 a 2021', 'Seis mapas de Taboão da Serra com o uso e cobertura do solo de 2006 a 2021, quase todo o município em infraestrutura urbana.', 1800, 1272),
+        ('od', 'Viagens por trabalho (OD 2017)', 'Mapa de linhas de viagem com origem em Taboão da Serra por motivo de trabalho na indústria, comércio e serviços, ligando o município à Região Metropolitana.', 1800, 1272)]),
+    'opapir20231': ('opapir', [
+        ('capa-policy-brief', 'Policy brief nº 4', 'Primeira página do policy brief Transformações rurais nas bordas da metrópole: o caso de Maricá (RJ), com mapa de localização e texto em duas colunas.', 1240, 1755),
+        ('sintese', 'Mapa-síntese', 'Mapa-síntese de Maricá com vetores de urbanização, APA, domicílios de uso ocasional e manchas de população negra, renda e urbanização.', 1800, 1272),
+        ('mancha-urbana-2023', 'Mancha urbana em 2023', 'Mapa da mancha urbana de Maricá em relação à Região Metropolitana do Rio de Janeiro, sobre imagem de satélite.', 1800, 1272),
+        ('uso-cobertura-solo', 'Uso e cobertura do solo, 1985 a 2021', 'Quatro mapas de Maricá com o uso e cobertura do solo em 1985, 2000, 2010 e 2021, com a urbanização crescendo ao longo do litoral.', 1800, 1272),
+        ('cenario-inercial', 'Cenário inercial em 2043', 'Mapa de Maricá em 2043 no cenário inercial, com a urbanização densa em rosa avançando sobre a vegetação.', 1800, 1272),
+        ('cenario-propositivo', 'Cenário propositivo em 2043', 'Mapa de Maricá em 2043 no cenário propositivo, com a urbanização contida e mais vegetação preservada.', 1800, 1272),
+        ('perfil-sociodemografico', 'População negra e branca', 'Dois mapas de Maricá por setor censitário com a proporção de população branca em azul e negra em vermelho, com histogramas.', 1800, 1272),
+        ('perfil-sociodemografico-7-7', 'Densidade e anúncios de lotes', 'Mapa de Maricá com a densidade demográfica em verde e pontos de anúncios de lotes, terrenos e condomínios por faixa de preço.', 1800, 1272),
+        ('perfil-sociodemografico-3', 'Domicílios ocupados, ocasionais e vagos', 'Três mapas de Maricá com a proporção de domicílios ocupados, de uso ocasional e vagos em 2010.', 1800, 1272)]),
+    'opmmr20223': ('opmmr', [
+        ('populacao-negra-total', 'População negra', 'Mapa do Brasil por município com a proporção de população negra em tons de vermelho, com ampliações da bacia do Tocantins-Araguaia e do estado do Tocantins.', 1800, 1273),
+        ('populacao-indigena-total', 'População indígena', 'Mapa do Brasil por município com a proporção de população indígena em verde, com ampliações da bacia do Tocantins-Araguaia e do Tocantins.', 1800, 1273),
+        ('territorios-indigena-quilombola-2', 'Territórios quilombolas', 'Mapa do Tocantins e da bacia com os territórios quilombolas e quatro recortes ampliados.', 1800, 1272),
+        ('territorios-indigena-quilombola', 'Territórios indígenas', 'Mapa do Tocantins e da bacia com os territórios indígenas e quatro recortes ampliados.', 1800, 1272),
+        ('idhm', 'IDHM 2010', 'Mapa dos municípios da bacia do Tocantins-Araguaia pelo IDHM de 2010, em quatro classes.', 1800, 1272),
+        ('indice-theil', 'Índice de Theil 2010', 'Mapa dos municípios da bacia do Tocantins-Araguaia pelo índice de Theil de 2010, com a desigualdade de renda mais alta em vermelho.', 1800, 1272),
+        ('socioeconomico-5', 'Vulnerabilidade social 2010', 'Mapa do Brasil pelo Índice de Vulnerabilidade Social de 2010, com ampliações da bacia e do Tocantins.', 1800, 1273),
+        ('densidade-demografica-2010', 'Densidade demográfica 2010', 'Mapa do Brasil por município com a densidade demográfica de 2010, com ampliações da bacia e do Tocantins.', 1800, 1273),
+        ('homicidio', 'Homicídios por arma de fogo', 'Mapa do Brasil com a taxa de homicídios por arma de fogo a cada 10 mil habitantes, em tons de vermelho, com ampliações da bacia e do Tocantins.', 1800, 1273)]),
+}
+
+
+def of_gal(oid):
+    if oid not in OF_GAL:
+        return ''
+    pasta, items = OF_GAL[oid]
+    figs = ''.join(
+        f'<figure class="og-i"><div class="plate" role="button" tabindex="0" data-src="img/oficinas/{pasta}/{f}.webp" aria-label="Ampliar: {html.escape(t)}">'
+        f'<img src="img/oficinas/{pasta}/{f}-p.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
+        f'<figcaption class="lab"><b>{n:02d}</b> {html.escape(t)}</figcaption></figure>'
+        for n, (f, t, a, w, h) in enumerate(items, 1))
+    return f'<div class="og"><p class="lab og-h">Trabalhos · {len(items):02d} <span class="mute">clique para ampliar</span></p><div class="og-row">{figs}</div></div>'
+
 orows = ''.join(
     f'<article class="of rv" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
     f'<div class="of-tile">{tile(o[2], o[8])}</div>'
     f'<div class="of-a"><p class="lab">{o[0]} · {o[4]}</p><h3>{o[1]}</h3><p class="mute">{o[3]}</p></div>'
-    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div></article>' for o in OFICINAS)
+    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
+    f'{of_gal(o[2].lower() + o[0].replace(".", ""))}</article>' for o in OFICINAS)
 oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).', len(OFICINAS)) + f'''
 <section class="ix-wrap">
   <div class="chips" data-for="olist" data-count="ocount" role="group" aria-label="Filtrar por instituição">
@@ -363,7 +419,7 @@ oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy b
   </div>
   <div class="ofs" id="olist">{orows}</div>
 </section>'''
-page('oficinas.html', 'Oficinas · Territoriar', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas)
+page('oficinas.html', 'Oficinas · Territoriar', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas, lb=True)
 
 # ═════════ Reflexões ═════════
 reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''

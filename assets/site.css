@@ -373,3 +373,16 @@ body.bk-lock{overflow:hidden}
   transition:opacity .35s,filter .35s,transform .45s var(--ease),background-position 1.2s var(--ease)}
 .hero-t span.tile-tx{background-size:100% 100%}
 @supports not ((-webkit-background-clip:text) or (background-clip:text)){.hero-t span{color:var(--ink);-webkit-text-fill-color:var(--ink)}}
+
+/* ───────── galerias das oficinas (mapas e apresentações) ───────── */
+.og{grid-column:1/-1;margin-top:6px}
+.og-h{display:flex;gap:10px;align-items:baseline;margin:0 0 10px}
+.og-h .mute{color:var(--mute)}
+.og-row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(220px,26vw,340px);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.og-i{margin:0;scroll-snap-align:start}
+.og-i .plate{background:#fff;border-radius:var(--r);padding:8px;cursor:zoom-in;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s}
+.og-i .plate img{width:100%;height:100%;object-fit:contain}
+.og-i .plate:hover{transform:translateY(-3px);box-shadow:0 24px 50px -28px rgba(0,0,0,.4)}
+.og-i figcaption{margin-top:8px;color:var(--mute);font-size:12px}
+.og-i figcaption b{color:var(--ink);margin-right:4px}
+@media (prefers-reduced-motion:reduce){.og-i .plate{transition:none}.og-i .plate:hover{transform:none}}
