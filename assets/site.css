@@ -479,3 +479,4 @@ body.bk-lock{overflow:hidden}
 .read::before{content:"";display:block;width:14px;height:14px;margin-bottom:8px;background:var(--a);-webkit-mask:url(ananse.svg) center/contain no-repeat;mask:url(ananse.svg) center/contain no-repeat}
 .sh-row{background:radial-gradient(circle at 98% 40%,transparent 0 0)}
 @media (prefers-reduced-motion:reduce){.ns-spin,.bk-ns{animation:none}}
+.sig{text-transform:none!important;letter-spacing:.01em}

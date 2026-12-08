@@ -47,7 +47,7 @@ def page(file, title, search, color, body, current=None, lb=False):
   <p class="foot-big"><i class="ns ns-spin" aria-hidden="true"></i>Territoriar</p>
   <p class="foot-sym lab"><i class="ns" aria-hidden="true"></i>Ananse Ntontan, a teia de Ananse: símbolo adinkra da sabedoria, da criatividade e das tramas que ligam lugares e pessoas.</p>
   <div class="foot-row lab">
-    <span>Mapas e pensamentos territoriais de Luiz Felipe dos Anjos</span>
+    <span>Mapas e pensamentos territoriais de <span class="sig">lu(i)z dosanjos</span></span>
     <span class="sw" aria-hidden="true">{SW}</span>
     <a href="{IG}">@territoriar</a>
   </div>
@@ -228,7 +228,7 @@ index = f'''<section class="hero">
   <h1 class="hero-t" aria-label="Territoriar"><span id="hero-t">Territoriar</span></h1>
   <div class="hero-f lab">
     <span>Mapas e pensamentos territoriais</span>
-    <span>Luiz Felipe dos Anjos · Salvador e São Paulo</span>
+    <span><span class="sig">lu(i)z dosanjos</span> · Salvador e São Paulo</span>
     <span class="scroll-cue"><i class="ns ns-spin" aria-hidden="true"></i>Rolar</span>
   </div>
 </section>
@@ -354,11 +354,11 @@ serie = f'''<section class="phead">
   <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataforma</h2></div>
   <div class="campo-g">
     <figure class="campo-v rv"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
-    <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: Luiz Felipe dos Anjos</span></figcaption></figure>
+    <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
     <figure class="campo-f campo-f1 rv"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da placa de ônibus" data-src="img/campo/zl-foto-1.webp"><img src="img/campo/zl-foto-1.webp" width="424" height="908" loading="lazy" alt="Foto em duotone azul de uma placa de ponto de ônibus da linha 3766, COHAB II e Metrô Itaquera, com a lista de ruas do itinerário."></div>
     <figcaption class="lab"><span>Linha 3766, COHAB II e Metrô Itaquera</span></figcaption></figure>
     <figure class="campo-f campo-f2 rv"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da estação" data-src="img/campo/zl-foto-2.webp"><img src="img/campo/zl-foto-2.webp" width="1210" height="908" loading="lazy" alt="Foto em duotone azul do acesso a uma estação de trem na Zona Leste, com escadas rolantes e um mural com rostos e texto ao fundo."></div>
-    <figcaption class="lab"><span>Acesso à estação, com mural ao fundo</span><span>Fotos: Luiz Felipe dos Anjos</span></figcaption></figure>
+    <figcaption class="lab"><span>Acesso à estação, com mural ao fundo</span><span>Fotos: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
   </div>
 </section>
 
