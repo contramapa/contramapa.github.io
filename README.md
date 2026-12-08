@@ -1,6 +1,6 @@
 # contramapa
 
-Antes chamado Territoriar (nome trocado em 2026-12-08). Site em https://contramapa.github.io/contramapa/ (sem indexação).
+Antes chamado Territoriar (nome trocado em 2026-12-08). Site em https://contramapa.github.io/ (sem indexação).
 
 Mapas e pensamentos territoriais de Luiz Felipe dos Anjos.
 
