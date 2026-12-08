@@ -145,10 +145,10 @@ READ = {
 }
 BOOKS = {}
 for i, m in enumerate(MAPS, 1):
-    BOOKS[f'serie-circuito-inferior.html#{m["id"]}'] = dict(n=f'{i:02d}', c='vermelho', kick=f'Série 1 · {m["ano"]} · São Paulo', t=m['t'],
+    BOOKS[f'serie-circuito-inferior.html#{m["id"]}'] = dict(n=f'{i:02d}', c='azul', kick=f'Série 1 · {m["ano"]} · São Paulo', t=m['t'],
         media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d'], READ[m['g']]],
         meta=[('Fonte', m['f']), ('Série', 'Circuito inferior da Zona Leste')], go='Abrir na série')
-BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='vermelho', kick='Série 1 · 2021 a 2022', t='O circuito inferior da economia urbana da Zona Leste',
+BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='azul', kick='Série 1 · 2021 a 2022', t='O circuito inferior da economia urbana da Zona Leste',
     media='<img src="img/raca-negra-p.webp" alt="Mapa da população negra por distrito em São Paulo.">', paper=True,
     text=['Onze mapas sobre como a periferização paulistana marca os usos do território, a partir da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais.'],
     meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Boletim Campineiro de Geografia, 2023')], go='Abrir a série')
@@ -185,6 +185,7 @@ STRIP = [
     ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html#arqc1820262', 'w1'),
     ('Quem chega', mimg('acesso-brancas-90', '35% 40%'), 'serie-circuito-inferior.html#acesso-brancas-90', 'w1'),
     ('Caderno', ms('componentes', 'Recorte manuscrito sobre os componentes do território.'), 'sobre.html', 'w2'),
+    ('Itaquera', '<img src="img/campo/zl-foto-2.webp" alt="Acesso a estação de trem na Zona Leste, em duotone azul." loading="lazy">', 'serie-circuito-inferior.html#campo', 'w2'),
     ('Maricá', tile('OPAPIR', 'verde'), 'oficinas.html#opapir20231', 'w1'),
     ('Empregos', mimg('empregos-alta', '30% 40%'), 'serie-circuito-inferior.html#empregos-alta', 'w1'),
     ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
@@ -200,6 +201,7 @@ DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.'), 'reflexoes.html', 'Caderno'),
     (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>', 'mapas.html', 'Todos os mapas'),
     (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas-90")}</span>', 'serie-circuito-inferior.html#acesso-brancas-90', 'Pessoas brancas em 90 min'),
+    (-26, 10, -3100, 150, '<span class="dc-img"><img src="img/campo/zl-foto-1.webp" alt="Placa de ônibus da linha 3766, em duotone azul." loading="lazy"></span>', 'serie-circuito-inferior.html#campo', 'Campo na Zona Leste'),
     (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras-30', 'Tempo de viagem'),
     (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
 ]
@@ -218,7 +220,7 @@ index = f'''<section class="hero">
 <section class="depth" aria-label="Mostra de trabalhos">
   <div class="depth-pin">
     <div class="scene">{depth}</div>
-    <p class="depth-l"><span>Mostra</span><sup>(10)</sup></p>
+    <p class="depth-l"><span>Mostra</span><sup>({len(DEPTH):02d})</sup></p>
     <p class="depth-r lab">Mapas, cadernos e cores do Territoriar.<br>Role para atravessar.</p>
   </div>
 </section>
@@ -332,10 +334,16 @@ serie = f'''<section class="phead">
   </article>
 </section>
 
-<section class="campo">
+<section class="campo" id="campo">
   <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataforma</h2></div>
-  <figure class="campo-v rv"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video>
-  <figcaption class="lab"><span>Registro de campo, trem na Zona Leste</span><span>Vídeo: Luiz Felipe dos Anjos</span></figcaption></figure>
+  <div class="campo-g">
+    <figure class="campo-v rv"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
+    <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: Luiz Felipe dos Anjos</span></figcaption></figure>
+    <figure class="campo-f campo-f1 rv"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da placa de ônibus" data-src="img/campo/zl-foto-1.webp"><img src="img/campo/zl-foto-1.webp" width="424" height="908" loading="lazy" alt="Foto em duotone azul de uma placa de ponto de ônibus da linha 3766, COHAB II e Metrô Itaquera, com a lista de ruas do itinerário."></div>
+    <figcaption class="lab"><span>Linha 3766, COHAB II e Metrô Itaquera</span></figcaption></figure>
+    <figure class="campo-f campo-f2 rv"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da estação" data-src="img/campo/zl-foto-2.webp"><img src="img/campo/zl-foto-2.webp" width="1210" height="908" loading="lazy" alt="Foto em duotone azul do acesso a uma estação de trem na Zona Leste, com escadas rolantes e um mural com rostos e texto ao fundo."></div>
+    <figcaption class="lab"><span>Acesso à estação, com mural ao fundo</span><span>Fotos: Luiz Felipe dos Anjos</span></figcaption></figure>
+  </div>
 </section>
 
 <section class="refs">
@@ -347,7 +355,7 @@ serie = f'''<section class="phead">
   </ol>
   <p class="note">Rascunho: os textos de leitura de cada prancha descrevem o que os mapas mostram e ainda serão revistos pelo autor.</p>
 </section>'''
-page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'vermelho', serie, current='series.html', lb=True)
+page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'azul', serie, current='series.html', lb=True)
 
 # ═════════ Oficinas ═════════
 
