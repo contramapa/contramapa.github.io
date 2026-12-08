@@ -17,6 +17,7 @@ REDES = [
     ('Facebook', 'https://www.facebook.com/profile.php?id=61597077341651', '<path d="M14.5 21v-7.5h2.7l.4-3.2h-3.1V8.4c0-.9.3-1.6 1.6-1.6h1.7V4a20 20 0 0 0-2.5-.1c-2.5 0-4.1 1.5-4.1 4.2v2.3H8.5v3.2h2.7V21"/>'),
     ('TikTok', 'https://www.tiktok.com/@contramapa', '<path d="M13.5 3.5v11.8a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.5 3.5c.4 2.7 2.3 4.5 5 4.7"/>'),
     ('X', 'https://x.com/contramapaa', '<path d="M4.5 4.5 19.5 19.5M19.5 4.5l-5.9 5.9M10.4 13.6l-5.9 5.9"/>'),
+    ('LinkedIn', 'https://www.linkedin.com/company/145582948/', '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16"/>'),
 ]
 
 
