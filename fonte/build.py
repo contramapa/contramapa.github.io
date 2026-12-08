@@ -57,16 +57,25 @@ def page(file, title, search, color, body, current=None, lb=False):
     print('✅', file)
 
 
+FONTE_IBGE, FONTE_IPEA = 'IBGE, Censo 2010', 'Ipea, Acesso a Oportunidades 2019'
 MAPS = [
-    dict(id='raca-negra', short='Raça', ix='Onde vive a população negra', t='Onde vive a população negra paulistana', d='Proporção de pessoas pretas e pardas nos 96 distritos do município de São Paulo, com a Zona Leste em destaque, sobre imagem de satélite em preto e branco.', f='IBGE, Censo 2010', ano='2022', tags='raca', w=1275, h=1594,
-         alt='Mapa do município de São Paulo por distrito sobre imagem de satélite em preto e branco, com a proporção de pessoas pretas e pardas em tons de vermelho. As faixas mais altas, de 40 a 60%, ficam nos extremos leste, sul e norte; a Zona Leste aparece contornada em preto.'),
-    dict(id='empregos-60min', short='Empregos', ix='Empregos em 60 min', t='Empregos alcançáveis em 60 minutos', d='Vínculos formais de baixa, média e alta escolaridade que se alcançam em até uma hora de transporte público, em grade hexagonal.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='mobilidade', w=2400, h=2057,
-         alt='Três mapas de São Paulo em grade hexagonal com empregos de baixa, média e alta escolaridade acessíveis em até 60 minutos de transporte público. As cores fortes aparecem só no centro e ao longo dos eixos de transporte.'),
-    dict(id='acesso-negras', short='Quem chega', ix='Quem chega: negras', t='Quem chega: pessoas negras', d='Quantas pessoas negras alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade', w=2400, h=2057,
-         alt='Três mapas de São Paulo em grade hexagonal, em tons de vermelho, com a quantidade de pessoas negras que chegam a cada hexágono em 30, 60 e 90 minutos de transporte público.'),
-    dict(id='acesso-brancas', short='Quem chega', ix='Quem chega: brancas', t='Quem chega: pessoas brancas', d='Quantas pessoas brancas alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade', w=2400, h=2057,
-         alt='Três mapas de São Paulo em grade hexagonal, em tons de azul, com a quantidade de pessoas brancas que chegam a cada hexágono em 30, 60 e 90 minutos de transporte público.'),
+    dict(id='raca-negra', g='raca', ix='Onde vive a população negra', t='Onde vive a população negra paulistana', d='Proporção de pessoas pretas e pardas nos 96 distritos do município de São Paulo, com a Zona Leste em destaque, sobre imagem de satélite em preto e branco.', f=FONTE_IBGE, tags='raca',
+         alt='Mapa de São Paulo por distrito sobre satélite em preto e branco, com a proporção de pessoas pretas e pardas em tons de azul. As faixas mais altas, de 40 a 60%, ficam nos extremos leste, sul e norte; a Zona Leste aparece contornada em preto.'),
+    dict(id='raca-branca', g='raca', ix='Onde vive a população branca', t='Onde vive a população branca paulistana', d='Proporção de pessoas brancas nos 96 distritos do município de São Paulo, na mesma base e na mesma grade do mapa da população negra.', f=FONTE_IBGE, tags='raca',
+         alt='Mapa de São Paulo por distrito sobre satélite em preto e branco, com a proporção de pessoas brancas em tons de azul. As faixas mais altas, de 65 a 91%, cobrem o centro expandido e o vetor sudoeste.'),
 ]
+for k, nome in [('baixa', 'baixa'), ('media', 'média'), ('alta', 'alta')]:
+    MAPS.append(dict(id=f'empregos-{k}', g='empregos', ix=f'Empregos de {nome} escolaridade', t=f'Empregos de {nome} escolaridade a uma hora de distância',
+        d=f'Vínculos formais de {nome} escolaridade que se alcançam em até 60 minutos de transporte público, por hexágono H3.', f=FONTE_IPEA, tags='mobilidade',
+        alt=f'Mapa de São Paulo em grade hexagonal sobre satélite em preto e branco, com os empregos formais de {nome} escolaridade alcançáveis em até 60 minutos de transporte público, em tons de azul concentrados no centro e nos eixos de transporte.'))
+for pop in ['negras', 'brancas']:
+    for tm in [30, 60, 90]:
+        MAPS.append(dict(id=f'acesso-{pop}-{tm}', g='acesso', ix=f'Pessoas {pop} em {tm} min', t=f'Quantas pessoas {pop} chegam aqui em {tm} minutos',
+            d=f'Pessoas {pop} que alcançam cada hexágono em até {tm} minutos de transporte público. Mesma escala para pessoas negras e brancas, de até 100 mil a 6,5 milhões.', f=FONTE_IPEA, tags='raca mobilidade',
+            alt=f'Mapa de São Paulo em grade hexagonal sobre satélite em preto e branco, com a quantidade de pessoas {pop} que chegam a cada hexágono em até {tm} minutos de transporte público, em tons de azul.'))
+for m in MAPS:
+    m.update(ano='2022', w=1275, h=1594)
+HOME_MAPS = ['raca-negra', 'raca-branca', 'empregos-baixa', 'acesso-negras-90', 'acesso-brancas-90']
 M = {x['id']: x for x in MAPS}
 
 # período, título, código, território, instituição, filtro, resumo, etiquetas, cor, nome curto
@@ -109,9 +118,10 @@ def ix_row(n, left, right, name, media, href, tags=''):
             f'<span class="ix-m">{media}</span><span class="lab ix-r">{right}</span></a>')
 
 
-def map_rows(start=1):
-    return ''.join(ix_row(i, f'{m["ano"]} · São Paulo', 'Série 1', m['ix'], mimg(m['id']), f'serie-circuito-inferior.html#{m["id"]}', m['tags'])
-                   for i, m in enumerate(MAPS, start))
+def map_rows(start=1, ids=None):
+    ms = [M[i] for i in ids] if ids else MAPS
+    return ''.join(ix_row(i, f'{m["ano"]} · São Paulo', 'Série 1', m['ix'], mimg(m['id'], '40% 40%'), f'serie-circuito-inferior.html#{m["id"]}', m['tags'])
+                   for i, m in enumerate(ms, start))
 
 
 def of_rows(start=1, tags=True):
@@ -129,19 +139,18 @@ def head(kick, title, lede, count=None):
 
 import json
 READ = {
-    'raca-negra': 'As faixas mais altas, de 40 a 60% de pessoas pretas e pardas, ficam nas bordas: extremo leste, extremo sul e parte da zona norte. A Zona Leste aparece dividida entre os distritos próximos do centro e os do extremo.',
-    'empregos-60min': 'Nos três níveis de escolaridade, o que se alcança em uma hora se concentra no centro e nos eixos de metrô e trem. O extremo leste fica nas faixas mais baixas em todos os casos.',
-    'acesso-negras': 'Mesmo com 90 minutos de viagem, as faixas mais altas aparecem só num núcleo estreito do centro e nos eixos de trilho.',
-    'acesso-brancas': 'A escala vai mais longe: em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.',
+    'raca': 'Lado a lado, os dois mapas mostram a cidade dividida: a população branca se concentra no centro expandido e no vetor sudoeste, enquanto as faixas mais altas de população negra ficam nas bordas, no extremo leste, no extremo sul e em parte da zona norte.',
+    'empregos': 'Nos três níveis de escolaridade, o que se alcança em uma hora se concentra no centro e nos eixos de metrô e trem. O extremo leste fica nas faixas mais baixas em todos os casos.',
+    'acesso': 'Com a mesma escala, a comparação fica direta: em 90 minutos, a faixa mais alta de pessoas brancas cobre todo o centro expandido e avança sobre a Zona Leste, enquanto a de pessoas negras fica restrita a um núcleo estreito.',
 }
 BOOKS = {}
 for i, m in enumerate(MAPS, 1):
     BOOKS[f'serie-circuito-inferior.html#{m["id"]}'] = dict(n=f'{i:02d}', c='vermelho', kick=f'Série 1 · {m["ano"]} · São Paulo', t=m['t'],
-        media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d'], READ[m['id']]],
+        media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d'], READ[m['g']]],
         meta=[('Fonte', m['f']), ('Série', 'Circuito inferior da Zona Leste')], go='Abrir na série')
 BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='vermelho', kick='Série 1 · 2021 a 2022', t='O circuito inferior da economia urbana da Zona Leste',
     media='<img src="img/raca-negra-p.webp" alt="Mapa da população negra por distrito em São Paulo.">', paper=True,
-    text=['Quatro mapas sobre como a periferização paulistana marca os usos do território, a partir da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais.'],
+    text=['Onze mapas sobre como a periferização paulistana marca os usos do território, a partir da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais.'],
     meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Boletim Campineiro de Geografia, 2023')], go='Abrir a série')
 for o in OFICINAS:
     BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
@@ -166,18 +175,18 @@ BOOK_HTML = f'''<div class="book" id="book" hidden>
 
 # ═════════ Início ═════════
 STRIP = [
-    ('Raça', mimg('raca-negra', '50% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
+    ('Raça', mimg('raca-negra', '35% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
     ('Maceió', tile('OPGM', 'azul'), 'oficinas.html#opgm20233', 'w1'),
-    ('Empregos', mimg('empregos-60min', '15% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
+    ('Empregos', mimg('empregos-baixa', '30% 40%'), 'serie-circuito-inferior.html#empregos-baixa', 'w1'),
     ('Caderno', ms('o-que-e-tudo', 'Recorte manuscrito do caderno de campo.'), 'sobre.html', 'w2'),
-    ('Quem chega', mimg('acesso-negras', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
+    ('Quem chega', mimg('acesso-negras-90', '35% 40%'), 'serie-circuito-inferior.html#acesso-negras-90', 'w1'),
     ('Taboão', tile('OPU', 'amarelo'), 'oficinas.html#opu20232', 'w1'),
-    ('Zona Leste', mimg('raca-negra', '62% 38%'), 'serie-circuito-inferior.html', 'w1'),
+    ('Zona Leste', mimg('raca-branca', '60% 30%'), 'serie-circuito-inferior.html', 'w1'),
     ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html#arqc1820262', 'w1'),
-    ('Quem chega', mimg('acesso-brancas', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
+    ('Quem chega', mimg('acesso-brancas-90', '35% 40%'), 'serie-circuito-inferior.html#acesso-brancas-90', 'w1'),
     ('Caderno', ms('componentes', 'Recorte manuscrito sobre os componentes do território.'), 'sobre.html', 'w2'),
     ('Maricá', tile('OPAPIR', 'verde'), 'oficinas.html#opapir20231', 'w1'),
-    ('Empregos', mimg('empregos-60min', '50% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
+    ('Empregos', mimg('empregos-alta', '30% 40%'), 'serie-circuito-inferior.html#empregos-alta', 'w1'),
     ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
 ]
 strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for n, media, h, c in STRIP)
@@ -185,13 +194,13 @@ strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
     (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o Territoriar'),
-    (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-60min")}</span>', 'serie-circuito-inferior.html#empregos-60min', 'Empregos em 60 minutos'),
+    (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-alta")}</span>', 'serie-circuito-inferior.html#empregos-alta', 'Empregos de alta escolaridade'),
     (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>', 'serie-circuito-inferior.html', 'Série 1'),
-    (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras")}</span>', 'serie-circuito-inferior.html#acesso-negras', 'Quem chega: pessoas negras'),
+    (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras-90")}</span>', 'serie-circuito-inferior.html#acesso-negras-90', 'Pessoas negras em 90 min'),
     (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.'), 'reflexoes.html', 'Caderno'),
     (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>', 'mapas.html', 'Todos os mapas'),
-    (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas")}</span>', 'serie-circuito-inferior.html#acesso-negras', 'Quem chega: pessoas brancas'),
-    (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras', 'Tempo de viagem'),
+    (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas-90")}</span>', 'serie-circuito-inferior.html#acesso-brancas-90', 'Pessoas brancas em 90 min'),
+    (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras-30', 'Tempo de viagem'),
     (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
 ]
 depth = ''.join(f'<a class="dc" href="{h}" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
@@ -224,8 +233,8 @@ index = f'''<section class="hero">
 </section>
 
 <section class="ix-wrap">
-  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas da Série 1 e oficinas de planejamento, do mais recente ao mais antigo.</p></div>
-  <div class="ix">{map_rows()}{of_rows(len(MAPS)+1, tags=False)}</div>
+  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas da Série 1 e oficinas de planejamento, do mais recente ao mais antigo.</p></div>
+  <div class="ix">{map_rows(ids=HOME_MAPS)}{of_rows(len(HOME_MAPS)+1, tags=False)}</div>
 </section>
 
 <section class="about-strip">
@@ -252,27 +261,22 @@ page('mapas.html', 'Mapas · Territoriar', 'Arquivo de mapas em lista editorial:
 NEXT = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
 series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 1) + f'''
 <section class="ix-wrap">
-  <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', '4 mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}</div>
+  <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', f'{len(MAPS)} mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}</div>
   <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t}</li>' for i, t in enumerate(NEXT, 2))}</ul>
   <p class="note">Lista provisória, a partir do material da graduação. A ordem ainda será decidida.</p></div>
 </section>'''
 page('series.html', 'Séries · Territoriar', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
 # ═════════ Série 1 ═════════
-PLATES = [
-    ('raca-negra', 'Onde vive a população negra paulistana', 'Mapa 2 do artigo, refeito'),
-    ('empregos-60min', 'Empregos a uma hora do centro', 'Mapa 3 do artigo'),
-    ('acesso-negras', 'Quem chega: pessoas negras', 'Mapa 5 do artigo'),
-    ('acesso-brancas', 'Quem chega: pessoas brancas', 'Mapa 4 do artigo'),
-]
-ed = ''.join(f'<figure class="ed-fig" id="p-{mid}" data-title="{t}" data-k="{k}">'
+PLATES = [(m['id'], m['t'], {'raca': 'Prancha 1 · Raça', 'empregos': 'Prancha 2 · Empregos', 'acesso': 'Prancha 3 · Quem chega'}[m['g']]) for m in MAPS]
+ed = ''.join(f'<figure class="ed-fig" id="{mid}" data-title="{t}" data-k="{k}">'
              f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}</div>'
              f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption></figure>'
              for i, (mid, t, k) in enumerate(PLATES))
 serie = f'''<section class="phead">
   <p class="lab kick rv">Série 1 · Economia urbana e relações raciais</p>
   <h1 class="huge-s rv">O circuito inferior da economia urbana da Zona Leste</h1>
-  <p class="lede rv">Quatro mapas sobre como a periferização paulistana marca os usos do território. A leitura parte da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais em São Paulo.</p>
+  <p class="lede rv">Onze mapas sobre como a periferização paulistana marca os usos do território. A leitura parte da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais em São Paulo.</p>
   <dl class="facts rv">
     <div><dt class="lab">Origem</dt><dd>Iniciação científica, UFABC, 2021 a 2022</dd></div>
     <div><dt class="lab">Orientação</dt><dd>Prof. Dr. André Pasti</dd></div>
@@ -288,26 +292,26 @@ serie = f'''<section class="phead">
 </section>
 
 <section class="reads">
-  <article class="read-a rv" id="raca-negra">
+  <article class="read-a rv" id="leitura-raca">
     <p class="lab num">Prancha 1</p>
     <h2>Onde vive a população negra paulistana</h2>
     <div class="read-b">
-      <p>O mapa mostra a proporção de pessoas pretas e pardas em cada um dos 96 distritos, sobre a imagem de satélite da metrópole em preto e branco. As faixas mais altas ficam nas bordas: extremo leste, extremo sul e parte da zona norte. O centro expandido e o vetor sudoeste concentram as faixas mais baixas.</p>
+      <p>Os dois mapas usam o mesmo recorte de distritos e a mesma base de satélite. A população branca se concentra no centro expandido e no vetor sudoeste. A população negra é maioria relativa nas bordas: extremo leste, extremo sul e parte da zona norte.</p>
       <p class="read">A Zona Leste aparece dividida: os distritos mais próximos do centro seguem o padrão do centro expandido, enquanto os mais distantes concentram de 40% a 60% de população negra.</p>
-      <div class="legend"><span><i style="background:linear-gradient(90deg,#f4f2ee,#f3b6a6,#e86e55,#e2402a)"></i>População negra (pretos e pardos): até 10% · 10 a 25% · 25 a 40% · 40 a 60%</span></div>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#f1efe9,#b9cdf3,#5b8ee6,#2f6fdb,#1d3f86,#12234a)"></i>Mesma paleta azul nos onze mapas da série, do mais claro ao mais escuro</span></div>
     </div>
   </article>
-  <article class="read-a rv" id="empregos-60min">
+  <article class="read-a rv" id="leitura-empregos">
     <p class="lab num">Prancha 2</p>
     <h2>Os empregos formais ficam a uma hora do centro, não da periferia</h2>
     <div class="read-b">
       <p>Cada hexágono mostra quantos vínculos formais de emprego uma pessoa alcança em até 60 minutos de transporte público, separados por escolaridade exigida.</p>
       <p class="read">Nos três níveis, o que se alcança em uma hora se concentra no centro e nos eixos de metrô e trem. O extremo leste fica nas faixas mais baixas em todos os casos.</p>
-      <p class="lab mute">Empregos (x1000): baixa até 454 · média até 1.479 · alta até 820</p>
+      <p class="lab mute">Empregos (em milhares): baixa até 454 · média até 1.479 · alta até 820</p>
     </div>
   </article>
-  <article class="read-a rv" id="acesso-negras">
-    <p class="lab num" id="acesso-brancas">Pranchas 3 e 4</p>
+  <article class="read-a rv" id="leitura-acesso">
+    <p class="lab num">Prancha 3</p>
     <h2>Quem chega a cada lugar da cidade</h2>
     <div class="read-b">
       <p>Aqui o olhar se inverte: cada hexágono mostra quantas pessoas conseguem chegar até ele em 30, 60 e 90 minutos de transporte público. Alterne para comparar.</p>
@@ -315,8 +319,13 @@ serie = f'''<section class="phead">
         <button type="button" data-k="negras" aria-pressed="true">Pessoas negras</button>
         <button type="button" data-k="brancas" aria-pressed="false">Pessoas brancas</button>
       </div>
-      <figure class="cmp"><div class="plate" tabindex="0" role="button" aria-label="Ampliar mapa de acesso" data-src="img/acesso-negras.webp">
-        <img id="cmp-img" src="img/acesso-negras.webp" width="2400" height="2057" loading="lazy" alt=""></div>
+      <div class="seg" role="group" aria-label="Tempo de viagem">
+        <button type="button" data-tm="30" aria-pressed="false">30 min</button>
+        <button type="button" data-tm="60" aria-pressed="false">60 min</button>
+        <button type="button" data-tm="90" aria-pressed="true">90 min</button>
+      </div>
+      <figure class="cmp"><div class="plate" tabindex="0" role="button" aria-label="Ampliar mapa de acesso" data-src="img/acesso-negras-90.webp">
+        <img id="cmp-img" src="img/acesso-negras-90.webp" width="1275" height="1594" loading="lazy" alt=""></div>
         <figcaption class="lab" id="cmp-cap"></figcaption></figure>
       <p class="read" id="cmp-read"></p>
     </div>
@@ -378,7 +387,7 @@ TL = [  # ano (2 dígitos), texto, detalhe, mídia opcional
     ('20', 'Entra na UFABC', 'Bacharelado Interdisciplinar em Ciências e Humanidades e Bacharelado em Planejamento Territorial.', None),
     ('21', 'Iniciação científica sobre o circuito inferior da Zona Leste', 'UFABC, 2021 a 2022, com orientação do Prof. Dr. André Pasti. Origem da Série 1.', mimg('raca-negra')),
     ('23', 'Conclui Ciências e Humanidades', 'UFABC. No mesmo ano, apresenta a pesquisa no XX ENANPUR e publica no Boletim Campineiro de Geografia.', None),
-    ('24', 'Conclui Planejamento Territorial', 'UFABC. TCC sobre saneamento e o não-viver da população negra na Macrometrópole Paulista.', mimg('empregos-60min', '50% 40%')),
+    ('24', 'Conclui Planejamento Territorial', 'UFABC. TCC sobre saneamento e o não-viver da população negra na Macrometrópole Paulista.', mimg('empregos-baixa', '35% 40%')),
     ('26', 'Mestrado em Urbanismo', 'PPGAU, Universidade Federal da Bahia, Salvador, de 2026 a 2028. Tirocínio docente em ARQC18.', tile('UFBA', 'verde', 'PPGAU')),
     ('28', 'Previsão de defesa', 'Dissertação sobre cidades médias paulistas.', None),
 ]
