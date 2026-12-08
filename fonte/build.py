@@ -7,6 +7,22 @@ NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'O
        ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
 IG = 'https://www.instagram.com/contramapa/'
 IG_AT = '@contramapa'
+# Perfis oficiais do contramapa (pedido do Luiz, 2026-12-08). Ícones simples em traço, cor do texto. 🔗
+_SV = '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{}</svg>'
+REDES = [
+    ('Instagram', IG, '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>'),
+    ('Substack', 'https://substack.com/@contramapa', '<path d="M5 4.5h14M5 8.5h14"/><path d="M5 12.5h14v8l-7-4-7 4z"/>'),
+    ('SpatialNode', 'https://spatialnode.net/contramapa/about', '<circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8.2 7.6 15.8 6.4M7.2 9 11 16M16.9 8.1 13 16"/>'),
+    ('Threads', 'https://www.threads.com/@contramapa', '<path d="M16.5 11.2c-.3-3-2.2-4.2-4.4-4.2-2.6 0-4.6 1.9-4.6 5s2 5 4.8 5c2.9 0 4.9-1.6 4.9-4.1 0-2.2-1.8-3.3-4-3.3-1.9 0-3.1.9-3.1 2.3 0 1.3 1.1 2 2.4 2 2.2 0 3.3-1.9 3.3-4.6"/><path d="M20 12c0 5-3.4 8.5-8 8.5S4 17 4 12s3.4-8.5 8-8.5c3.5 0 6 1.9 7.2 4.6"/>'),
+    ('Facebook', 'https://www.facebook.com/profile.php?id=61597077341651', '<path d="M14.5 21v-7.5h2.7l.4-3.2h-3.1V8.4c0-.9.3-1.6 1.6-1.6h1.7V4a20 20 0 0 0-2.5-.1c-2.5 0-4.1 1.5-4.1 4.2v2.3H8.5v3.2h2.7V21"/>'),
+]
+
+
+def redes_html(cls):
+    return f'<ul class="{cls}" aria-label="contramapa nas redes">' + ''.join(
+        f'<li><a href="{u}" rel="me noopener" target="_blank">{_SV.format(i)}<span>{n}</span></a></li>' for n, u, i in REDES) + '</ul>'
+
+
 SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde'])
 
 
@@ -52,6 +68,7 @@ def page(file, title, search, color, body, current=None, lb=False):
     <span class="sw" aria-hidden="true">{SW}</span>
     <a href="{IG}">{IG_AT}</a>
   </div>
+  {redes_html('redes foot-redes lab')}
 </footer>
 {dialog}
 <script src="assets/site.js"></script>
@@ -524,7 +541,8 @@ sobre = head('Quem faz', 'Luiz Felipe dos Anjos', 'Planejamento territorial, geo
   <div class="bio-b">
     <div><p class="lab">Filiações</p><p>UFBA · mestrado em Urbanismo, PPGAU<br>Cebrap · pesquisador associado, NuDes<br>CEDRA · cientista de dados</p></div>
     <div><p class="lab">Ferramentas</p><p>QGIS, R, Python, Google Earth Engine, MapBiomas, grade H3, bases do IBGE, RAIS e DataSUS</p></div>
-    <div class="links"><a href="{IG}">Instagram</a><a href="https://lattes.cnpq.br/4761078181559718">Lattes</a><a href="https://orcid.org/0009-0000-9254-6120">ORCID</a><a href="https://github.com/lu-i-zfeanjoss">GitHub</a></div>
+    <div><p class="lab"><span class="nm">contramapa</span> nas redes</p>{redes_html('redes sobre-redes')}</div>
+    <div class="links"><a href="https://lattes.cnpq.br/4761078181559718">Lattes</a><a href="https://orcid.org/0009-0000-9254-6120">ORCID</a><a href="https://github.com/lu-i-zfeanjoss">GitHub</a></div>
   </div>
 </section>
 
