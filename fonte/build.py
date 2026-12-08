@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Gera as páginas do site Territoriar a partir de um molde comum. 🗺️"""
+"""Gera as páginas do site Territoriar (v3, estilo editorial claro). 🗺️"""
 import pathlib, html
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
-NAV = [('index.html', 'Início'), ('mapas.html', 'Mapas'), ('series.html', 'Séries'),
-       ('oficinas.html', 'Oficinas'), ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
+NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'Oficinas'),
+       ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
 IG = 'https://www.instagram.com/territoriar/'
+SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde'])
+
 
 def page(file, title, search, color, body, current=None, lb=False):
     cur = current or file
@@ -23,259 +25,341 @@ def page(file, title, search, color, body, current=None, lb=False):
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<!-- Graphie (Adobe Fonts). No site publicado, adicione o domínio ao kit em fonts.adobe.com -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- Graphie (Adobe Fonts, kit akp1maz) -->
 <link rel="stylesheet" href="https://use.typekit.net/akp1maz.css">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="c-{color}">
-<header class="top"><div class="wrap">
+<header class="top">
   <a class="brand" href="index.html"><i aria-hidden="true"></i>Territoriar</a>
+  <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
-</div></header>
+  <a class="pill-a" href="{IG}">Instagram</a>
+</header>
 <main>
 {body}
 </main>
-<footer class="band"><div class="wrap">
-  <span>Territoriar · mapas e pensamentos territoriais de Luiz Felipe dos Anjos</span>
-  <span class="sw" aria-hidden="true"><i style="background:var(--azul)"></i><i style="background:var(--vermelho)"></i><i style="background:var(--amarelo)"></i><i style="background:var(--laranja)"></i><i style="background:var(--roxo)"></i><i style="background:var(--verde)"></i></span>
-  <a href="{IG}">@territoriar no Instagram</a>
-</div></footer>
+<footer class="foot">
+  <p class="foot-big">Territoriar</p>
+  <div class="foot-row lab">
+    <span>Mapas e pensamentos territoriais de Luiz Felipe dos Anjos</span>
+    <span class="sw" aria-hidden="true">{SW}</span>
+    <a href="{IG}">@territoriar</a>
+  </div>
+</footer>
 {dialog}
 <script src="assets/site.js"></script>
 </body>
 </html>
 '''
-    for t in ['Mapas', 'Séries', 'Oficinas e disciplinas', 'Reflexões']:
-        doc = doc.replace(f'<h1>{t}</h1>', f'<h1><span class="ovh">{t}</span></h1>')
-    for c in ['card', 'row', 'sec', 'empty', 'cal']:
-        doc = doc.replace(f'class="{c}"', f'class="{c} reveal"')
     (OUT / file).write_text(doc, encoding='utf-8')
     print('✅', file)
 
+
 MAPS = [
-    dict(id='raca-distritos', t='População branca e negra por distrito', d='Proporção de população branca e negra (pretos e pardos) nos 96 distritos do município de São Paulo.', f='IBGE, Censo 2010', ano='2022', tags='raca sp', w=2400, h=1697,
+    dict(id='raca-distritos', short='Raça', ix='Branca e negra', t='População branca e negra por distrito', d='Proporção de população branca e negra (pretos e pardos) nos 96 distritos do município de São Paulo.', f='IBGE, Censo 2010', ano='2022', tags='raca', w=2400, h=1697,
          alt='Dois mapas do município de São Paulo por distrito. À esquerda, em azul, a proporção de população branca, mais alta no centro expandido e no sudoeste. À direita, em vermelho, a proporção de população negra, mais alta nos extremos leste, sul e norte.'),
-    dict(id='empregos-60min', t='Empregos alcançáveis em 60 minutos', d='Vínculos formais de baixa, média e alta escolaridade que se alcançam em até uma hora de transporte público, em grade hexagonal.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='mobilidade sp', w=2400, h=2057,
+    dict(id='empregos-60min', short='Empregos', ix='Empregos em 60 min', t='Empregos alcançáveis em 60 minutos', d='Vínculos formais de baixa, média e alta escolaridade que se alcançam em até uma hora de transporte público, em grade hexagonal.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='mobilidade', w=2400, h=2057,
          alt='Três mapas de São Paulo em grade hexagonal com empregos de baixa, média e alta escolaridade acessíveis em até 60 minutos de transporte público. As cores fortes aparecem só no centro e ao longo dos eixos de transporte.'),
-    dict(id='acesso-negras', t='Quem chega: pessoas negras', d='Quantas pessoas negras alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade sp', w=2400, h=2057,
+    dict(id='acesso-negras', short='Quem chega', ix='Quem chega: negras', t='Quem chega: pessoas negras', d='Quantas pessoas negras alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade', w=2400, h=2057,
          alt='Três mapas de São Paulo em grade hexagonal, em tons de vermelho, com a quantidade de pessoas negras que chegam a cada hexágono em 30, 60 e 90 minutos de transporte público.'),
-    dict(id='acesso-brancas', t='Quem chega: pessoas brancas', d='Quantas pessoas brancas alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade sp', w=2400, h=2057,
+    dict(id='acesso-brancas', short='Quem chega', ix='Quem chega: brancas', t='Quem chega: pessoas brancas', d='Quantas pessoas brancas alcançam cada hexágono em 30, 60 e 90 minutos de transporte público.', f='Ipea, Acesso a Oportunidades 2019', ano='2022', tags='raca mobilidade', w=2400, h=2057,
          alt='Três mapas de São Paulo em grade hexagonal, em tons de azul, com a quantidade de pessoas brancas que chegam a cada hexágono em 30, 60 e 90 minutos de transporte público.'),
 ]
+M = {x['id']: x for x in MAPS}
 
+# período, título, código, território, instituição, filtro, resumo, etiquetas, cor, nome curto
 OFICINAS = [
     ('2026.2', 'Oficina Chegança e Assembleia de Conceitos Vivos', 'ARQC18', 'FAUFBA, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
-     'Ananse Ntontan', ['Co-docência']),
+     'Ananse Ntontan', ['Co-docência'], 'vermelho', 'Salvador'),
     ('2026.1', 'Oficina Vida Urbana, Transporte e Mobilidade', 'ARQC18', 'Avenida Bonocô e arredores, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
-     'Ananse Ntontan', ['Intraurbana', 'Co-docência']),
+     'Ananse Ntontan', ['Intraurbana', 'Co-docência'], 'laranja', 'Bonocô'),
     ('2023.3', 'Oficina de Planejamento e Governança Metropolitana', 'OPGM', 'Região Metropolitana de Maceió (AL)', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Metropolitana', 'Em equipe']),
+     'Ananse Ntontan', ['Metropolitana', 'Em equipe'], 'azul', 'Maceió'),
     ('2023.2', 'Oficina de Planejamento Urbano', 'OPU', 'Taboão da Serra (SP)', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Urbana municipal', 'Em equipe']),
+     'Ananse Ntontan', ['Urbana municipal', 'Em equipe'], 'amarelo', 'Taboão'),
     ('2023.1', 'Oficina de Planejamento de Áreas Periurbanas, Interioranas e Rurais', 'OPAPIR', 'Maricá (RJ)', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Periurbana e rural', 'Em equipe']),
+     'Ananse Ntontan', ['Periurbana e rural', 'Em equipe'], 'verde', 'Maricá'),
     ('2022.3', 'Oficina de Planejamento Macro e Mesorregional', 'OPMMR', 'Bacia do Tocantins-Araguaia e estado do Tocantins', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Macro e mesorregional', 'Em equipe']),
+     'Ananse Ntontan', ['Macro e mesorregional', 'Em equipe'], 'roxo', 'Tocantins'),
 ]
 
-def plate(m, cap=True, lazy=True):
-    return (f'<figure style="margin:0"><div class="plate" tabindex="0" role="button" aria-label="Ampliar: {m["t"]}" data-src="img/{m["id"]}.webp">'
-            f'<img src="img/{m["id"]}.webp" width="{m["w"]}" height="{m["h"]}"{" loading=\"lazy\"" if lazy else ""} alt="{m["alt"]}">'
-            f'<button class="zoom" type="button" tabindex="-1">Ampliar</button></div>'
-            + (f'<figcaption class="cap"><b>{m["t"]}</b><span>Fonte: {m["f"]}</span></figcaption>' if cap else '') + '</figure>')
 
-def map_card(m):
-    return (f'<a class="card" href="serie-circuito-inferior.html#{m["id"]}" data-t="{m["tags"]}">'
-            f'<div class="thumb"><img src="img/{m["id"]}-p.webp" width="900" height="{round(900*m["h"]/m["w"])}" loading="lazy" alt="{m["alt"]}"></div>'
-            f'<div class="meta lab"><span>{m["ano"]}</span><span>São Paulo</span></div>'
-            f'<h3>{m["t"]}</h3><p>{m["d"]}</p></a>')
+def mimg(mid, pos='50% 50%', big=False, lazy=True):
+    m = M[mid]
+    src = f'img/{mid}.webp' if big else f'img/{mid}-p.webp'
+    w, h = (m['w'], m['h']) if big else (900, round(900 * m['h'] / m['w']))
+    return f'<img src="{src}" width="{w}" height="{h}" alt="{m["alt"]}"{" loading=\"lazy\"" if lazy else ""} style="object-position:{pos}">'
 
-exec(open('fonte/mural_index.py',encoding='utf-8').read())
 
-# ───────── Mapas ─────────
-mapas = f'''<section class="band cover"><div class="wrap head">
-  <div><p class="lab kick">Arquivo</p><h1>Mapas</h1></div>
-  <p class="lede">Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.</p>
-</div></section>
-<section class="band"><div class="wrap">
+def tile(code, color, sub=''):
+    return f'<span class="tile" style="--t:var(--{color})"><b>{code}</b>{f"<small>{sub}</small>" if sub else ""}</span>'
+
+
+def ms(name, alt):
+    return f'<span class="paper"><img src="img/manuscrito/{name}.png" alt="{alt}" loading="lazy"></span>'
+
+
+# ───────── componente: índice (linhas com imagem que cresce no centro da tela) ─────────
+def ix_row(n, left, right, name, media, href, tags=''):
+    return (f'<a class="ix-row rv" href="{href}"{f" data-t=\"{tags}\"" if tags else ""}>'
+            f'<span class="lab ix-l">{left}</span><span class="ix-m">{media}</span><span class="lab ix-r">{right}</span>'
+            f'<span class="ix-name" aria-hidden="true">{name}</span><span class="ix-n lab">{n:02d}</span></a>')
+
+
+def map_rows(start=1):
+    return ''.join(ix_row(i, f'{m["ano"]} · São Paulo', 'Série 1', m['ix'], mimg(m['id']), f'serie-circuito-inferior.html#{m["id"]}', m['tags'])
+                   for i, m in enumerate(MAPS, start))
+
+
+def of_rows(start=1, tags=True):
+    return ''.join(ix_row(i, f'{o[0]} · {o[4].split(",")[-1].strip()}', o[2], o[9], tile(o[2], o[8], o[3]), 'oficinas.html#' + o[2].lower() + o[0].replace('.', ''), o[5] if tags else '')
+                   for i, o in enumerate(OFICINAS, start))
+
+
+def head(kick, title, lede, count=None):
+    sup = f'<sup>({count:02d})</sup>' if count is not None else ''
+    return (f'<section class="phead"><p class="lab kick rv">{kick}</p>'
+            f'<h1 class="huge rv"><span class="ovh">{title}</span>{sup}</h1>'
+            f'<p class="lede rv">{lede}</p></section>')
+
+
+# ═════════ Início ═════════
+STRIP = [
+    ('Raça', mimg('raca-distritos', '20% 50%'), 'serie-circuito-inferior.html#raca-distritos', 'w2'),
+    ('Maceió', tile('OPGM', 'azul'), 'oficinas.html', 'w1'),
+    ('Empregos', mimg('empregos-60min', '15% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
+    ('Caderno', ms('o-que-e-tudo', 'Recorte manuscrito do caderno de campo.'), 'sobre.html', 'w2'),
+    ('Quem chega', mimg('acesso-negras', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
+    ('Taboão', tile('OPU', 'amarelo'), 'oficinas.html', 'w1'),
+    ('Zona Leste', mimg('raca-distritos', '95% 45%'), 'serie-circuito-inferior.html', 'w1'),
+    ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html', 'w1'),
+    ('Quem chega', mimg('acesso-brancas', '85% 45%'), 'serie-circuito-inferior.html#acesso-negras', 'w1'),
+    ('Caderno', ms('componentes', 'Recorte manuscrito sobre os componentes do território.'), 'sobre.html', 'w2'),
+    ('Maricá', tile('OPAPIR', 'verde'), 'oficinas.html', 'w1'),
+    ('Empregos', mimg('empregos-60min', '50% 40%'), 'serie-circuito-inferior.html#empregos-60min', 'w1'),
+    ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html', 'w1'),
+]
+strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for n, media, h, c in STRIP)
+
+DEPTH = [  # x%, y%, z(px), largura, conteúdo
+    (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-distritos")}</span>'),
+    (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>'),
+    (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-60min")}</span>'),
+    (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>'),
+    (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras")}</span>'),
+    (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.')),
+    (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>'),
+    (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas")}</span>'),
+    (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>'),
+    (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.')),
+]
+depth = ''.join(f'<div class="dc" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px">{c}</div>' for x, y, z, w, c in DEPTH)
+
+index = f'''<section class="hero">
+  <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
+  <h1 class="hero-t" aria-label="Territoriar"><span id="hero-t">Territoriar</span></h1>
+  <div class="hero-f lab">
+    <span>Mapas e pensamentos territoriais</span>
+    <span>Luiz Felipe dos Anjos · Salvador e São Paulo</span>
+    <span class="scroll-cue">Rolar</span>
+  </div>
+</section>
+
+<section class="depth" aria-label="Mostra de trabalhos">
+  <div class="depth-pin">
+    <div class="scene">{depth}</div>
+    <p class="depth-l"><span>Mostra</span><sup>(10)</sup></p>
+    <p class="depth-r lab">Mapas, cadernos e cores do Territoriar.<br>Role para atravessar.</p>
+  </div>
+</section>
+
+<section class="ix-wrap">
+  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas da Série 1 e oficinas de planejamento, do mais recente ao mais antigo.</p></div>
+  <div class="ix">{map_rows()}{of_rows(len(MAPS)+1, tags=False)}</div>
+</section>
+
+<section class="about-strip">
+  <p class="lab rv">Quem faz</p>
+  <p class="big-quote rv">Planejador territorial, mestrando em Urbanismo na UFBA. Pesquiso desigualdades territoriais, segregação-racialização e racismo ambiental em cidades brasileiras.</p>
+  <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
+</section>'''
+page('index.html', 'Territoriar', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
+
+# ═════════ Mapas ═════════
+mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS)) + f'''
+<section class="ix-wrap">
   <div class="chips" data-for="mlist" data-count="mcount" role="group" aria-label="Filtrar por tema">
     <button type="button" data-f="todos">Todos</button><button type="button" data-f="raca">Relações raciais</button><button type="button" data-f="mobilidade">Mobilidade e acesso</button>
+    <span class="lab mute" id="mcount" aria-live="polite"></span>
   </div>
-  <p class="lab mute" id="mcount" aria-live="polite"></p>
-  <div class="grid3" id="mlist">{''.join(map_card(m) for m in MAPS)}</div>
+  <div class="ix" id="mlist">{map_rows()}</div>
   <p class="note">Quando entrarem mapas de outras pesquisas (Itaquera, Maricá, Taboão da Serra, Tocantins), eles aparecem aqui com novos filtros.</p>
-</div></section>'''
-page('mapas.html', 'Mapas · Territoriar', 'Arquivo de mapas temáticos em grade de cartões, com filtro por tema. Cada cartão mostra a miniatura do mapa, o ano, a fonte e uma descrição curta. Lembra o índice de um atlas.', 'vermelho', mapas)
+</section>'''
+page('mapas.html', 'Mapas · Territoriar', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
 
-# ───────── Séries ─────────
-series = f'''<section class="band cover"><div class="wrap head">
-  <div><p class="lab kick">Pesquisas</p><h1>Séries</h1></div>
-  <p class="lede">Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.</p>
-</div></section>
-<section class="band"><div class="wrap">
-  <div class="rows">
-    <a class="row" href="serie-circuito-inferior.html" style="text-decoration:none;grid-template-columns:7em minmax(0,1fr) minmax(0,1.2fr)">
-      <span class="when">Série 1</span>
-      <div><h3>O circuito inferior da economia urbana da Zona Leste</h3><p class="mute">Periferização, economia urbana e relações raciais em São Paulo.</p><span class="pill">4 mapas</span><span class="pill">2021 a 2022</span><span class="pill">UFABC</span></div>
-      <img src="img/raca-distritos-p.webp" width="900" height="636" alt="Miniatura dos mapas de população branca e negra por distrito em São Paulo." loading="lazy" style="border:1px solid var(--line);background:#fff">
-    </a>
-  </div>
-  <div class="empty" style="margin-top:28px">
-    <p class="lab num" style="margin:0">Próximas séries (em preparação)</p>
-    <p style="margin:0">De Itaquera à cidade · Maricá nas bordas da metrópole · Taboão da Serra · Bacia do Tocantins-Araguaia · TCC: saneamento e racismo ambiental na Macrometrópole Paulista</p>
-    <p class="mute" style="margin:0;font-size:14px">Lista provisória, a partir do material da graduação. A ordem ainda será decidida.</p>
-  </div>
-</div></section>'''
-page('series.html', 'Séries · Territoriar', 'Lista das séries cartográficas do site, uma por pesquisa, com miniatura, período e número de mapas, e uma lista de séries em preparação.', 'amarelo', series)
+# ═════════ Séries ═════════
+NEXT = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
+series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 1) + f'''
+<section class="ix-wrap">
+  <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', '4 mapas', 'Circuito inferior', mimg('raca-distritos'), 'serie-circuito-inferior.html')}</div>
+  <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t}</li>' for i, t in enumerate(NEXT, 2))}</ul>
+  <p class="note">Lista provisória, a partir do material da graduação. A ordem ainda será decidida.</p></div>
+</section>'''
+page('series.html', 'Séries · Territoriar', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
-# ───────── Série 1 ─────────
-m = {x['id']: x for x in MAPS}
-serie = f'''<section class="band cover"><div class="wrap">
-  <div class="head" style="margin-bottom:28px">
-    <div><p class="lab kick">Série 1 · Economia urbana e relações raciais</p><h1>O circuito inferior da economia urbana da Zona Leste</h1></div>
-    <p class="lede">Quatro mapas sobre como a periferização paulistana marca os usos do território. A leitura parte da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais em São Paulo.</p>
-  </div>
-  <div id="raca-distritos">{plate(m['raca-distritos'], lazy=False)}</div>
-  <dl class="facts">
-    <div><dt>Origem</dt><dd>Iniciação científica, UFABC, 2021 a 2022</dd></div>
-    <div><dt>Orientação</dt><dd>Prof. Dr. André Pasti</dd></div>
-    <div><dt>Apresentado</dt><dd>XX ENANPUR, Belém, 2023</dd></div>
-    <div><dt>Publicado</dt><dd>Boletim Campineiro de Geografia, v. 13, n. 2, 2023</dd></div>
+# ═════════ Série 1 ═════════
+PLATES = [
+    ('raca-distritos', 'Onde vive a população negra paulistana', 'Mapa 2 do artigo'),
+    ('empregos-60min', 'Empregos a uma hora do centro', 'Mapa 3 do artigo'),
+    ('acesso-negras', 'Quem chega: pessoas negras', 'Mapa 5 do artigo'),
+    ('acesso-brancas', 'Quem chega: pessoas brancas', 'Mapa 4 do artigo'),
+]
+ed = ''.join(f'<figure class="ed-fig" id="p-{mid}" data-title="{t}" data-k="{k}">'
+             f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}</div>'
+             f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption></figure>'
+             for i, (mid, t, k) in enumerate(PLATES))
+serie = f'''<section class="phead">
+  <p class="lab kick rv">Série 1 · Economia urbana e relações raciais</p>
+  <h1 class="huge-s rv">O circuito inferior da economia urbana da Zona Leste</h1>
+  <p class="lede rv">Quatro mapas sobre como a periferização paulistana marca os usos do território. A leitura parte da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais em São Paulo.</p>
+  <dl class="facts rv">
+    <div><dt class="lab">Origem</dt><dd>Iniciação científica, UFABC, 2021 a 2022</dd></div>
+    <div><dt class="lab">Orientação</dt><dd>Prof. Dr. André Pasti</dd></div>
+    <div><dt class="lab">Apresentado</dt><dd>XX ENANPUR, Belém, 2023</dd></div>
+    <div><dt class="lab">Publicado</dt><dd>Boletim Campineiro de Geografia, v. 13, n. 2, 2023</dd></div>
   </dl>
-</div></section>
+</section>
 
-<section class="band" style="padding-block:0"><div class="wrap">
-  <article class="sec">
-    <div class="txt">
-      <p class="num">Prancha 1 · Mapa 2 do artigo</p>
-      <h2 style="margin-bottom:16px">Onde vive a população negra paulistana</h2>
+<section class="ed" aria-label="Pranchas">
+  <div class="ed-side ed-l"><div class="ed-stick"><p class="lab" id="ed-k">{PLATES[0][2]}</p><h2 id="ed-t">{PLATES[0][1]}</h2></div></div>
+  <div class="ed-col">{ed}</div>
+  <div class="ed-side ed-r"><div class="ed-stick"><p class="ed-n"><span id="ed-n">01</span><small>/{len(PLATES):02d}</small></p><p class="lab">Toque numa prancha para ampliar</p></div></div>
+</section>
+
+<section class="reads">
+  <article class="read-a rv" id="raca-distritos">
+    <p class="lab num">Prancha 1</p>
+    <h2>Onde vive a população negra paulistana</h2>
+    <div class="read-b">
       <p>Os dois mapas usam o mesmo recorte de distritos lado a lado. A população branca se concentra no centro expandido e no vetor sudoeste. A população negra é maioria relativa nas bordas: extremo leste, extremo sul e parte da zona norte.</p>
       <p class="read">A Zona Leste aparece dividida: os distritos mais próximos do centro seguem o padrão do centro expandido, enquanto os mais distantes concentram de 40% a 60% de população negra.</p>
-    </div>
-    <div class="legend" aria-label="Legenda">
-      <h3>Como ler</h3>
-      <span><i style="background:linear-gradient(90deg,#deebf7,#08306b)"></i>População branca: de 0 a 35% até 65 a 91%</span>
-      <span><i style="background:linear-gradient(90deg,#fee0d2,#67000d)"></i>População negra (pretos e pardos): de 0 a 10% até 40 a 60%</span>
-      <p class="note">O mapa está no topo da página. Toque nele para ver em tela cheia.</p>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#deebf7,#08306b)"></i>População branca: de 0 a 35% até 65 a 91%</span>
+      <span><i style="background:linear-gradient(90deg,#fee0d2,#67000d)"></i>População negra (pretos e pardos): de 0 a 10% até 40 a 60%</span></div>
     </div>
   </article>
-
-  <p class="magrow" aria-hidden="true"><span class="mag m1" style="--rot:-3deg">EMPREGO</span><span class="mag m2" style="--rot:2deg">a uma hora</span><span class="mag m5" style="--rot:-1deg">do centro</span></p>
-  <article class="sec" id="empregos-60min">
-    <div class="txt">
-      <p class="num">Prancha 2 · Mapa 3 do artigo</p>
-      <h2 style="margin-bottom:16px">Os empregos formais ficam a uma hora do centro, não da periferia</h2>
+  <article class="read-a rv" id="empregos-60min">
+    <p class="lab num">Prancha 2</p>
+    <h2>Os empregos formais ficam a uma hora do centro, não da periferia</h2>
+    <div class="read-b">
       <p>Cada hexágono mostra quantos vínculos formais de emprego uma pessoa alcança em até 60 minutos de transporte público, separados por escolaridade exigida.</p>
       <p class="read">Nos três níveis, o que se alcança em uma hora se concentra no centro e nos eixos de metrô e trem. O extremo leste fica nas faixas mais baixas em todos os casos.</p>
-      <p class="cap"><span>Empregos (x1000): baixa até 454 · média até 1.479 · alta até 820</span></p>
+      <p class="lab mute">Empregos (x1000): baixa até 454 · média até 1.479 · alta até 820</p>
     </div>
-    {plate(m['empregos-60min'])}
   </article>
-
-  <p class="magrow" aria-hidden="true"><span class="mag m4" style="--rot:2deg">quem chega?</span><span class="mag m3" style="--rot:-2deg">30 · 60 · 90 min</span></p>
-  <article class="sec" id="acesso-negras">
-    <div class="txt" id="acesso-brancas">
-      <p class="num">Prancha 3 · Mapas 4 e 5 do artigo</p>
-      <h2 style="margin-bottom:16px">Quem chega a cada lugar da cidade</h2>
+  <article class="read-a rv" id="acesso-negras">
+    <p class="lab num" id="acesso-brancas">Pranchas 3 e 4</p>
+    <h2>Quem chega a cada lugar da cidade</h2>
+    <div class="read-b">
       <p>Aqui o olhar se inverte: cada hexágono mostra quantas pessoas conseguem chegar até ele em 30, 60 e 90 minutos de transporte público. Alterne para comparar.</p>
       <div class="seg" role="group" aria-label="População">
         <button type="button" data-k="negras" aria-pressed="true">Pessoas negras</button>
         <button type="button" data-k="brancas" aria-pressed="false">Pessoas brancas</button>
       </div>
+      <figure class="cmp"><div class="plate" tabindex="0" role="button" aria-label="Ampliar mapa de acesso" data-src="img/acesso-negras.webp">
+        <img id="cmp-img" src="img/acesso-negras.webp" width="2400" height="2057" loading="lazy" alt=""></div>
+        <figcaption class="lab" id="cmp-cap"></figcaption></figure>
       <p class="read" id="cmp-read"></p>
-      <p class="cap"><span>Fonte: Ipea, Projeto Acesso a Oportunidades, 2019</span></p>
     </div>
-    <figure style="margin:0">
-      <div class="plate" tabindex="0" role="button" aria-label="Ampliar mapa de acesso" data-src="img/acesso-negras.webp">
-        <img id="cmp-img" src="img/acesso-negras.webp" width="2400" height="2057" loading="lazy" alt="">
-        <button class="zoom" type="button" tabindex="-1">Ampliar</button>
-      </div>
-      <figcaption class="cap" id="cmp-cap"></figcaption>
-    </figure>
   </article>
-</div></section>
+</section>
 
-<section class="band alt"><div class="wrap">
-  <div class="empty">
-    <p class="lab num" style="margin:0">Campo · Zona Leste</p>
-    <p style="margin:0">Espaço para as fotos e vídeos do trabalho de campo, em colagem sobre a grade dos mapas.</p>
-    <p class="mute" style="margin:0;font-size:14px">A pasta campo-zona-leste ainda está vazia. Assim que as fotos entrarem, elas aparecem aqui.</p>
-  </div>
-</div></section>
+<section class="soon rv" style="margin-inline:var(--pad)">
+  <p class="lab">Campo · Zona Leste</p>
+  <p>Espaço para as fotos e vídeos do trabalho de campo. A pasta campo-zona-leste ainda está vazia; assim que as fotos entrarem, elas aparecem aqui.</p>
+</section>
 
-<section class="band refs"><div class="wrap">
-  <h2 style="margin-bottom:20px">Referências</h2>
+<section class="refs">
+  <p class="lab">Referências</p>
   <ol>
     <li>ANJOS, Luiz Felipe dos. Aproximações entre periferização, economia urbana e relações raciais no território da Zona Leste de São Paulo. <i>Boletim Campineiro de Geografia</i>, v. 13, n. 2, p. 311 a 327, 2023. <a href="https://doi.org/10.54446/bcg.v13i2.3016">doi.org/10.54446/bcg.v13i2.3016</a></li>
     <li>ANJOS, Luiz Felipe dos. O circuito inferior da economia urbana da Zona Leste: nexos entre periferização e as relações raciais no território paulistano. In: <i>XX ENANPUR</i>, Sessão Temática 12, Belém, 2023. <a href="https://anpur.org.br/wp-content/uploads/2023/10/st12-16.pdf">Texto completo (PDF)</a></li>
     <li>SANTOS, Milton. <i>O espaço dividido: os dois circuitos da economia urbana dos países subdesenvolvidos</i>. Rio de Janeiro: Francisco Alves, 1979.</li>
   </ol>
   <p class="note">Rascunho: os textos de leitura de cada prancha descrevem o que os mapas mostram e ainda serão revistos pelo autor.</p>
-</div></section>'''
-page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo, com quatro mapas em pranchas brancas, legendas, um comparador entre dois mapas e referências. Lembra uma prancha de atlas.', 'vermelho', serie, current='series.html', lb=True)
+</section>'''
+page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territoriar', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'vermelho', serie, current='series.html', lb=True)
 
-# ───────── Oficinas ─────────
-rows = ''.join(
-    f'<div class="row" data-t="{o[5]}"><span class="when">{o[0]}</span>'
-    f'<div><h3>{o[1]}</h3><p class="mute">{o[3]}</p><span class="pill">{o[2]}</span><span class="pill">{o[4]}</span></div>'
-    f'<div><p>{o[6]}</p>{"".join(f"<span class=pill>{t}</span>" for t in o[7])}</div></div>' for o in OFICINAS)
-oficinas = f'''<section class="band cover"><div class="wrap head">
-  <div><p class="lab kick">Ensino e prática</p><h1>Oficinas e disciplinas</h1></div>
-  <p class="lede">Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).</p>
-</div></section>
-<section class="band"><div class="wrap">
+# ═════════ Oficinas ═════════
+orows = ''.join(
+    f'<article class="of rv" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
+    f'<div class="of-tile">{tile(o[2], o[8])}</div>'
+    f'<div class="of-a"><p class="lab">{o[0]} · {o[4]}</p><h3>{o[1]}</h3><p class="mute">{o[3]}</p></div>'
+    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div></article>' for o in OFICINAS)
+oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).', len(OFICINAS)) + f'''
+<section class="ix-wrap">
   <div class="chips" data-for="olist" data-count="ocount" role="group" aria-label="Filtrar por instituição">
     <button type="button" data-f="todos">Todas</button><button type="button" data-f="ufba">UFBA · tirocínio</button><button type="button" data-f="ufabc">UFABC · graduação</button>
+    <span class="lab mute" id="ocount" aria-live="polite"></span>
   </div>
-  <p class="lab mute" id="ocount" aria-live="polite"></p>
-  <div class="rows" id="olist">{rows}</div>
-</div></section>'''
-page('oficinas.html', 'Oficinas · Territoriar', 'Lista de oficinas de planejamento territorial e de componentes de ensino, com período, território, instituição e resumo, filtrável por instituição. Lembra um currículo de ensino ou um catálogo de projetos.', 'laranja', oficinas)
+  <div class="ofs" id="olist">{orows}</div>
+</section>'''
+page('oficinas.html', 'Oficinas · Territoriar', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas)
 
-# ───────── Reflexões ─────────
-reflexoes = f'''<section class="band cover"><div class="wrap head">
-  <div><p class="lab kick">Ensaios</p><h1>Reflexões</h1></div>
-  <p class="lede">Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.</p>
-</div></section>
-<section class="band"><div class="wrap">
-  <div class="empty">
-    <p class="lab num" style="margin:0">Primeiro ensaio em breve</p>
-    <h3>Os textos saem primeiro no Instagram, às quintas, 19h20, e ficam arquivados aqui.</h3>
-    <p class="mute" style="margin:0">Enquanto isso, acompanhe em <a href="{IG}">@territoriar</a>.</p>
-  </div>
-  <h2 style="margin:48px 0 18px;font-size:24px">Como cada ensaio vai aparecer</h2>
+# ═════════ Reflexões ═════════
+reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''
+<section class="ix-wrap">
+  <div class="soon rv"><p class="lab">Primeiro ensaio em breve</p>
+  <p class="big-quote">Os textos saem primeiro no Instagram, às quintas, 19h20, e ficam arquivados aqui.</p>
+  <p class="mute">Enquanto isso, acompanhe em <a href="{IG}">@territoriar</a>.</p></div>
   <div class="cal">
-    <div><p class="lab num">Mapa</p><p>A prancha principal, com fonte e legenda.</p></div>
-    <div><p class="lab num">Texto</p><p>Um ensaio curto, de leitura em cinco minutos.</p></div>
-    <div><p class="lab num">Campo</p><p>Fotos, vídeo ou páginas do caderno de campo.</p></div>
-    <div><p class="lab num">Série</p><p>Link para a pesquisa completa de onde o mapa veio.</p></div>
+    <div class="rv"><p class="lab">01 · Mapa</p><p>A prancha principal, com fonte e legenda.</p></div>
+    <div class="rv"><p class="lab">02 · Texto</p><p>Um ensaio curto, de leitura em cinco minutos.</p></div>
+    <div class="rv"><p class="lab">03 · Campo</p><p>Fotos, vídeo ou páginas do caderno de campo.</p></div>
+    <div class="rv"><p class="lab">04 · Série</p><p>Link para a pesquisa completa de onde o mapa veio.</p></div>
   </div>
-</div></section>'''
+</section>'''
 page('reflexoes.html', 'Reflexões · Territoriar', 'Seção de ensaios curtos que acompanham os mapas, ainda sem textos publicados, com um aviso do primeiro ensaio e o formato de cada publicação.', 'roxo', reflexoes)
 
-# ───────── Sobre ─────────
-sobre = f'''<section class="band cover"><div class="wrap head">
-  <div><p class="lab kick">Quem faz</p><h1>Luiz Felipe dos Anjos</h1></div>
-  <p class="lede">Planejamento territorial, geoprocessamento, estudos territoriais e relações raciais.</p>
-</div></section>
-<section class="band"><div class="wrap cols">
-  <div>
+# ═════════ Sobre (linha do tempo da formação) ═════════
+TL = [  # ano (2 dígitos), texto, detalhe, mídia opcional
+    ('17', 'Começa o técnico em Edificações', 'ETEC Júlio de Mesquita, de 2017 a 2019.', None),
+    ('19', 'Conclui o técnico em Edificações', 'ETEC Júlio de Mesquita.', None),
+    ('20', 'Entra na UFABC', 'Bacharelado Interdisciplinar em Ciências e Humanidades e Bacharelado em Planejamento Territorial.', None),
+    ('21', 'Iniciação científica sobre o circuito inferior da Zona Leste', 'UFABC, 2021 a 2022, com orientação do Prof. Dr. André Pasti. Origem da Série 1.', mimg('raca-distritos')),
+    ('23', 'Conclui Ciências e Humanidades', 'UFABC. No mesmo ano, apresenta a pesquisa no XX ENANPUR e publica no Boletim Campineiro de Geografia.', None),
+    ('24', 'Conclui Planejamento Territorial', 'UFABC. TCC sobre saneamento e o não-viver da população negra na Macrometrópole Paulista.', mimg('empregos-60min', '50% 40%')),
+    ('26', 'Mestrado em Urbanismo', 'PPGAU, Universidade Federal da Bahia, Salvador, de 2026 a 2028. Tirocínio docente em ARQC18.', tile('UFBA', 'verde', 'PPGAU')),
+    ('28', 'Previsão de defesa', 'Dissertação sobre cidades médias paulistas.', None),
+]
+tl = ''.join(f'<div class="tl-row rv"><p class="tl-y">{y}</p><div class="tl-t"><h3>{t}</h3><p>{d}</p></div>'
+             f'{f"<div class=tl-m>{m}</div>" if m else ""}</div>' for y, t, d, m in TL)
+sobre = head('Quem faz', 'Luiz Felipe dos Anjos', 'Planejamento territorial, geoprocessamento, estudos territoriais e relações raciais.') + f'''
+<section class="bio">
+  <div class="bio-a">
     <p>Sou planejador territorial, mestrando em Urbanismo no PPGAU/UFBA, pesquisador associado do Núcleo de Desenvolvimento do Cebrap e cientista de dados do CEDRA (Centro de Estudos e Dados sobre Desigualdades Raciais). Minha trajetória combina pesquisa aplicada, planejamento urbano e territorial e análise de dados espaciais, com passagens pela Prefeitura de São Paulo (SEPLAN e SMUL), pela Arcadis e pelo AdaptaBrasil (INPE/MCTI).</p>
-    <p>Pesquiso desigualdades territoriais, segregação-racialização e racismo ambiental em cidades brasileiras. Do TCC sobre saneamento e o não-viver da população negra na Macrometrópole Paulista à dissertação sobre cidades médias paulistas, trabalho na articulação entre métodos quantitativos (estatística espacial, indicadores, sensoriamento remoto) e qualitativos (análise documental, entrevistas, audiovisual).</p>
-    <p>Bacharel em Planejamento Territorial e em Ciências e Humanidades pela UFABC. Baseado em Salvador, Bahia.</p>
-    <h2 style="margin:36px 0 14px;font-size:24px">Por que Territoriar</h2>
-    <p>Territoriar é tratar o território como ação: algo que se faz, se disputa e se desfaz. A página junta os mapas que produzo em pesquisa com o que fica de fora deles.</p>
-    <p class="note">Texto “Por que Territoriar” é uma proposta minha, para você reescrever.</p>
-    <div class="links" style="margin-top:28px">
-      <a href="{IG}">Instagram</a><a href="https://lattes.cnpq.br/4761078181559718">Lattes</a><a href="https://orcid.org/0009-0000-9254-6120">ORCID</a><a href="https://github.com/lu-i-zfeanjoss">GitHub</a>
-    </div>
+    <p>Pesquiso desigualdades territoriais, segregação-racialização e racismo ambiental em cidades brasileiras, articulando métodos quantitativos (estatística espacial, indicadores, sensoriamento remoto) e qualitativos (análise documental, entrevistas, audiovisual). Baseado em Salvador, Bahia.</p>
   </div>
-  <div class="side">
-    <div><p class="lab num">Filiações</p><p><b>UFBA</b> · mestrado em Urbanismo, PPGAU (2026 a 2028)<br><b>Cebrap</b> · pesquisador associado, NuDes<br><b>CEDRA</b> · cientista de dados</p></div>
-    <div><p class="lab num">Especialidades</p><p>Geoprocessamento e análise espacial · Planejamento territorial · Métodos quantitativos e qualitativos · Desigualdades raciais, segregação e racismo ambiental</p></div>
-    <div><p class="lab num">Ferramentas</p><p>QGIS, R, Python, Google Earth Engine, MapBiomas, grade H3, bases do IBGE, RAIS e DataSUS</p></div>
+  <div class="bio-b">
+    <div><p class="lab">Filiações</p><p>UFBA · mestrado em Urbanismo, PPGAU<br>Cebrap · pesquisador associado, NuDes<br>CEDRA · cientista de dados</p></div>
+    <div><p class="lab">Ferramentas</p><p>QGIS, R, Python, Google Earth Engine, MapBiomas, grade H3, bases do IBGE, RAIS e DataSUS</p></div>
+    <div class="links"><a href="{IG}">Instagram</a><a href="https://lattes.cnpq.br/4761078181559718">Lattes</a><a href="https://orcid.org/0009-0000-9254-6120">ORCID</a><a href="https://github.com/lu-i-zfeanjoss">GitHub</a></div>
   </div>
-</div></section>'''
-page('sobre.html', 'Sobre · Territoriar', 'Página de apresentação do autor de um site de mapas: biografia, filiações, especialidades, ferramentas e links para perfis acadêmicos e redes.', 'verde', sobre)
+</section>
+
+<section class="tl" aria-label="Linha do tempo da formação">
+  <p class="lab tl-k">Formação · linha do tempo</p>
+  <div class="tl-grid">
+    <div class="tl-c" aria-hidden="true"><span>20</span></div>
+    <div class="tl-rows">{tl}</div>
+  </div>
+</section>
+
+<section class="about-strip">
+  <p class="lab rv">Por que Territoriar</p>
+  <p class="big-quote rv">Territoriar é tratar o território como ação: algo que se faz, se disputa e se desfaz. A página junta os mapas que produzo em pesquisa com o que fica de fora deles.</p>
+  <p class="note rv">Texto “Por que Territoriar” é uma proposta, para você reescrever.</p>
+</section>'''
+page('sobre.html', 'Sobre · Territoriar', 'Página de apresentação do autor com biografia, filiações e uma linha do tempo da formação acadêmica em que o século fica fixo e os anos grandes passam ao rolar.', 'verde', sobre)
 print('🏁 site gerado')
