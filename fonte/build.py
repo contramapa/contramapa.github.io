@@ -207,8 +207,20 @@ DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
 ]
 depth = ''.join(f'<a class="dc" href="{h}" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
 
+COLAGEM = [  # recorte, cor do duotone, destino, rótulo, altura relativa
+    ('caixa', 'azul', 'serie-circuito-inferior.html#campo', 'Caixa-d’água ao entardecer, Zona Leste', 92),
+    ('mapa', 'vermelho', 'serie-circuito-inferior.html#raca-negra', 'Mapa da população negra por distrito', 100),
+    ('mental', 'amarelo', 'reflexoes.html', 'Caderno: estrutura teórico-metodológica', 78),
+    ('placa', 'laranja', 'serie-circuito-inferior.html#campo', 'Placa da linha 3766, COHAB II e Metrô Itaquera', 96),
+    ('nota', 'roxo', 'reflexoes.html', 'Caderno: a Zona Leste não é precária por acaso', 70),
+    ('estacao', 'verde', 'serie-circuito-inferior.html#campo', 'Acesso à estação, com mural ao fundo', 84),
+]
+colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})" aria-label="{t}"><img class="cx-g" src="img/colagem/{k}-g.webp" alt="" loading="eager">'
+                  f'<span class="cx-w"><img class="cx-d" src="img/colagem/{k}-d.webp" alt=""></span><span class="cx-cap lab">{t}</span></a>' for k, c, h, t, a in COLAGEM)
+
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
+  <div class="colagem">{colagem}</div>
   <h1 class="hero-t" aria-label="Territoriar"><span id="hero-t">Territoriar</span></h1>
   <div class="hero-f lab">
     <span>Mapas e pensamentos territoriais</span>
