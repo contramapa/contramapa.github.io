@@ -160,3 +160,23 @@
     tls.forEach(r => to.observe(r));
   }
 }
+
+/* vídeo de campo: a caixa cresce até a tela toda e as palavras deslizam */
+{
+  const film = document.querySelector('.film');
+  if (film && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const box = film.querySelector('.film-box');
+    const run = () => {
+      const r = film.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight) * 1.25));
+      box.style.setProperty('--p', p.toFixed(3)); film.style.setProperty('--p', p.toFixed(3));
+    };
+    addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
+    addEventListener('resize', run); run();
+  }
+  /* vídeos só tocam quando visíveis */
+  const vo = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target; if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+  }));
+  document.querySelectorAll('video').forEach(v => vo.observe(v));
+}
