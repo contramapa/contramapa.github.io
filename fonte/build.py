@@ -361,6 +361,23 @@ page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · Territori
 
 # ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
 OF_GAL = {
+    'arqc1820262': ('cheganca', [
+        ('assembleia-2449', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
+        ('assembleia-2451', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
+        ('oficina-2343', 'Fio vermelho', 'Ananse Ntontan', 433, 577),
+        ('oficina-2344', 'Comida e casa', 'Ananse Ntontan', 433, 577),
+        ('oficina-2345', 'Ananse Ntontan', 'Ananse Ntontan', 433, 577),
+        ('oficina-2348', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
+        ('oficina-2349', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
+        ('oficina-2350', 'Responsabilidade', 'Ananse Ntontan', 577, 433),
+        ('oficina-2351', 'Tramas e texturas', 'Ananse Ntontan', 577, 433),
+        ('oficina-2353', 'Liberdade', 'Ananse Ntontan', 577, 433),
+        ('oficina-2356', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
+        ('oficina-2358', 'Mapa de lã', 'Ananse Ntontan', 577, 433),
+        ('oficina-2360', 'Mosaico de recortes', 'Ananse Ntontan', 577, 433),
+        ('oficina-2364', 'Adapte-se', 'Ananse Ntontan', 577, 433),
+        ('oficina-2366', 'Cidade e mapa azul', 'Ananse Ntontan', 577, 433),
+        ('oficina-2367', 'Raízes', 'Ananse Ntontan', 433, 577)]),
     'arqc1820261': ('arqc18', [
         ('roteiro', 'Ananse Ntontan', 'Ananse Ntontan', 1242, 1755)]),
     'opgm20233': ('opgm', [
@@ -416,7 +433,7 @@ def of_gal(oid):
         estilo = ['cor', 'papel', 'img'][(n + len(oid)) % 3]
         bw = r.choice([40, 46, 52, 58, 64])
         bh = r.choice([84, 88, 92, 96, 100])
-        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else 'Mapa')
+        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa'))
         books.append(
             f'<div class="bk bk-{estilo}" style="--bw:{bw}px;--bh:{bh}%;--c:var(--{cor});--pos:{r.randint(10, 90)}%">'
             f'<button class="bk-sp" type="button" aria-expanded="false" aria-label="Abrir: {html.escape(t)}">'
