@@ -97,7 +97,11 @@
       const img = st.querySelector('img:not(.paper img)');
       const tile = st.querySelector('.tile');
       if (tile) return { tx: `linear-gradient(120deg, ${getComputedStyle(tile).backgroundColor}, ${getComputedStyle(tile).backgroundColor} 55%, #161616)`, tile: true };
-      if (img && !st.querySelector('.paper')) return { tx: `url(${new URL(img.getAttribute('src').replace('img/', 'img/tx-').replace('-p.webp', '.webp'), location.href).href})` };
+      if (img && !st.querySelector('.paper')) {
+        const src = img.getAttribute('src');
+        const tx = src.includes('img/campo/') ? src : src.replace('img/', 'img/tx-').replace('-p.webp', '.webp');
+        return { tx: `url(${new URL(tx, location.href).href})` };
+      }
       return { tx: BASE_TX };
     };
     const set = (t, tex) => {
