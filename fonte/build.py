@@ -15,6 +15,8 @@ REDES = [
     ('SpatialNode', 'https://spatialnode.net/contramapa/about', '<circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8.2 7.6 15.8 6.4M7.2 9 11 16M16.9 8.1 13 16"/>'),
     ('Threads', 'https://www.threads.com/@contramapa', '<path d="M16.5 11.2c-.3-3-2.2-4.2-4.4-4.2-2.6 0-4.6 1.9-4.6 5s2 5 4.8 5c2.9 0 4.9-1.6 4.9-4.1 0-2.2-1.8-3.3-4-3.3-1.9 0-3.1.9-3.1 2.3 0 1.3 1.1 2 2.4 2 2.2 0 3.3-1.9 3.3-4.6"/><path d="M20 12c0 5-3.4 8.5-8 8.5S4 17 4 12s3.4-8.5 8-8.5c3.5 0 6 1.9 7.2 4.6"/>'),
     ('Facebook', 'https://www.facebook.com/profile.php?id=61597077341651', '<path d="M14.5 21v-7.5h2.7l.4-3.2h-3.1V8.4c0-.9.3-1.6 1.6-1.6h1.7V4a20 20 0 0 0-2.5-.1c-2.5 0-4.1 1.5-4.1 4.2v2.3H8.5v3.2h2.7V21"/>'),
+    ('TikTok', 'https://www.tiktok.com/@contramapa', '<path d="M13.5 3.5v11.8a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.5 3.5c.4 2.7 2.3 4.5 5 4.7"/>'),
+    ('X', 'https://x.com/contramapaa', '<path d="M4.5 4.5 19.5 19.5M19.5 4.5l-5.9 5.9M10.4 13.6l-5.9 5.9"/>'),
 ]
 
 
