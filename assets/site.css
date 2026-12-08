@@ -524,3 +524,17 @@ a .o-ns,a .ns{cursor:pointer}
 [style*="--laranja"].tile,[style*="--verde"].tile{color:var(--ink)}
 [style*="--c:var(--laranja)"].bk-cor .bk-sp,[style*="--c:var(--verde)"].bk-cor .bk-sp{color:var(--ink)}
 [style*="--c:var(--vermelho)"].bk-cor .bk-sp{background:#CA301C}
+
+/* destaque: artigo novo no SpatialNode 📰 */
+.novo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(60px,10vh,120px) var(--pad);border-top:1px solid var(--line)}
+.novo-m{display:block;background:var(--paper);padding:10px;border-radius:var(--r);box-shadow:0 24px 60px -30px rgba(0,0,0,.35);transition:transform .6s var(--ease),box-shadow .6s}
+.novo-m img{display:block;width:100%;height:auto;border-radius:8px}
+.novo-m:hover{transform:translateY(-4px);box-shadow:0 30px 70px -30px rgba(47,111,219,.45)}
+.novo-k{display:flex;align-items:center;gap:10px;color:var(--a);margin-bottom:18px}
+.novo-k .ns{width:12px;height:12px}
+.novo-t{font:500 clamp(30px,4vw,58px)/1.06 var(--serif);letter-spacing:-.02em;max-width:18ch;margin:0 0 20px}
+.novo-l{font:400 clamp(16px,1.25vw,19px)/1.55 var(--sans);color:var(--mute);max-width:44ch;margin:0 0 28px}
+.novo-a{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.novo-s{font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--a);padding-bottom:4px}
+.novo-s:hover{color:var(--a)}
+@media (max-width:760px){.novo{grid-template-columns:1fr}}
