@@ -28,11 +28,14 @@ def page(file, title, search, color, body, current=None, lb=False):
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <!-- Graphie (Adobe Fonts, kit akp1maz) -->
 <link rel="stylesheet" href="https://use.typekit.net/akp1maz.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body class="c-{color}">
 <header class="top">
-  <a class="brand" href="index.html"><i aria-hidden="true"></i>Territoriar</a>
+  <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>Territoriar</a>
   <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
   <a class="pill-a" href="{IG}">Instagram</a>
@@ -41,7 +44,8 @@ def page(file, title, search, color, body, current=None, lb=False):
 {body}
 </main>
 <footer class="foot">
-  <p class="foot-big">Territoriar</p>
+  <p class="foot-big"><i class="ns ns-spin" aria-hidden="true"></i>Territoriar</p>
+  <p class="foot-sym lab"><i class="ns" aria-hidden="true"></i>Ananse Ntontan, a teia de Ananse: símbolo adinkra da sabedoria, da criatividade e das tramas que ligam lugares e pessoas.</p>
   <div class="foot-row lab">
     <span>Mapas e pensamentos territoriais de Luiz Felipe dos Anjos</span>
     <span class="sw" aria-hidden="true">{SW}</span>
@@ -165,7 +169,7 @@ BOOK_HTML = f'''<div class="book" id="book" hidden>
       <a class="pill-a bk-go" id="bk-go" href="#">Abrir</a>
     </div>
     <div class="bk-cover">
-      <div class="bk-front"><span class="lab">Territoriar · livreto</span><b id="bk-n"></b><span class="bk-ct" id="bk-ct"></span></div>
+      <div class="bk-front"><span class="lab">Territoriar · livreto</span><i class="ns bk-ns" aria-hidden="true"></i><b id="bk-n"></b><span class="bk-ct" id="bk-ct"></span></div>
       <div class="bk-back bk-page bk-l"><div class="bk-media" id="bk-media"></div><span class="lab bk-fol">Territoriar</span></div>
     </div>
   </div>
@@ -225,7 +229,7 @@ index = f'''<section class="hero">
   <div class="hero-f lab">
     <span>Mapas e pensamentos territoriais</span>
     <span>Luiz Felipe dos Anjos · Salvador e São Paulo</span>
-    <span class="scroll-cue">Rolar</span>
+    <span class="scroll-cue"><i class="ns ns-spin" aria-hidden="true"></i>Rolar</span>
   </div>
 </section>
 
