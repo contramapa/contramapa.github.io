@@ -5,8 +5,8 @@ import pathlib, html
 OUT = pathlib.Path(__file__).resolve().parent.parent
 NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'Oficinas'),
        ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
-IG = 'https://www.instagram.com/territoriar/'  # trocar quando o @ mudar
-IG_AT = '@territoriar'
+IG = 'https://www.instagram.com/contramapa/'
+IG_AT = '@contramapa'
 SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde'])
 
 
