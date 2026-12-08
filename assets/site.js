@@ -287,3 +287,43 @@
     });
   });
 }
+
+/* colagem: janelas em duotone passeiam sobre as imagens P&B e seguem o mouse */
+{
+  const col = document.querySelector('.colagem');
+  if (col) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const items = [...col.querySelectorAll('.cx')].map((el, i) => ({
+      el, g: el.querySelector('.cx-g'), w: el.querySelector('.cx-w'), d: el.querySelector('.cx-d'),
+      x: .3, y: .3, tx: .3, ty: .3, hover: false, ph: i * 1.7
+    }));
+    items.forEach(it => {
+      it.el.addEventListener('mousemove', e => {
+        const r = it.el.getBoundingClientRect();
+        it.hover = true; it.tx = (e.clientX - r.left) / r.width; it.ty = (e.clientY - r.top) / r.height;
+      });
+      it.el.addEventListener('mouseleave', () => { it.hover = false; });
+    });
+    setTimeout(() => col.classList.add('sw-in'), 300);
+    const tick = t => {
+      for (const it of items) {
+        const W = it.g.clientWidth, H = it.g.clientHeight; if (!W) continue;
+        const ww = it.w.offsetWidth, wh = it.w.offsetHeight;
+        if (!it.hover) {
+          const s = t / 1000 * .22 + it.ph;
+          it.tx = .5 + .42 * Math.sin(s * 1.3); it.ty = .5 + .38 * Math.cos(s);
+        }
+        const k = reduce ? 1 : .08;
+        it.x += (it.tx - it.x) * k; it.y += (it.ty - it.y) * k;
+        const left = Math.max(0, Math.min(W - ww, it.x * W - ww / 2));
+        const top = Math.max(0, Math.min(H - wh, it.y * H - wh / 2));
+        it.w.style.left = left + 'px'; it.w.style.top = top + 'px';
+        it.d.style.width = W + 'px'; it.d.style.height = H + 'px';
+        it.d.style.left = -left + 'px'; it.d.style.top = -top + 'px';
+      }
+      if (!reduce) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    if (reduce) addEventListener('resize', () => tick(0));
+  }
+}
