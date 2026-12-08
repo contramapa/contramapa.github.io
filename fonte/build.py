@@ -143,19 +143,19 @@ STRIP = [
 ]
 strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for n, media, h, c in STRIP)
 
-DEPTH = [  # x%, y%, z(px), largura, conteúdo
-    (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>'),
-    (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>'),
-    (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-60min")}</span>'),
-    (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>'),
-    (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras")}</span>'),
-    (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.')),
-    (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>'),
-    (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas")}</span>'),
-    (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>'),
-    (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.')),
+DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
+    (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
+    (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o Territoriar'),
+    (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-60min")}</span>', 'serie-circuito-inferior.html#empregos-60min', 'Empregos em 60 minutos'),
+    (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>', 'serie-circuito-inferior.html', 'Série 1'),
+    (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras")}</span>', 'serie-circuito-inferior.html#acesso-negras', 'Quem chega: pessoas negras'),
+    (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.'), 'reflexoes.html', 'Caderno'),
+    (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>', 'mapas.html', 'Todos os mapas'),
+    (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas")}</span>', 'serie-circuito-inferior.html#acesso-negras', 'Quem chega: pessoas brancas'),
+    (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras', 'Tempo de viagem'),
+    (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
 ]
-depth = ''.join(f'<div class="dc" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px">{c}</div>' for x, y, z, w, c in DEPTH)
+depth = ''.join(f'<a class="dc" href="{h}" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
 
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
