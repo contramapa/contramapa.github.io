@@ -327,3 +327,17 @@
     if (reduce) addEventListener('resize', () => tick(0));
   }
 }
+
+/* adinkra: cada passada do mouse troca para a próxima cor da paleta */
+{
+  const CORES = ['--azul', '--vermelho', '--amarelo', '--laranja', '--roxo', '--verde'];
+  const SEL = '.o-ns, .ns, .kick, .read, .ix-head sup, .depth-l sup';
+  let i = Math.floor(Math.random() * CORES.length);
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest(SEL);
+    if (!el || el.contains(e.relatedTarget)) return;
+    const atual = el.style.getPropertyValue('--nc');
+    let nova; do { i = (i + 1) % CORES.length; nova = `var(${CORES[i]})`; } while (nova === atual);
+    el.style.setProperty('--nc', nova);
+  });
+}
