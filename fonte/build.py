@@ -27,6 +27,59 @@ def redes_html(cls):
         f'<li><a href="{u}" rel="me noopener" target="_blank">{_SV.format(i)}<span>{n}</span></a></li>' for n, u, i in REDES) + '</ul>'
 
 
+# Onde cada série foi publicada (pedido do Luiz, 2026-12-09): todos os lugares, sem favorecer um só.
+# O Instagram é a origem do post e aparece maior. Para acrescentar o link de um post quando ele sair,
+# preencha "post" (vale mais que "url", que é o perfil). "breve": True mostra o lugar como "Em breve". ✏️
+_DOC = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15h6M9.5 18h4"/>'
+_ICON = {n: i for n, _, i in REDES}
+PUB_S1 = [
+    dict(nome='Instagram', tipo='Carrossel', quando='10/12/2026, 19h20', url=IG, post=None,
+         texto='O post de origem: mapas, campo, manuscritos e fragmentos de texto num carrossel só.'),
+    dict(nome='SpatialNode', tipo='Artigo', quando='08/12/2026', url='https://spatialnode.net/articles/o-que-a-economia-urbana-esconde-a-zona-leste-expoe76da66'),
+    dict(nome='Boletim Campineiro de Geografia', tipo='Artigo científico', quando='v. 13, n. 2, 2023', url='https://doi.org/10.54446/bcg.v13i2.3016',
+         det='DOI 10.54446/bcg.v13i2.3016', icon=_DOC),
+    dict(nome='XX ENANPUR', tipo='Anais, Sessão Temática 12', quando='Belém, 2023', url='https://anpur.org.br/wp-content/uploads/2023/10/st12-16.pdf', icon=_DOC),
+    dict(nome='Substack', tipo='Ensaio', quando='', url='https://substack.com/@contramapa', breve=True),
+    dict(nome='Facebook', tipo='Post', quando='a partir de 10/12', url='https://www.facebook.com/profile.php?id=61597077341651', post=None),
+    dict(nome='Threads', tipo='Post', quando='a partir de 10/12', url='https://www.threads.com/@contramapa', post=None),
+    dict(nome='X', tipo='Post', quando='a partir de 10/12', url='https://x.com/contramapaa', post=None),
+    dict(nome='TikTok', tipo='Carrossel', quando='a partir de 10/12', url='https://www.tiktok.com/@contramapa', post=None),
+    dict(nome='LinkedIn', tipo='Post', quando='a partir de 10/12', url='https://www.linkedin.com/company/145582948/', post=None),
+    dict(nome='Pinterest', tipo='Pins', quando='a partir de 10/12', url='https://br.pinterest.com/contramapaa/', post=None),
+]
+
+
+def _pub_link(p):
+    return p.get('post') or p['url']
+
+
+def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
+    """Bloco "Onde foi publicado": o primeiro lugar (Instagram) em destaque, os demais iguais entre si. 📍"""
+    d, resto = pubs[0], pubs[1:]
+    ver = 'Ver o post no' if d.get('post') else 'Ver no'
+    serie = f'<a class="novo-s" href="{serie_href}">Ver os mapas da série</a>' if serie_href else ''
+    def card(p):
+        ic = _SV.format(p.get('icon') or _ICON.get(p['nome'], _DOC))
+        quando = 'Em breve' if p.get('breve') else p['quando']
+        det = f'<span class="pub-d">{p["det"]}</span>' if p.get('det') else ''
+        cls = ' is-breve' if p.get('breve') else ''
+        return (f'<li><a class="pub{cls}" href="{_pub_link(p)}" target="_blank" rel="noopener">{ic}'
+                f'<span class="pub-n">{p["nome"]}</span><span class="pub-t lab">{p["tipo"]}</span>'
+                f'<span class="pub-q lab">{quando}</span>{det}<span class="pub-go" aria-hidden="true">↗</span></a></li>')
+    return f'''<section class="onde c-azul" aria-labelledby="{hid}">
+  <div class="novo">
+    <a class="novo-m rv" href="{_pub_link(d)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{img}" alt="" width="900" height="540" loading="lazy"></a>
+    <div class="novo-x">
+      <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Onde foi publicado · {d['nome']} · {d['quando']}</p>
+      <h2 class="novo-t rv" id="{hid}">{titulo}</h2>
+      <p class="novo-l rv">{lede}</p>
+      <div class="novo-a rv"><a class="pill-a" href="{_pub_link(d)}" target="_blank" rel="noopener">{_SV.format(_ICON['Instagram'])}{ver} {d['nome']} ↗</a>{serie}</div>
+    </div>
+  </div>
+  <div class="pubs-w"><p class="lab pubs-k rv">Também em</p><ul class="pubs rv">{''.join(card(p) for p in resto)}</ul></div>
+</section>'''
+
+
 # paleta: primárias, secundárias e terciárias (entre primária e secundária vizinhas na roda)
 CORES = ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde',
          'vermelho-laranja', 'amarelo-laranja', 'amarelo-verde', 'azul-verde', 'azul-roxo', 'vermelho-roxo']
@@ -288,7 +341,7 @@ for i, m in enumerate(MAPS, 1):
 BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='azul', kick='Série 1 · 2021 a 2022', t='O circuito inferior da economia urbana da Zona Leste',
     media='<img src="img/raca-negra-p.webp" alt="Mapa da população negra por distrito em São Paulo.">', paper=True,
     text=['Onze mapas sobre como a periferização paulistana marca os usos do território, a partir da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais.'],
-    meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Boletim Campineiro de Geografia, 2023')], go='Abrir a série')
+    meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Instagram, SpatialNode, Boletim Campineiro de Geografia (2023) e XX ENANPUR (2023)')], go='Abrir a série')
 for i, m in enumerate(MAPS2, 1):
     BOOKS[m['href']] = dict(n=f'{i:02d}', c='verde', kick=f'Série 2 · {m["ano"]} · São Paulo', t=m['t'],
         media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d']],
@@ -370,7 +423,9 @@ COLAGEM = [  # recorte, cor do duotone, destino, rótulo, altura relativa
 colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})" aria-label="{t}"><img class="cx-g" src="img/colagem/{k}-g.webp" alt="" loading="eager">'
                   f'<span class="cx-w"><img class="cx-d" src="img/colagem/{k}-d.webp" alt=""></span><span class="cx-cap lab">{t}</span></a>' for k, c, h, t, a in COLAGEM)
 
-ARTIGO = 'https://spatialnode.net/articles/o-que-a-economia-urbana-esconde-a-zona-leste-expoe76da66'
+ONDE_HOME = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'O que a economia urbana esconde, a Zona Leste expõe',
+    'Série 1. Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?',
+    serie_href='serie-circuito-inferior.html', hid='novo-t')
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
   <div class="colagem">{colagem}</div>
@@ -382,15 +437,7 @@ index = f'''<section class="hero">
   </div>
 </section>
 
-<section class="novo c-azul" aria-labelledby="novo-t">
-  <a class="novo-m rv" href="{ARTIGO}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/artigo-spatialnode.webp" alt="" width="900" height="540" loading="lazy"></a>
-  <div class="novo-x">
-    <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Novo · Artigo no SpatialNode · Série 1</p>
-    <h2 class="novo-t rv" id="novo-t">O que a economia urbana esconde, a Zona Leste expõe</h2>
-    <p class="novo-l rv">Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?</p>
-    <div class="novo-a rv"><a class="pill-a" href="{ARTIGO}" target="_blank" rel="noopener">Ler o artigo ↗</a><a class="novo-s" href="serie-circuito-inferior.html">Ver os mapas da série</a></div>
-  </div>
-</section>
+{ONDE_HOME}
 
 <section class="depth" aria-label="Mostra de trabalhos">
   <div class="depth-pin">
@@ -445,6 +492,8 @@ series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fot
 page('series.html', 'Séries · contramapa', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
 # ═════════ Série 1 ═════════
+ONDE_S1 = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'Onde esta série foi publicada',
+    'A mesma pesquisa circula em vários lugares: o carrossel no Instagram, que é a origem do post, o artigo no SpatialNode, o artigo científico e os anais, e as outras redes do contramapa.', hid='onde-s1')
 PLATES = [(m['id'], m['t'], {'raca': 'Prancha 1 · Raça', 'empregos': 'Prancha 2 · Empregos', 'acesso': 'Prancha 3 · Quem chega'}[m['g']]) for m in MAPS]
 ed = ''.join(f'<figure class="ed-fig" id="{mid}" data-title="{t}" data-k="{k}">'
              f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}</div>'
@@ -461,6 +510,8 @@ serie = f'''<section class="phead">
     <div><dt class="lab">Publicado</dt><dd>Boletim Campineiro de Geografia, v. 13, n. 2, 2023</dd></div>
   </dl>
 </section>
+
+{ONDE_S1}
 
 <section class="ed" aria-label="Pranchas">
   <div class="ed-side ed-l"><div class="ed-stick"><p class="lab" id="ed-k">{PLATES[0][2]}</p><h2 id="ed-t">{PLATES[0][1]}</h2></div></div>
