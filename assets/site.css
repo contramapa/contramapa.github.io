@@ -548,7 +548,7 @@ a .o-ns,a .ns{cursor:pointer}
 @media (max-width:760px){.novo{grid-template-columns:1fr}}
 .onde{border-top:1px solid var(--line);padding-bottom:clamp(50px,8vh,100px)}
 .onde .novo{border-top:0;padding-bottom:clamp(36px,6vh,64px)}
-.pill-a .ri{width:15px;height:15px;flex:none}
+.pill-a .ri{width:12px;height:12px;flex:none}
 .pubs-w{padding:0 var(--pad)}
 .pubs-k{color:var(--mute);margin:0 0 14px}
 .pubs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
