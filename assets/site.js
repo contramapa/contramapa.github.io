@@ -361,7 +361,7 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
   });
 }
 
-/* TESTE de paleta suave (2026-12-09): chave viva/suave, só aparece depois de usar ?paleta= 🎨 */
+/* paleta suave é a padrão (aprovada em 2026-12-09); chave viva/suave só aparece depois de usar ?paleta= 🎨 */
 (() => {
   let p; try { p = localStorage.getItem('paleta'); } catch (e) {}
   if (!p) return;
@@ -369,7 +369,7 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
   box.className = 'paleta-t'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Paleta em teste');
   const set = v => {
     try { localStorage.setItem('paleta', v); } catch (e) {}
-    if (v === 'suave') document.documentElement.dataset.paleta = 'suave'; else delete document.documentElement.dataset.paleta;
+    if (v === 'viva') document.documentElement.dataset.paleta = 'viva'; else delete document.documentElement.dataset.paleta;
     box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   };
   ['viva', 'suave'].forEach(v => {
