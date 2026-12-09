@@ -551,19 +551,31 @@ a .o-ns,a .ns{cursor:pointer}
 .pill-a .ri{width:12px;height:12px;flex:none}
 .pubs-w{padding:0 var(--pad)}
 .pubs-k{color:var(--mute);margin:0 0 14px}
-.pubs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
-.pub{position:relative;display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:12px;row-gap:4px;height:100%;
-  padding:16px 34px 16px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--paper) 78%,transparent);border:1px solid var(--line);
-  color:var(--ink);text-decoration:none;transition:border-color .3s,transform .3s var(--ease),box-shadow .3s}
-.pub>*{grid-column:2}
-.pub .ri{grid-column:1;grid-row:1/span 4;width:20px;height:20px;margin-top:1px;color:var(--a-tx,var(--a))}
-.pub-n{font:500 16px/1.25 var(--serif)}
-.pub-t,.pub-q{color:var(--mute)}
-.pub-d{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
-.pub-go{position:absolute;right:14px;top:14px;color:var(--a-tx,var(--a));font-size:14px}
-.pub:hover,.pub:focus-visible{border-color:var(--a);transform:translateY(-2px);box-shadow:0 16px 34px -22px rgba(47,111,219,.5)}
-.pub.is-breve .pub-q{color:var(--a-tx,var(--a))}
-@media (max-width:520px){.pubs{grid-template-columns:1fr 1fr;gap:8px}.pub{padding:12px 26px 12px 12px;column-gap:8px}.pub .ri{width:16px;height:16px}.pub-n{font-size:14px}.pub-go{right:10px;top:10px}}
+.pubs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px 16px}
+/* cartão-pasta (refs do Luiz, 2026-12-09): aba no alto à esquerda, pílula no canto, papel translúcido e sombra suave 🗂️ */
+.pubs>li{display:flex}
+.pub{--pp:color-mix(in srgb,var(--paper) 86%,transparent);--rf:12px;position:relative;flex:1;display:grid;grid-template-columns:minmax(0,max-content) 1fr;grid-template-rows:34px 1fr;
+  color:var(--ink);text-decoration:none;filter:drop-shadow(0 10px 18px rgba(22,22,22,.08)) drop-shadow(0 1px 1px rgba(22,22,22,.06));
+  transition:transform .35s var(--ease),filter .35s}
+.pub-aba{grid-column:1;grid-row:1;position:relative;display:flex;align-items:center;gap:7px;padding:0 12px 0 14px;background:var(--pp);border-radius:var(--r) var(--r) 0 0;color:var(--mute);white-space:nowrap}
+.pub-aba::after{content:"";position:absolute;left:100%;bottom:0;width:var(--rf);height:var(--rf);background:radial-gradient(circle at 100% 0,transparent calc(var(--rf) - .5px),var(--pp) var(--rf))}
+.pub-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pub .ri{width:16px;height:16px;flex:none;color:var(--a-tx,var(--a))}
+.pub-q{grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0 0 0 calc(var(--rf) + 2px);padding:6px 9px;letter-spacing:.02em;border-radius:999px;
+  background:var(--pp);border:1px solid var(--line);color:var(--mute);white-space:nowrap;font-size:11px;transition:background .3s,color .3s,border-color .3s}
+.pub-c{grid-column:1/-1;grid-row:2;position:relative;display:flex;flex-direction:column;gap:6px;min-height:104px;padding:16px 52px 16px 16px;
+  background:var(--pp);border-radius:0 var(--r) var(--r) var(--r)}
+.pub-n{font:500 18px/1.2 var(--serif);letter-spacing:-.01em}
+.pub-d{font-size:12px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
+.pub-go{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;border:1px solid var(--line);
+  color:var(--a-tx,var(--a));font-size:13px;line-height:1;transition:background .3s,color .3s,border-color .3s}
+.pub.is-breve .pub-q{background:var(--a);border-color:var(--a);color:var(--a-on,#fff)}
+.pub:hover,.pub:focus-visible{transform:translateY(-3px);filter:drop-shadow(0 16px 22px rgba(47,111,219,.20)) drop-shadow(0 1px 1px rgba(22,22,22,.06))}
+.pub:hover .pub-go,.pub:focus-visible .pub-go{background:var(--a);border-color:var(--a);color:var(--a-on,#fff)}
+.pub:hover .pub-q,.pub:focus-visible .pub-q{border-color:var(--a);color:var(--a-tx,var(--a))}
+.pub.is-breve:hover .pub-q{color:var(--a-on,#fff)}
+.pub:focus-visible{outline:none}.pub:focus-visible .pub-c{outline:2px solid var(--a);outline-offset:2px}
+@media (max-width:520px){.pubs{grid-template-columns:1fr;gap:14px}.pub{grid-template-rows:30px 1fr}.pub-c{min-height:0;padding:12px 48px 12px 14px}.pub-n{font-size:16px}.pub-aba{padding:0 12px 0 14px}}
 
 /* ───────── embargo: série ainda não publicada nas redes (some sozinho na data, via site.js) ⏳ ───────── */
 .emb-selo{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:4;display:inline-flex;align-items:center;gap:8px;
