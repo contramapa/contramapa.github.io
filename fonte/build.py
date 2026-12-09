@@ -167,6 +167,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* teste de paleta suave: ?paleta=suave liga, ?paleta=viva desliga */try{{var q=new URLSearchParams(location.search).get("paleta");if(q)localStorage.setItem("paleta",q);if(localStorage.getItem("paleta")==="suave")document.documentElement.dataset.paleta="suave"}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/site.css?v={VER}">
 </head>
 <body class="c-{color}">
