@@ -36,9 +36,10 @@ PUB_S1 = [
     dict(nome='Instagram', tipo='Carrossel', quando='10/12/2026, 19h20', url=IG, post=None,
          texto='O post de origem: mapas, campo, manuscritos e fragmentos de texto num carrossel só.'),
     dict(nome='SpatialNode', tipo='Artigo', quando='08/12/2026', url='https://spatialnode.net/articles/o-que-a-economia-urbana-esconde-a-zona-leste-expoe76da66'),
-    dict(nome='Boletim Campineiro de Geografia', tipo='Artigo científico', quando='v. 13, n. 2, 2023', url='https://doi.org/10.54446/bcg.v13i2.3016',
-         det='DOI 10.54446/bcg.v13i2.3016', icon=_DOC),
-    dict(nome='XX ENANPUR', tipo='Anais, Sessão Temática 12', quando='Belém, 2023', url='https://anpur.org.br/wp-content/uploads/2023/10/st12-16.pdf', icon=_DOC),
+    dict(nome='Boletim Campineiro de Geografia', tipo='Artigo científico', quando='2023', url='https://doi.org/10.54446/bcg.v13i2.3016',
+         det='v. 13, n. 2. DOI 10.54446/bcg.v13i2.3016', icon=_DOC),
+    dict(nome='XX ENANPUR', tipo='Anais', quando='Belém, 2023', url='https://anpur.org.br/wp-content/uploads/2023/10/st12-16.pdf',
+         det='Sessão Temática 12', icon=_DOC),
     dict(nome='Substack', tipo='Ensaio', quando='', url='https://substack.com/@contramapa', breve=True),
     dict(nome='Facebook', tipo='Post', quando='a partir de 10/12', url='https://www.facebook.com/profile.php?id=61597077341651', post=None),
     dict(nome='Threads', tipo='Post', quando='a partir de 10/12', url='https://www.threads.com/@contramapa', post=None),
@@ -63,9 +64,12 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
         quando = 'Em breve' if p.get('breve') else p['quando']
         det = f'<span class="pub-d">{p["det"]}</span>' if p.get('det') else ''
         cls = ' is-breve' if p.get('breve') else ''
-        return (f'<li><a class="pub{cls}" href="{_pub_link(p)}" target="_blank" rel="noopener">{ic}'
-                f'<span class="pub-n">{p["nome"]}</span><span class="pub-t lab">{p["tipo"]}</span>'
-                f'<span class="pub-q lab">{quando}</span>{det}<span class="pub-go" aria-hidden="true">↗</span></a></li>')
+        # cartão em forma de pasta: aba com ícone e tipo, pílula no canto com a data, corpo com o nome 🗂️
+        return (f'<li><a class="pub{cls}" href="{_pub_link(p)}" target="_blank" rel="noopener">'
+                f'<span class="pub-aba">{ic}<span class="pub-t lab" title="{p["tipo"]}">{p["tipo"]}</span></span>'
+                + (f'<span class="pub-q lab">{quando}</span>' if quando else '')
+                + f'<span class="pub-c"><span class="pub-n">{p["nome"]}</span>{det}'
+                f'<span class="pub-go" aria-hidden="true">↗</span></span></a></li>')
     return f'''<section class="onde c-azul" aria-labelledby="{hid}">
   <div class="novo">
     <a class="novo-m rv" href="{_pub_link(d)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{img}" alt="" width="900" height="540" loading="lazy"></a>
