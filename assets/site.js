@@ -360,3 +360,21 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
     el.style.setProperty('--nc', nova);
   });
 }
+
+/* TESTE de paleta suave (2026-12-09): chave viva/suave, só aparece depois de usar ?paleta= 🎨 */
+(() => {
+  let p; try { p = localStorage.getItem('paleta'); } catch (e) {}
+  if (!p) return;
+  const box = document.createElement('div');
+  box.className = 'paleta-t'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Paleta em teste');
+  const set = v => {
+    try { localStorage.setItem('paleta', v); } catch (e) {}
+    if (v === 'suave') document.documentElement.dataset.paleta = 'suave'; else delete document.documentElement.dataset.paleta;
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  };
+  ['viva', 'suave'].forEach(v => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = v;
+    b.addEventListener('click', () => set(v)); box.appendChild(b);
+  });
+  document.body.appendChild(box); set(p);
+})();
