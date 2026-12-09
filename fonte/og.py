@@ -9,6 +9,10 @@ Graphie (Adobe Fonts) não roda fora do navegador do site, então os rótulos us
 import base64, io, os, pathlib, urllib.request
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from embargo import EMBARGO, IMAGENS, ativo
+
+# imagens de séries ainda embargadas: na prévia aparecem desfocadas, num cartão à parte (nome-breve.jpg) ⏳
+EMB_IMG = {f'img/{i}.webp': EMBARGO[pg][1] for pg, ids in IMAGENS.items() if ativo(pg) for i in ids}
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'img' / 'og'
@@ -60,6 +64,11 @@ p.apoio{{font-size:25px;line-height:1.35;color:#161616;margin-top:22px;max-width
 .pe b .o{{width:22px;height:22px;vertical-align:0}}
 .faixa{{position:absolute;left:0;right:0;bottom:0;height:10px;display:flex}}
 .faixa i{{flex:1}}
+.rec.emb{{overflow:hidden}}.rec.emb img{{filter:blur(16px) saturate(.85);transform:scale(1.08)}}
+.selo{{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:16px 22px;border-radius:16px;background:rgba(249,248,245,.72);
+  backdrop-filter:blur(14px);border:1.5px solid rgba(63,166,107,.6);box-shadow:0 18px 40px -18px rgba(0,0,0,.35);
+  font-size:22px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}}
+.selo i{{width:14px;height:14px;border-radius:50%;background:#3FA66B;box-shadow:0 0 0 6px rgba(63,166,107,.22)}}
 </style></head><body><div class="grade"></div>{recortes}
 <div class="txt"><p class="lab"><i></i>{rotulo}</p>{titulo}<p class="apoio">{apoio}</p>
 <div class="pe">{pe}<span>contramapa.github.io</span></div></div>
@@ -82,9 +91,15 @@ def gerar():
         exe = os.environ.get('CHROMIUM')  # ex.: /opt/pw-browsers/chromium
         nav = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
         pg = nav.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
-        for nome, cor, rotulo, titulo, apoio, recs in CARTOES:
-            recortes = ''.join(f'<div class="rec" style="left:{x}px;top:{y}px;width:{w}px;rotate:{g}deg">'
+        fila = [(n, c, r, t, a, recs, False) for n, c, r, t, a, recs in CARTOES]
+        fila += [(n + '-breve', c, r, t, a, recs, True) for n, c, r, t, a, recs in CARTOES if any(s in EMB_IMG for s, *_ in recs)]
+        for nome, cor, rotulo, titulo, apoio, recs, breve in fila:
+            recortes = ''.join(f'<div class="rec{" emb" if breve and src in EMB_IMG else ""}" style="left:{x}px;top:{y}px;width:{w}px;rotate:{g}deg">'
                                f'<img src="{ROOT / src}"></div>' for src, x, y, w, g in recs)
+            if breve and all(src in EMB_IMG for src, *_ in recs):  # cartão só da série: selo no centro dos recortes desfocados
+                bx = [(x, y, w) for src, x, y, w, g in recs if src in EMB_IMG]
+                cx = sum(x + w / 2 for x, y, w in bx) / len(bx)
+                recortes += f'<div class="selo" style="left:{cx:.0f}px;top:250px;translate:-50% 0"><i></i>{EMB_IMG[next(s for s, *_ in recs if s in EMB_IMG)]}</div>'
             if titulo:
                 tit = f'<h1>{titulo}</h1>'
                 pe = '<b><i class="o"></i>contramapa</b>'
