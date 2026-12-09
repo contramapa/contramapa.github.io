@@ -114,7 +114,7 @@ FONTE_VARR = 'Prefeitura de São Paulo, SELIMP/AMLURB 2021; CEM 2020'
 MAPS2 = [
     dict(id='varricao-zl2', g='mapa', ix='Varrição na Zona Leste 2', t='Onde a varrição não chega', f=FONTE_VARR, tags='limpeza',
          d='Frequência de varrição manual por logradouro em São Miguel, Itaim Paulista, Guaianases e Cidade Tiradentes, sobre satélite em preto e branco.',
-         alt='Mapa da Zona Leste 2 de São Paulo sobre satélite em preto e branco, com as ruas em branco e cinza conforme a frequência de varrição e, em verde, as ruas sem informação de varrição, mais comuns nas bordas do território.'),
+         alt='Mapa da Zona Leste 2 de São Paulo sobre satélite em preto e branco, com as ruas em branco e cinza conforme a frequência de varrição e, em verde, as ruas fora do plano de varrição, mais comuns nas bordas do território.'),
     dict(id='varricao-zo', g='mapa', ix='Varrição na Zona Oeste', t='Na Zona Oeste, quase toda rua é varrida', f=FONTE_VARR, tags='limpeza',
          d='Frequência de varrição manual por logradouro no Butantã, na Lapa e em Pinheiros, com vias expressas e acessos separados das ruas sem varrição.',
          alt='Mapa da Zona Oeste de São Paulo sobre satélite em preto e branco, com quase todas as ruas em branco ou cinza claro e poucas ruas em verde, sem varrição, concentradas em campus e parques.'),
@@ -484,7 +484,7 @@ serie2 = f'''<section class="phead">
     <p class="lab num">Prancha 1</p>
     <h2>Uma rua em cada dez</h2>
     <div class="read-b">
-      <p>Em verde estão as ruas que o cadastro da limpeza urbana registra sem informação de varrição. Na Zona Leste 2 são 143 km, 10,2% das ruas varríveis. Na Zona Oeste, 111 km, 5,9%.</p>
+      <p>Em verde estão as ruas que não constam no plano de varrição da Prefeitura. Sem registro no plano, não há varrição programada. Na Zona Leste 2 são 143 km, 10,2% das ruas varríveis. Na Zona Oeste, 111 km, 5,9%.</p>
       <p class="read">A frequência também muda: na Zona Oeste não existe varrição em dias alternados. Na Zona Leste 2, são 326 km de ruas varridas assim. Boa parte das ruas sem varrição fica nas bordas do território, longe das avenidas principais.</p>
       <div class="legend"><span><i style="background:var(--verde)"></i>Mesmo verde em todos os mapas e gráficos da série: ruas sem varrição e população negra</span></div>
     </div>
@@ -500,9 +500,9 @@ serie2 = f'''<section class="phead">
   </article>
   <article class="read-a rv" id="pergunta">
     <p class="lab num">A pergunta que fica</p>
-    <h2>Rua sem varrição ou rua que a cidade não vê?</h2>
+    <h2>Por que a rua ficou fora do plano?</h2>
     <div class="read-b">
-      <p>No cadastro, essas ruas aparecem como “sem informação”. Elas não são varridas, ou a cidade não sabe que elas existem? E as ruas que nem nome têm?</p>
+      <p>Se a rua não está no plano, a vassoura não passa por ela. Por que essas ruas ficaram de fora? E as ruas que nem nome têm?</p>
       <p class="read">A parte 2 leva a análise para a cidade inteira, comparando as regiões e olhando para as ruas sem nome.</p>
     </div>
   </article>
@@ -516,7 +516,7 @@ serie2 = f'''<section class="phead">
     <li>PEREIRA, Rafael H. M. et al. Projeto Acesso a Oportunidades. Brasília: Ipea, 2022 (dados de 2019, com população do Censo 2010).</li>
     <li>SANTOS, Milton. <i>A natureza do espaço: técnica e tempo, razão e emoção</i>. 4. ed. São Paulo: Edusp, 2006.</li>
   </ol>
-  <p class="note">Sem vias expressas, acessos, viadutos, túneis, pontes e rodovias, que não recebem varrição manual. Mapas, gráficos e texto: <span class="sig">lu(i)z dosanjos</span>.</p>
+  <p class="note">Sem varrição: rua que não consta no plano de varrição da Prefeitura; sem registro no plano, entende-se que não há varrição programada. Sem vias expressas, acessos, viadutos, túneis, pontes e rodovias, que não recebem varrição manual. Mapas, gráficos e texto: <span class="sig">lu(i)z dosanjos</span>.</p>
 </section>'''
 page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfica em estilo de portfólio editorial, na cor verde: dois mapas e três gráficos sobre a varrição de ruas na Zona Leste 2 e na Zona Oeste de São Paulo, seguidos das leituras, da pergunta que abre a parte 2 e das referências.', 'verde', serie2, current='series.html', lb=True)
 
