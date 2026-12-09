@@ -546,3 +546,24 @@ a .o-ns,a .ns{cursor:pointer}
 .novo-s{font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--a);padding-bottom:4px}
 .novo-s:hover{color:var(--a)}
 @media (max-width:760px){.novo{grid-template-columns:1fr}}
+
+/* ───────── embargo: série ainda não publicada nas redes (some sozinho na data, via site.js) ⏳ ───────── */
+.emb-selo{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:4;display:inline-flex;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--paper) 70%,transparent);
+  backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+  border:1px solid color-mix(in srgb,var(--verde) 55%,transparent);box-shadow:0 14px 34px -16px rgba(0,0,0,.35);
+  color:var(--ink);font:500 12px/1.1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.emb-selo i,.emb-aviso b i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 22%,transparent)}
+.st.emb,.emb .ix-m,.emb .plate,.book.emb .bk-media{position:relative;overflow:hidden}
+.emb .ix-m img,.st.emb img,.dc.emb .dc-img img,.emb .plate img,.book.emb .bk-media img{filter:blur(16px) saturate(.85);transform:scale(1.08)}
+.dc.emb .dc-img{overflow:hidden}
+.emb .plate,.emb .plate:hover{cursor:default;box-shadow:none}
+.ix-row.emb .ix-name,.ed.emb .ed-stick h2,.ed-fig.emb figcaption span:first-child,.reads.emb h2,.reads.emb .read-b,
+.book.emb #bk-t,.book.emb #bk-ct,.book.emb .bk-text{filter:blur(6px);user-select:none;-webkit-user-select:none}
+.st.emb .emb-selo{padding:7px 10px;font-size:10px}
+.emb-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:28px;padding:16px 20px;max-width:760px;border-radius:var(--r);
+  background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid color-mix(in srgb,var(--verde) 55%,transparent)}
+.emb-aviso b{display:inline-flex;align-items:center;gap:10px;font:500 13px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;color:var(--verde)}
+.emb-aviso span{color:var(--mute);font-size:15px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.emb img{transform:none}}

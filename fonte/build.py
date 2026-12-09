@@ -51,6 +51,12 @@ OG = {  # arquivo: (descrição, imagem em img/og/)
 
 def og_tags(file, title):
     desc, img = OG.get(file, (DESC_PADRAO, 'contramapa.jpg'))
+    e = _emb_ativo(file)
+    if e:  # prévia sem o mapa até a data de liberação
+        desc = f'{e[1]}. {desc}'
+    breve = img.replace('.jpg', '-breve.jpg')
+    if any(_emb_ativo(f) for f in EMB) and (OUT / 'img' / 'og' / breve).exists():  # cartão com recortes da série desfocados
+        img = breve
     url = BASE + ('' if file == 'index.html' else file)
     if file == 'index.html':
         title = 'contramapa · mapas e pensamentos territoriais'
@@ -154,6 +160,28 @@ M = {x['id']: x for x in MAPS}
 
 # ───────── Série 2: limpeza urbana, parte 1 (IC UFABC 2022 a 2023, pedido do Luiz em 2026-12-08) 🧹 ─────────
 S2 = 'serie-limpeza-urbana.html'
+
+# Embargo: série ainda não publicada nas redes fica desfocada, com selo, até a data (fonte/embargo.py). ⏳
+from embargo import ativo as _emb_ativo
+EMB = {S2: _emb_ativo(S2)}
+
+
+def emb(href):
+    return EMB.get(href.split('#')[0])
+
+
+def emb_cls(href):
+    return ' emb' if emb(href) else ''
+
+
+def emb_at(href):
+    e = emb(href)
+    return f' data-ate="{e[0]}"' if e else ''
+
+
+def selo(href):
+    e = emb(href)
+    return f'<span class="emb-selo"><i aria-hidden="true"></i>{e[1]}</span>' if e else ''
 FONTE_VARR = 'Prefeitura de São Paulo, SELIMP/AMLURB 2021; CEM 2020'
 MAPS2 = [
     dict(id='varricao-zl2', g='mapa', ix='Varrição na Zona Leste 2', t='Onde a varrição não chega', f=FONTE_VARR, tags='limpeza',
@@ -210,10 +238,10 @@ def ms(name, alt):
 
 # ───────── componente: índice (linhas com imagem que cresce no centro da tela) ─────────
 def ix_row(n, left, right, name, media, href, tags=''):
-    return (f'<a class="ix-row rv" href="{href}"{f" data-t=\"{tags}\"" if tags else ""}>'
+    return (f'<a class="ix-row rv{emb_cls(href)}" href="{href}"{emb_at(href)}{f" data-t=\"{tags}\"" if tags else ""}>'
             f'<span class="ix-side"><span class="lab ix-l"><b class="ix-n">{n:02d}</b>{left}</span>'
             f'<span class="ix-name"><span>{name}</span></span><span class="ix-go lab">Abrir →</span></span>'
-            f'<span class="ix-m">{media}</span><span class="lab ix-r">{right}</span></a>')
+            f'<span class="ix-m">{media}{selo(href)}</span><span class="lab ix-r">{right}</span></a>')
 
 
 def map_rows(start=1, ids=None):
@@ -259,11 +287,11 @@ BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='azul', kick='Série 1 ·
 for i, m in enumerate(MAPS2, 1):
     BOOKS[m['href']] = dict(n=f'{i:02d}', c='verde', kick=f'Série 2 · {m["ano"]} · São Paulo', t=m['t'],
         media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d']],
-        meta=[('Fonte', m['f']), ('Série', 'Limpeza urbana, parte 1')], go='Abrir na série')
+        meta=[('Fonte', m['f']), ('Série', 'Limpeza urbana, parte 1')], go='Abrir na série', emb=emb(S2))
 BOOKS[S2] = dict(n='S2', c='verde', kick='Série 2 · 2022 a 2023', t='Onde a varrição não chega',
     media='<img src="img/varricao-zl2-p.webp" alt="Mapa da varrição na Zona Leste 2.">', paper=True,
     text=['Dois mapas e três gráficos sobre a varrição de ruas em São Paulo, comparando a Zona Leste 2 com a Zona Oeste, e sobre quem mora perto das ruas sem varrição.'],
-    meta=[('Origem', 'Iniciação científica, UFABC'), ('Orientação', 'Thais Tartalha do Nascimento Lombardi')], go='Abrir a série')
+    meta=[('Origem', 'Iniciação científica, UFABC'), ('Orientação', 'Thais Tartalha do Nascimento Lombardi')], go='Abrir a série', emb=emb(S2))
 for o in OFICINAS:
     BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
         media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas')
@@ -305,7 +333,7 @@ STRIP = [
     ('Empregos', mimg('empregos-alta', '30% 40%'), 'serie-circuito-inferior.html#empregos-alta', 'w1'),
     ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
 ]
-strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for n, media, h, c in STRIP)
+strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}">{media}{selo(h)}</a>' for n, media, h, c in STRIP)
 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
@@ -324,7 +352,7 @@ DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, 4, -3500, 260, f'<span class="dc-img">{mimg("varricao-zo")}</span>', S2 + '#varricao-zo', 'Varrição na Zona Oeste'),
     (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
 ]
-depth = ''.join(f'<a class="dc" href="{h}" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
+depth = ''.join(f'<a class="dc{emb_cls(h)}" href="{h}"{emb_at(h)} data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}{selo(h)}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
 
 COLAGEM = [  # recorte, cor do duotone, destino, rótulo, altura relativa
     ('caixa', 'azul', 'serie-circuito-inferior.html#campo', 'Caixa-d’água ao entardecer, Zona Leste', 92),
@@ -501,10 +529,12 @@ page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · contramap
 
 # ═════════ Série 2 · Limpeza urbana, parte 1 ═════════ 🧹
 PL2 = [(m['id'], m['t'], {'mapa': 'Prancha 1 · Varrição', 'grafico': 'Prancha 2 · Quem mora ali'}[m['g']]) for m in MAPS2]
-ed2 = ''.join(f'<figure class="ed-fig" id="{mid}" data-title="{t}" data-k="{k}">'
-              f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}</div>'
+ed2 = ''.join(f'<figure class="ed-fig{emb_cls(S2)}" id="{mid}"{emb_at(S2)} data-title="{t}" data-k="{k}">'
+              f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}{selo(S2)}</div>'
               f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption></figure>'
               for i, (mid, t, k) in enumerate(PL2))
+aviso2 = (f'<p class="emb-aviso rv"{emb_at(S2)}><b><i aria-hidden="true"></i>{emb(S2)[1]}</b>'
+          '<span>Esta série sai nas redes na data acima. Até lá, mapas, gráficos e leituras ficam desfocados; no horário, a página se abre sozinha.</span></p>') if emb(S2) else ''
 serie2 = f'''<section class="phead">
   <p class="lab kick rv">Série 2 · Dinâmicas sociodemográficas da limpeza urbana · parte 1 de 2</p>
   <h1 class="huge-s rv"><span class="o-ns">O</span>nde a varrição não chega</h1>
@@ -515,15 +545,16 @@ serie2 = f'''<section class="phead">
     <div><dt class="lab">Apresentado</dt><dd>Resumo expandido, ABEP, 2023</dd></div>
     <div><dt class="lab">Números</dt><dd>Recalculados em 2026, a partir dos dados originais</dd></div>
   </dl>
+  {aviso2}
 </section>
 
-<section class="ed" aria-label="Pranchas">
+<section class="ed{emb_cls(S2)}"{emb_at(S2)} aria-label="Pranchas">
   <div class="ed-side ed-l"><div class="ed-stick"><p class="lab" id="ed-k">{PL2[0][2]}</p><h2 id="ed-t">{PL2[0][1]}</h2></div></div>
   <div class="ed-col">{ed2}</div>
-  <div class="ed-side ed-r"><div class="ed-stick"><p class="ed-n"><span id="ed-n">01</span><small>/{len(PL2):02d}</small></p><p class="lab">Toque numa prancha para ampliar</p></div></div>
+  <div class="ed-side ed-r"><div class="ed-stick"><p class="ed-n"><span id="ed-n">01</span><small>/{len(PL2):02d}</small></p>{f'<p class="lab"{emb_at(S2)} data-depois="Toque numa prancha para ampliar">Ampliar fica disponível na estreia</p>' if emb(S2) else '<p class="lab">Toque numa prancha para ampliar</p>'}</div></div>
 </section>
 
-<section class="reads">
+<section class="reads{emb_cls(S2)}"{emb_at(S2)}>
   <article class="read-a rv" id="leitura-varricao">
     <p class="lab num">Prancha 1</p>
     <h2>Uma rua em cada dez</h2>

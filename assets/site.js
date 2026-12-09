@@ -1,9 +1,25 @@
+/* embargo: série ainda não publicada nas redes fica desfocada até data-ate; libera sozinha no horário ⏳ */
+const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isNaN(t) && Date.now() < t; };
+{
+  document.querySelectorAll('[data-ate]').forEach(el => {
+    const t = Date.parse(el.dataset.ate); if (isNaN(t)) return;
+    const libera = () => {
+      if (el.classList.contains('emb-aviso')) { el.remove(); return; }
+      if (el.dataset.depois) { el.textContent = el.dataset.depois; return; }
+      el.classList.remove('emb'); el.querySelectorAll('.emb-selo').forEach(s => s.remove());
+    };
+    const falta = t - Date.now();
+    if (falta <= 0) libera(); else if (falta < 2147483647) setTimeout(libera, falta + 500);
+  });
+}
+
 {
   /* ampliar mapas em tela cheia */
   const lb = document.getElementById('lb');
   const lbImg = document.getElementById('lb-img');
   const openPlate = p => {
     if (!lb) return;
+    const f = p.closest('.emb'); if (f && embAtivo(f)) return; /* desfocada: não amplia */
     lbImg.src = p.dataset.src;
     lbImg.alt = p.querySelector('img').alt;
     try { lb.showModal(); } catch (e) { lb.setAttribute('open', ''); }
@@ -94,6 +110,7 @@
     };
     const BASE_TX = `url(${new URL('img/tx-raca-negra.webp', location.href).href})`;
     const texOf = st => {
+      if (st.classList.contains('emb') && embAtivo(st)) return { tx: BASE_TX };
       const img = st.querySelector('img:not(.paper img)');
       const tile = st.querySelector('.tile');
       if (tile) return { tx: `linear-gradient(120deg, ${getComputedStyle(tile).backgroundColor}, ${getComputedStyle(tile).backgroundColor} 55%, #161616)`, tile: true };
@@ -238,7 +255,9 @@
       front.style.setProperty('--bk', `var(--${b.c})`); front.className = 'bk-front ' + b.c;
       $('bk-n').textContent = b.n; $('bk-ct').textContent = b.t;
       $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
-      $('bk-media').innerHTML = b.media;
+      const em = b.emb && Date.now() < Date.parse(b.emb[0]);
+      book.classList.toggle('emb', !!em);
+      $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo"><i aria-hidden="true"></i>${esc(b.emb[1])}</span>` : '');
       $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');
       $('bk-meta').innerHTML = b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
       $('bk-go').href = key; $('bk-go').textContent = b.go + ' →';
