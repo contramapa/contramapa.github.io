@@ -237,8 +237,13 @@ def ms(name, alt):
 
 
 # ───────── componente: índice (linhas com imagem que cresce no centro da tela) ─────────
-def ix_row(n, left, right, name, media, href, tags=''):
-    return (f'<a class="ix-row rv{emb_cls(href)}" href="{href}"{emb_at(href)}{f" data-t=\"{tags}\"" if tags else ""}>'
+# cor de destaque de cada série: sublinhado, seta e contorno da linha do índice seguem a série, não a página 🎨
+COR_SERIE = {'serie-circuito-inferior.html': 'azul', S2: 'verde'}
+
+
+def ix_row(n, left, right, name, media, href, tags='', cor=None):
+    cor = cor or COR_SERIE.get(href.split('#')[0])
+    return (f'<a class="ix-row rv{emb_cls(href)}{f" c-{cor}" if cor else ""}" href="{href}"{emb_at(href)}{f" data-t=\"{tags}\"" if tags else ""}>'
             f'<span class="ix-side"><span class="lab ix-l"><b class="ix-n">{n:02d}</b>{left}</span>'
             f'<span class="ix-name"><span>{name}</span></span><span class="ix-go lab">Abrir →</span></span>'
             f'<span class="ix-m">{media}{selo(href)}</span><span class="lab ix-r">{right}</span></a>')
@@ -251,7 +256,7 @@ def map_rows(start=1, ids=None):
 
 
 def of_rows(start=1, tags=True):
-    return ''.join(ix_row(i, f'{o[0]} · {o[4].split(",")[-1].strip()}', o[2], o[9], tile(o[2], o[8], o[3]), 'oficinas.html#' + o[2].lower() + o[0].replace('.', ''), o[5] if tags else '')
+    return ''.join(ix_row(i, f'{o[0]} · {o[4].split(",")[-1].strip()}', o[2], o[9], tile(o[2], o[8], o[3]), 'oficinas.html#' + o[2].lower() + o[0].replace('.', ''), o[5] if tags else '', cor=o[8])
                    for i, o in enumerate(OFICINAS, start))
 
 
