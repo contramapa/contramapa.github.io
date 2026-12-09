@@ -105,6 +105,7 @@ for pop in ['negras', 'brancas']:
 for m in MAPS:
     m.update(ano='2022', w=1275, h=1594)
 HOME_MAPS = ['raca-negra', 'raca-branca', 'empregos-baixa', 'acesso-negras-90', 'acesso-brancas-90']
+HOME_MAPS2 = ['varricao-zl2', 'varricao-zo', 'lu-frequencia', 'lu-raca', 'lu-empregos']
 M = {x['id']: x for x in MAPS}
 
 # ───────── Série 2: limpeza urbana, parte 1 (IC UFABC 2022 a 2023, pedido do Luiz em 2026-12-08) 🧹 ─────────
@@ -244,16 +245,19 @@ BOOK_HTML = f'''<div class="book" id="book" hidden>
 STRIP = [
     ('Raça', mimg('raca-negra', '35% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
     ('Maceió', tile('OPGM', 'azul'), 'oficinas.html#opgm20233', 'w1'),
+    ('Varrição', mimg('varricao-zl2', '40% 45%'), S2 + '#varricao-zl2', 'w2'),
     ('Empregos', mimg('empregos-baixa', '30% 40%'), 'serie-circuito-inferior.html#empregos-baixa', 'w1'),
     ('Caderno', ms('o-que-e-tudo', 'Recorte manuscrito do caderno de campo.'), 'sobre.html', 'w2'),
     ('Quem chega', mimg('acesso-negras-90', '35% 40%'), 'serie-circuito-inferior.html#acesso-negras-90', 'w1'),
     ('Taboão', tile('OPU', 'amarelo'), 'oficinas.html#opu20232', 'w1'),
+    ('Raça e varrição', mimg('lu-raca', '50% 50%'), S2 + '#lu-raca', 'w1'),
     ('Zona Leste', mimg('raca-branca', '60% 30%'), 'serie-circuito-inferior.html', 'w1'),
     ('Salvador', tile('ARQC18', 'vermelho'), 'oficinas.html#arqc1820262', 'w1'),
     ('Quem chega', mimg('acesso-brancas-90', '35% 40%'), 'serie-circuito-inferior.html#acesso-brancas-90', 'w1'),
     ('Caderno', ms('componentes', 'Recorte manuscrito sobre os componentes do território.'), 'sobre.html', 'w2'),
     ('Itaquera', '<img src="img/campo/zl-foto-2.webp" alt="Acesso a estação de trem na Zona Leste, em duotone azul." loading="lazy">', 'serie-circuito-inferior.html#campo', 'w2'),
     ('Maricá', tile('OPAPIR', 'verde'), 'oficinas.html#opapir20231', 'w1'),
+    ('Zona Oeste', mimg('varricao-zo', '50% 45%'), S2 + '#varricao-zo', 'w1'),
     ('Empregos', mimg('empregos-alta', '30% 40%'), 'serie-circuito-inferior.html#empregos-alta', 'w1'),
     ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
 ]
@@ -261,15 +265,19 @@ strip = ''.join(f'<a class="st {c}" href="{h}" data-name="{n}">{media}</a>' for 
 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
+    (8, 24, -250, 280, f'<span class="dc-img">{mimg("varricao-zl2")}</span>', S2 + '#varricao-zl2', 'Onde a varrição não chega'),
     (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o contramapa'),
     (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-alta")}</span>', 'serie-circuito-inferior.html#empregos-alta', 'Empregos de alta escolaridade'),
     (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>', 'serie-circuito-inferior.html', 'Série 1'),
+    (36, -20, -1500, 150, '<span class="dc-pill">Limpeza urbana</span>', S2, 'Série 2'),
     (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras-90")}</span>', 'serie-circuito-inferior.html#acesso-negras-90', 'Pessoas negras em 90 min'),
     (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.'), 'reflexoes.html', 'Caderno'),
     (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>', 'mapas.html', 'Todos os mapas'),
+    (20, 20, -2700, 260, f'<span class="dc-img">{mimg("lu-raca")}</span>', S2 + '#lu-raca', 'Raça e varrição'),
     (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas-90")}</span>', 'serie-circuito-inferior.html#acesso-brancas-90', 'Pessoas brancas em 90 min'),
     (-26, 10, -3100, 150, '<span class="dc-img"><img src="img/campo/zl-foto-1.webp" alt="Placa de ônibus da linha 3766, em duotone azul." loading="lazy"></span>', 'serie-circuito-inferior.html#campo', 'Campo na Zona Leste'),
     (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras-30', 'Tempo de viagem'),
+    (-30, 4, -3500, 260, f'<span class="dc-img">{mimg("varricao-zo")}</span>', S2 + '#varricao-zo', 'Varrição na Zona Oeste'),
     (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
 ]
 depth = ''.join(f'<a class="dc" href="{h}" data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
@@ -325,8 +333,8 @@ index = f'''<section class="hero">
 </section>
 
 <section class="ix-wrap">
-  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas da Série 1 e oficinas de planejamento, do mais recente ao mais antigo.</p></div>
-  <div class="ix">{map_rows(ids=HOME_MAPS)}{of_rows(len(HOME_MAPS)+1, tags=False)}</div>
+  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas e gráficos das Séries 2 e 1 e oficinas de planejamento.</p></div>
+  <div class="ix">{map_rows(ids=HOME_MAPS2)}{map_rows(len(HOME_MAPS2)+1, ids=HOME_MAPS)}{of_rows(len(HOME_MAPS2)+len(HOME_MAPS)+1, tags=False)}</div>
 </section>
 
 <section class="about-strip">
