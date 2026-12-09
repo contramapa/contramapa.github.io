@@ -8,7 +8,7 @@ NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'O
 IG = 'https://www.instagram.com/contramapa/'
 IG_AT = '@contramapa'
 # Perfis oficiais do contramapa (pedido do Luiz, 2026-12-08). Ícones simples em traço, cor do texto. 🔗
-_SV = '<svg class="ri" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{}</svg>'
+_SV = '<svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{}</svg>'
 REDES = [
     ('Instagram', IG, '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>'),
     ('Substack', 'https://substack.com/@contramapa', '<path d="M5 4.5h14M5 8.5h14"/><path d="M5 12.5h14v8l-7-4-7 4z"/>'),
@@ -136,6 +136,11 @@ def og_tags(file, title):
 <meta name="twitter:image:alt" content="{e(title)}: cartão do contramapa com mapas recortados sobre fundo claro.">'''
 
 
+# versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
+import hashlib
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js'))).hexdigest()[:8]
+
+
 def page(file, title, search, color, body, current=None, lb=False):
     cur = current or file
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
@@ -158,7 +163,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={VER}">
 </head>
 <body class="c-{color}">
 <header class="top">
@@ -181,7 +186,7 @@ def page(file, title, search, color, body, current=None, lb=False):
   {redes_html('redes foot-redes lab')}
 </footer>
 {dialog}
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v={VER}"></script>
 </body>
 </html>
 '''
