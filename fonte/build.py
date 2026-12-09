@@ -33,6 +33,50 @@ CORES = ['azul', 'vermelho', 'amarelo', 'laranja', 'roxo', 'verde',
 SW = ''.join(f'<i style="background:var(--{c})"></i>' for c in CORES)
 
 
+# Prévia ao compartilhar o link (WhatsApp, Instagram, Facebook, X, LinkedIn, Telegram): Open Graph + Twitter Card. 🔗
+# As URLs precisam ser absolutas. Imagens 1200x630 geradas por fonte/og.py (img/og/*.jpg, menos de 300 KB).
+BASE = 'https://contramapa.github.io/'
+DESC_PADRAO = 'Mapas e pensamentos territoriais de lu(i)z dosanjos: séries cartográficas, oficinas e ensaios sobre território, raça e cidade.'
+OG = {  # arquivo: (descrição, imagem em img/og/)
+    'index.html': (DESC_PADRAO, 'contramapa.jpg'),
+    'mapas.html': ('Arquivo de mapas do contramapa, com fonte e ano: raça, empregos, acesso por transporte e varrição de ruas em São Paulo.', 'contramapa.jpg'),
+    'series.html': ('Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 'contramapa.jpg'),
+    'serie-circuito-inferior.html': ('Série 1: 11 mapas sobre raça, empregos e acesso por transporte na Zona Leste de São Paulo, com leituras, comparador e referências.', 'serie-circuito-inferior.jpg'),
+    'serie-limpeza-urbana.html': ('Série 2, parte 1: onde a varrição de ruas não chega na Zona Leste 2 e como isso se compara à Zona Oeste de São Paulo.', 'serie-limpeza-urbana.jpg'),
+    'oficinas.html': ('Oficinas de planejamento territorial e de prática territorial: diagnósticos, mapas, policy brief e materiais pedagógicos (UFABC e UFBA).', 'contramapa.jpg'),
+    'reflexoes.html': ('Ensaios curtos que acompanham os mapas: o que o mapa mostra, e o que ele deixa de fora.', 'contramapa.jpg'),
+    'sobre.html': ('Luiz Felipe dos Anjos: planejamento territorial, geoprocessamento, estudos territoriais e relações raciais.', 'contramapa.jpg'),
+}
+
+
+def og_tags(file, title):
+    desc, img = OG.get(file, (DESC_PADRAO, 'contramapa.jpg'))
+    url = BASE + ('' if file == 'index.html' else file)
+    if file == 'index.html':
+        title = 'contramapa · mapas e pensamentos territoriais'
+    e = lambda v: html.escape(v, quote=True)
+    return f'''<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="contramapa">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}img/og/{img}">
+<meta property="og:image:secure_url" content="{BASE}img/og/{img}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(title)}: cartão do contramapa com mapas recortados sobre fundo claro.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@contramapaa">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{BASE}img/og/{img}">
+<meta name="twitter:image:alt" content="{e(title)}: cartão do contramapa com mapas recortados sobre fundo claro.">'''
+
+
 def page(file, title, search, color, body, current=None, lb=False):
     cur = current or file
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
@@ -45,7 +89,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="claude:search" content="{html.escape(search)}">
-<meta name="description" content="contramapa: mapas e pensamentos territoriais de Luiz Felipe dos Anjos.">
+{og_tags(file, title)}
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
