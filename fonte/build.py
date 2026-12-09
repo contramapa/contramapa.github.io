@@ -417,7 +417,7 @@ serie = f'''<section class="phead">
         <button type="button" data-tm="90" aria-pressed="true">90 min</button>
       </div>
       <figure class="cmp"><div class="plate" tabindex="0" role="button" aria-label="Ampliar mapa de acesso" data-src="img/acesso-negras-90.webp">
-        <img id="cmp-img" src="img/acesso-negras-90.webp" width="1275" height="1594" loading="lazy" alt=""></div>
+        <img id="cmp-img" src="img/acesso-negras-90.webp" width="1275" height="1594" loading="lazy" alt="Mapa de São Paulo em grade hexagonal com a quantidade de pessoas negras que chegam a cada hexágono em até 90 minutos de transporte público, em tons de azul."></div>
         <figcaption class="lab" id="cmp-cap"></figcaption></figure>
       <p class="read" id="cmp-read"></p>
     </div>
