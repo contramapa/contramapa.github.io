@@ -597,3 +597,37 @@ a .o-ns,a .ns{cursor:pointer}
 .emb-aviso b{display:inline-flex;align-items:center;gap:10px;font:500 13px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;color:var(--verde)}
 .emb-aviso span{color:var(--mute);font-size:15px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.emb img{transform:none}}
+
+/* Paleta suave, APROVADA pelo Luiz em 2026-12-09 como padrão do site 🎨
+   Cores do site e dos elementos menos vibrantes: mesma matiz, croma reduzido (OKLCH), luminosidade ~0,76.
+   Padrão do site. ?paleta=viva mostra a paleta viva antiga (fica salvo no navegador; ?paleta=suave volta).
+   Mapas, legendas de mapa e gráficos mantêm as cores vivas (--viva-*). Texto: tinta sobre todas as cores (8:1 ou mais);
+   versão de texto (--a-tx) com 4,6:1 ou mais no fundo do site e 5,09:1 ou mais no papel (WCAG AA). */
+:root{--viva-azul:#2F6FDB;--viva-vermelho:#E2402A;--viva-amarelo:#F2C230;--viva-laranja:#E5996B;--viva-roxo:#8A5CC7;--viva-verde:#3FA66B;--viva-vermelho-laranja:#EA692C;--viva-amarelo-laranja:#EBA447;--viva-amarelo-verde:#A2BF40;--viva-azul-verde:#31949B;--viva-azul-roxo:#5240BF;--viva-vermelho-roxo:#C4458D}
+html:not([data-paleta="viva"]){--azul:#88B2F7;--vermelho:#EF9686;--amarelo:#EBCA76;--laranja:#D9A484;--roxo:#BDA0EC;--verde:#81C398;--vermelho-laranja:#EC9A78;--amarelo-laranja:#DCAA70;--amarelo-verde:#A6BC6C;--azul-verde:#81BDC2;--azul-roxo:#A7A8F5;--vermelho-roxo:#E594BC}
+html:not([data-paleta="viva"]) :is(.legend,.mapa-viva){--azul:var(--viva-azul);--vermelho:var(--viva-vermelho);--amarelo:var(--viva-amarelo);--laranja:var(--viva-laranja);--roxo:var(--viva-roxo);--verde:var(--viva-verde);--vermelho-laranja:var(--viva-vermelho-laranja);--amarelo-laranja:var(--viva-amarelo-laranja);--amarelo-verde:var(--viva-amarelo-verde);--azul-verde:var(--viva-azul-verde);--azul-roxo:var(--viva-azul-roxo);--vermelho-roxo:var(--viva-vermelho-roxo)}
+html:not([data-paleta="viva"]) :root,html:not([data-paleta="viva"]) body{--a-on:var(--ink)}
+html:not([data-paleta="viva"]){--a-tx:#446AA9}
+html:not([data-paleta="viva"]) .c-azul{--a-on:var(--ink);--a-tx:#446AA9}
+html:not([data-paleta="viva"]) .c-vermelho{--a-on:var(--ink);--a-tx:#A35244}
+html:not([data-paleta="viva"]) .c-amarelo{--a-on:var(--ink);--a-tx:#846600}
+html:not([data-paleta="viva"]) .c-laranja{--a-on:var(--ink);--a-tx:#8F5F41}
+html:not([data-paleta="viva"]) .c-roxo{--a-on:var(--ink);--a-tx:#775BA1}
+html:not([data-paleta="viva"]) .c-verde{--a-on:var(--ink);--a-tx:#35754F}
+html:not([data-paleta="viva"]) .c-vermelho-laranja{--a-on:var(--ink);--a-tx:#A15535}
+html:not([data-paleta="viva"]) .c-amarelo-laranja{--a-on:var(--ink);--a-tx:#8D6024}
+html:not([data-paleta="viva"]) .c-amarelo-verde{--a-on:var(--ink);--a-tx:#5E711E}
+html:not([data-paleta="viva"]) .c-azul-verde{--a-on:var(--ink);--a-tx:#367277}
+html:not([data-paleta="viva"]) .c-azul-roxo{--a-on:var(--ink);--a-tx:#6362A9}
+html:not([data-paleta="viva"]) .c-vermelho-roxo{--a-on:var(--ink);--a-tx:#9B5077}
+html:not([data-paleta="viva"]) .pill-a,html:not([data-paleta="viva"]) .tile,html:not([data-paleta="viva"]) .bk-cor .bk-sp,html:not([data-paleta="viva"]) .dc-pill{color:var(--ink)}
+html:not([data-paleta="viva"]) .c-vermelho .pill-a,html:not([data-paleta="viva"]) [style*="--c:var(--vermelho)"].bk-cor .bk-sp{background:var(--vermelho)}
+html:not([data-paleta="viva"]) .c-vermelho .redes a:hover,html:not([data-paleta="viva"]) .c-vermelho .redes a:focus-visible{background:var(--vermelho);border-color:var(--vermelho)}
+html:not([data-paleta="viva"]) .redes a:hover,html:not([data-paleta="viva"]) .redes a:focus-visible{color:var(--ink)}
+html:not([data-paleta="viva"]) .novo-k,html:not([data-paleta="viva"]) .novo-s:hover{color:var(--a-tx)}
+html:not([data-paleta="viva"]) .novo-m:hover{box-shadow:0 30px 70px -30px rgba(68,106,169,.40)}
+html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:focus-visible{filter:drop-shadow(0 16px 22px rgba(68,106,169,.18)) drop-shadow(0 1px 1px rgba(22,22,22,.06))}
+/* chave viva/suave: aparece só depois de usar ?paleta= */
+.paleta-t{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px -12px rgba(0,0,0,.35)}
+.paleta-t button{font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;padding:8px 12px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.paleta-t button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
