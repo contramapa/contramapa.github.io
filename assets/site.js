@@ -249,7 +249,7 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
       const em = b.emb && Date.now() < Date.parse(b.emb[0]);
       book.classList.toggle('emb', !!em);
-      $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo"><i aria-hidden="true"></i>${esc(b.emb[1])}</span>` : '');
+      $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo" aria-label="${esc(b.emb[1])}"><i aria-hidden="true"></i><span class="emb-t">${b.emb[1].split(' · ').map(t => `<span>${esc(t)}</span>`).join('')}</span></span>` : '');
       $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');
       $('bk-meta').innerHTML = b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
       $('bk-go').href = key; $('bk-go').textContent = b.go + ' →';
