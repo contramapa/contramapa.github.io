@@ -963,3 +963,6 @@ html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
 @media (prefers-reduced-motion:reduce){.pf-p,.pf-frente,.pf-mais{transition:none}}
 /* pedido do Luiz (2026-12-10): no desktop a colagem ocupa a altura toda da coluna do texto (do sobretítulo à base da pasta) 📐 */
 @media (min-width:761px){.onde .novo{align-items:stretch}.onde .novo-m.bento{aspect-ratio:auto;min-height:420px}}
+/* pedido do Luiz (2026-12-10): texto, botões e pasta esticam até a largura real do título (--tw, medido em site.js) 📏 */
+@media (min-width:761px){.onde .novo-x[style*="--tw"] .novo-l{max-width:var(--tw)}.onde .novo-x[style*="--tw"] .pf{width:var(--tw);max-width:100%}
+  .onde .novo-x[style*="--tw"] .pf-b{aspect-ratio:auto;height:clamp(210px,calc(var(--tw) * .4),260px)}}

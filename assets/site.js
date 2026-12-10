@@ -563,3 +563,16 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     addEventListener('resize', () => { if (pf.classList.contains('is-open')) posicao(); });
   });
 })();
+
+/* largura real do título do "Onde foi publicado" (a linha mais longa), para texto e pasta acompanharem 📏 */
+(() => {
+  const mede = () => document.querySelectorAll('.onde .novo-x').forEach(x => {
+    const t = x.querySelector('.novo-t'); if (!t) return;
+    const rg = document.createRange(); rg.selectNodeContents(t);
+    const l = t.getBoundingClientRect().left;
+    const w = Math.max(0, ...[...rg.getClientRects()].map(r => r.right - l));
+    if (w > 0) x.style.setProperty('--tw', Math.ceil(w) + 'px');
+  });
+  mede(); addEventListener('resize', mede);
+  document.fonts?.ready.then(mede);
+})();
