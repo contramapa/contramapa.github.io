@@ -53,31 +53,20 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
     apply('todos');
   });
 
-  /* comparador pessoas negras x brancas (página da série) */
-  const cmpImg = document.getElementById('cmp-img');
-  if (cmpImg) {
-    const cap = document.getElementById('cmp-cap');
-    const read = document.getElementById('cmp-read');
-    const plate = cmpImg.closest('.plate');
-    const pops = [...document.querySelectorAll('.seg [data-k]')];
+  /* comparador deslizante pessoas brancas x negras (página da série):
+     a linha vem de assets/image-compare.js; aqui só os botões de tempo ⏱️ */
+  const cmpAc = document.getElementById('cmp-acesso');
+  if (cmpAc && cmpAc.imageCompare) {
+    const cap = document.querySelector('#cmp-acesso-cap span');
     const tms = [...document.querySelectorAll('.seg [data-tm]')];
-    const st = { k: 'negras', tm: '90' };
-    const txt = {
-      negras: 'Com a mesma escala dos mapas de pessoas brancas, as faixas mais altas de pessoas negras ficam restritas a um núcleo estreito do centro e aos eixos de trilho, mesmo em 90 minutos.',
-      brancas: 'Na mesma escala, a mancha de pessoas brancas cresce mais rápido: em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.'
+    const alt = (k, tm) => `Mapa de São Paulo em grade hexagonal com a quantidade de pessoas ${k} que chegam a cada hexágono em até ${tm} minutos de transporte público, em tons de azul.`;
+    const img = (k, tm) => ({ src: `img/acesso-${k}-${tm}-p.webp`, srcset: `img/acesso-${k}-${tm}-p.webp 900w, img/acesso-${k}-${tm}.webp 1275w`, alt: alt(k, tm) });
+    const show = tm => {
+      cmpAc.imageCompare.setImages(img('brancas', tm), img('negras', tm));
+      cap.textContent = `Até ${tm} minutos · mesma escala, de 100 mil a 6,5 milhões de pessoas`;
+      tms.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tm === tm)));
     };
-    const show = () => {
-      const id = `acesso-${st.k}-${st.tm}`, src = `img/${id}.webp`;
-      cmpImg.src = src; plate.dataset.src = src;
-      cmpImg.alt = `Mapa de São Paulo em grade hexagonal com a quantidade de pessoas ${st.k} que chegam a cada hexágono em até ${st.tm} minutos de transporte público, em tons de azul.`;
-      cap.textContent = `Pessoas ${st.k} · até ${st.tm} minutos · escala de até 100 mil a 6,5 milhões`;
-      read.textContent = txt[st.k];
-      pops.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === st.k)));
-      tms.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tm === st.tm)));
-    };
-    pops.forEach(b => b.addEventListener('click', () => { st.k = b.dataset.k; show(); }));
-    tms.forEach(b => b.addEventListener('click', () => { st.tm = b.dataset.tm; show(); }));
-    show();
+    tms.forEach(b => b.addEventListener('click', () => show(b.dataset.tm)));
   }
 }
 
