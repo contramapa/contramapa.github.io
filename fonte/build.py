@@ -104,25 +104,26 @@ def bento_html(ig, ig_txt):
 
 
 def pasta_html(resto, card, hid):
-    """Pasta única "Também em" (pedido do Luiz, 2026-12-10): um botão em forma de pasta, com frente de vidro fosco
-    na cor do post mais recente (data-pc, site.js). Ao abrir, os cartões dos outros lugares saem de dentro dela. 🗂️"""
+    """Pilha "Também em" (pedido do Luiz, 2026-12-10, troca a pasta do PR 36): três cartões translúcidos empilhados
+    atrás, cada um com o começo de um lugar onde a série saiu, e um cartão branco na frente com título, contagem
+    e botão redondo com seta. Ao abrir, os cartões dos outros lugares saem de dentro da pilha (site.js). 🗂️"""
     pid = f'{hid}-pasta'
-    ics, vistos = [], set()
-    for p in resto:
-        i = p.get('icon') or _ICON.get(p['nome'], _DOC)
-        if i in vistos: continue
-        vistos.add(i); ics.append(_SV.format(i))
     n = len(resto)
-    papeis = ''.join(f'<i class="pf-p" style="--i:{k}"></i>' for k in range(3))
+    def previa(k, p):
+        quando = 'logo mais' if p.get('breve') else (p.get('quando') or '')
+        linha2 = p.get('det') or quando
+        return (f'<i class="pf-p" style="--i:{k}"><span class="pf-pt">{p["tipo"]} · {p["nome"]}</span>'
+                f'<span class="pf-pd">{linha2}</span></i>')
+    # o cartão mais próximo da frente (--i:2) mostra o primeiro lugar; os de trás só aparecem ao passar o mouse
+    papeis = ''.join(previa(2 - k, p) for k, p in reversed(list(enumerate(resto[:3]))))
+    seta = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>'
     return (f'<div class="pf c-azul rv" data-pc data-pf>'
-            f'<button class="pf-b" type="button" aria-expanded="false" aria-controls="{pid}">'
-            f'<span class="pf-tras" aria-hidden="true"></span>{papeis}'
-            f'<span class="pf-frente">'
-            f'<span class="pf-k lab">Também em</span>'
-            f'<span class="pf-t">Artigos, anais e redes</span>'
-            f'<span class="pf-ic" aria-hidden="true">{"".join(ics[:7])}</span>'
-            f'<span class="pf-n lab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="12" height="15" rx="2.5"/><path d="M5 7.5v11a2.5 2.5 0 0 0 2.5 2.5H16"/></svg>{n} lugares</span>'
-            f'<span class="pf-mais" aria-hidden="true"></span>'
+            f'<button class="pf-b" type="button" aria-expanded="false" aria-controls="{pid}" aria-label="Também em: {n} lugares. Abrir a lista">'
+            f'<span class="pf-pilha" aria-hidden="true">{papeis}</span>'
+            # frente dividida em 2 cartões brancos (pedido do Luiz): título à esquerda, contagem e seta à direita
+            f'<span class="pf-frente" aria-hidden="true">'
+            f'<span class="pf-c"><span class="pf-t">Também em…</span></span>'
+            f'<span class="pf-c"><span class="pf-n">{n} lugares</span><span class="pf-mais">{seta}</span></span>'
             f'</span></button>'
             f'<div class="pf-ls" id="{pid}" role="region" aria-label="Também em: {n} lugares">'
             f'<ul class="pubs">{"".join(card(p) for p in resto)}</ul></div></div>')
