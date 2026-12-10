@@ -12,6 +12,8 @@ const POSTS_COR = [
     const agora = Date.now();
     const atual = POSTS_COR.filter(([d]) => Date.parse(d) <= agora).pop() || POSTS_COR[0];
     document.documentElement.style.setProperty('--post', `var(--${atual[1]})`);
+    // botão "Redes sociais" do cabeçalho também segue a cor do post mais recente (classe c-<cor>, com texto e contraste certos) 🌐
+    document.querySelectorAll('[data-rs]').forEach(r => { r.className = r.className.replace(/\bc-[a-z-]+/g, '').trim() + ' c-' + atual[1]; });
     const prox = POSTS_COR.find(([d]) => Date.parse(d) > agora);
     const falta = prox && Date.parse(prox[0]) - agora;
     if (falta && falta < 2147483647) setTimeout(pinta, falta + 500);
@@ -423,5 +425,58 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       if (!vis || hover || document.hidden) return;
       i = (i + 1) % BENTO_L.length; apply(BENTO_L[i]);
     }, 4200);
+  });
+})();
+
+/* Botão "Redes sociais" do cabeçalho: lista suspensa. Mouse: abre no hover, fecha ao sair (com folga).
+   Clique ou toque: abre e fecha. Teclado: Enter, Espaço ou seta abrem; setas, Home e End andam; Esc fecha e volta ao botão;
+   Tab sai e fecha. Clique fora fecha. 🌐 */
+(() => {
+  document.querySelectorAll('[data-rs]').forEach(rs => {
+    const b = rs.querySelector('.rs-b'), m = rs.querySelector('.rs-m');
+    const its = [...m.querySelectorAll('a')];
+    const fino = matchMedia('(hover: hover) and (pointer: fine)');
+    let t = 0, porHover = false;
+    // no celular a lista é fixa na tela: posição logo abaixo do botão
+    const pos = () => { if (getComputedStyle(m).position === 'fixed') m.style.top = (b.getBoundingClientRect().bottom + 10) + 'px'; else m.style.top = ''; };
+    const abrir = (foco) => {
+      clearTimeout(t);
+      if (!rs.classList.contains('open')) { pos(); rs.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+      if (foco != null && its[foco]) setTimeout(() => its[foco].focus(), 30);
+    };
+    const fechar = (volta) => {
+      clearTimeout(t); porHover = false;
+      if (!rs.classList.contains('open')) return;
+      rs.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+      if (volta) b.focus();
+    };
+    b.addEventListener('click', e => {
+      // com mouse, se abriu pelo hover, o clique só confirma (não fecha de surpresa)
+      if (rs.classList.contains('open') && !porHover) fechar(false);
+      else { abrir(e.detail === 0 ? 0 : null); porHover = false; }
+    });
+    rs.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && fino.matches) { clearTimeout(t); if (!rs.classList.contains('open')) porHover = true; abrir(); } });
+    rs.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && fino.matches) { clearTimeout(t); t = setTimeout(() => fechar(false), 260); } });
+    b.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); abrir(0); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); abrir(its.length - 1); }
+      else if (e.key === 'Escape') fechar(true);
+    });
+    m.addEventListener('keydown', e => {
+      const i = its.indexOf(document.activeElement);
+      const vai = k => { e.preventDefault(); its[(k + its.length) % its.length].focus(); };
+      if (e.key === 'ArrowDown') vai(i + 1);
+      else if (e.key === 'ArrowUp') vai(i - 1);
+      else if (e.key === 'Home') vai(0);
+      else if (e.key === 'End') vai(its.length - 1);
+      else if (e.key === 'Escape') { e.preventDefault(); fechar(true); }
+      else if (e.key === 'Tab') fechar(false);
+      else if (e.key === ' ') { e.preventDefault(); document.activeElement.click(); }
+    });
+    its.forEach(a => a.addEventListener('click', () => setTimeout(() => fechar(false), 120)));
+    document.addEventListener('pointerdown', e => { if (!rs.contains(e.target)) fechar(false); });
+    rs.addEventListener('focusout', e => { if (e.relatedTarget && !rs.contains(e.relatedTarget)) fechar(false); });
+    addEventListener('resize', () => { if (rs.classList.contains('open')) pos(); });
+    addEventListener('scroll', () => { if (rs.classList.contains('open') && getComputedStyle(m).position === 'fixed') pos(); }, { passive: true });
   });
 })();

@@ -22,6 +22,28 @@ REDES = [
 ]
 
 
+# Botão "Redes sociais" do cabeçalho (pedido do Luiz, 2026-12-10): abre uma lista suspensa com os perfis,
+# no hover (mouse) ou no clique/toque. Ordem da lista e itens "em breve". Comportamento em assets/site.js. 🌐
+RS_ORDEM = ['Instagram', 'Threads', 'Facebook', 'TikTok', 'X', 'LinkedIn', 'Pinterest', 'SpatialNode', 'Substack']
+RS_BREVE = {'Substack'}
+_CHEV = '<svg class="rs-chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def redes_menu_html():
+    r = {n: (u, i) for n, u, i in REDES}
+    itens = ''.join(
+        f'<li role="none" style="--i:{k}"><a role="menuitem" tabindex="-1" href="{r[n][0]}" rel="me noopener" target="_blank"'
+        f'{" class=\"is-breve\"" if n in RS_BREVE else ""}>'
+        f'<span class="rs-ic">{_SV.format(r[n][1])}</span><span class="rs-n">{n}</span>'
+        + ('<span class="rs-tag">em breve</span>' if n in RS_BREVE else '')
+        + '<span class="rs-go" aria-hidden="true">↗</span></a></li>'
+        for k, n in enumerate(RS_ORDEM))
+    return (f'<div class="rs c-azul" data-rs>'  # cor sem JS; site.js troca para a cor do post mais recente (POSTS_COR)
+            f'<button class="pill-a rs-b" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rs-m" id="rs-b">'
+            f'<span>Redes sociais</span>{_CHEV}</button>'
+            f'<ul class="rs-m" id="rs-m" role="menu" aria-labelledby="rs-b">{itens}</ul></div>')
+
+
 def redes_html(cls):
     return f'<ul class="{cls}" aria-label="contramapa nas redes">' + ''.join(
         f'<li><a href="{u}" rel="me noopener" target="_blank">{_SV.format(i)}<span>{n}</span></a></li>' for n, u, i in REDES) + '</ul>'
@@ -201,7 +223,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
   <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>contramapa</a>
   <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
-  <a class="pill-a" href="{IG}">Instagram</a>
+  {redes_menu_html()}
 </header>
 <main>
 {body}
