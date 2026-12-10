@@ -17,7 +17,7 @@ import html, pathlib, sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from embargo import ativo as _emb_ativo  # noqa: E402
+from embargo import ativo as _emb_ativo, oficina as _of_emb  # noqa: E402
 
 S1 = 'serie-circuito-inferior.html'
 S2 = 'serie-limpeza-urbana.html'
@@ -29,8 +29,13 @@ PROXIMAS = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboã
 
 # Quadro: rótulo do alto, título, linha de baixo, destino, cor, imagens (caminho em img/, sem .webp),
 # série embargada (ou None), largo (ocupa as duas colunas)
-def Q(k, t, m, href, cor, imgs, emb=None, largo=False, textos=None):
-    return dict(k=k, t=t, m=m, href=href, cor=cor, imgs=imgs, emb=emb, largo=largo, textos=textos)
+# of: oficinas "logo mais" (fonte/embargo.py), com imagens já desfocadas no arquivo (img/oficinas/breve/) 🔒
+def Q(k, t, m, href, cor, imgs, emb=None, largo=False, textos=None, of=None):
+    return dict(k=k, t=t, m=m, href=href, cor=cor, imgs=imgs, emb=emb, largo=largo, textos=textos, of=of)
+
+
+B = 'oficinas/breve/'
+UFABC = ('opgm20233', 'opu20232', 'opapir20231', 'opmmr20223')
 
 
 PREVIA = {
@@ -50,21 +55,23 @@ PREVIA = {
     ]),
     'oficinas.html': dict(rotulo='Prévia das oficinas', fim='Ver todas as oficinas', quadros=[
         Q('UFBA · 2026.2', 'Chegança', 'Salvador', 'oficinas.html#arqc1820262', 'vermelho',
-          ['oficinas/cheganca/oficina-2343', 'oficinas/cheganca/assembleia-2449', 'oficinas/cheganca/oficina-2356']),
-        Q('UFBA · 2026.1', 'Bonocô', 'Mobilidade', 'oficinas.html#arqc1820261', 'laranja', ['oficinas/arqc18/roteiro']),
+          [B + 'arqc1820262-03', B + 'arqc1820262-01', B + 'arqc1820262-11'], of='arqc1820262'),
+        Q('UFBA · 2026.1', 'Bonocô', 'Mobilidade', 'oficinas.html#arqc1820261', 'laranja', [B + 'arqc1820261-01'], of='arqc1820261'),
         Q('UFABC · 2022 a 2023', 'Quatro oficinas', 'Maceió, Taboão, Maricá, Tocantins', 'oficinas.html', 'roxo',
-          ['oficinas/opgm/macrozoneamento-rmm', 'oficinas/opu/proposta-zoneamento', 'oficinas/opapir/mancha-urbana-2023', 'oficinas/opmmr/idhm'], largo=True),
+          [B + 'opgm20233-01', B + 'opu20232-02', B + 'opapir20231-03', B + 'opmmr20223-05'], largo=True, of=UFABC),
     ]),
     # Reflexões ainda sem ensaio publicado: a prévia mostra o formato (caderno, campo) e o aviso
     'reflexoes.html': dict(rotulo='Prévia das reflexões', fim='Ver as reflexões', quadros=[
         Q('Caderno', 'Manuscritos', 'Notas de campo', 'reflexoes.html', 'roxo', ['colagem/nota-g', 'colagem/mental-g']),
         Q('Campo', 'Fotos e vídeo', 'Zona Leste', 'reflexoes.html', 'roxo', ['campo/zl-foto-2', 'colagem/estacao-g', 'colagem/placa-g']),
-        Q('Ensaios', 'Em breve', 'Às quintas, 19h20', 'reflexoes.html', 'roxo', [], largo=True,
-          textos=['Primeiro ensaio em breve', 'O que o mapa mostra', 'E o que ele deixa de fora', 'Leitura de cinco minutos']),
+        Q('Ensaios', 'Logo mais', 'Às quintas, 19h20', 'reflexoes.html', 'roxo', [], largo=True,
+          textos=['Primeiro ensaio logo mais', 'O que o mapa mostra', 'E o que ele deixa de fora', 'Leitura de cinco minutos']),
     ]),
     'sobre.html': dict(rotulo='Prévia do sobre', fim='Ver a linha do tempo', quadros=[
-        Q('Pesquisa', 'Território e raça', 'Mapas e análise', 'sobre.html', 'verde', ['raca-negra', 'empregos-baixa', 'oficinas/opmmr/populacao-negra-total']),
-        Q('Docência', 'Tirocínio', 'UFBA · ARQC18', 'sobre.html', 'verde', ['oficinas/cheganca/oficina-2349', 'oficinas/cheganca/assembleia-2451']),
+        Q('Pesquisa', 'Território e raça', 'Mapas e análise', 'sobre.html', 'verde', ['raca-negra', 'empregos-baixa', 'acesso-negras-60']),
+        # oficinas da docência estão "logo mais": o quadro fica só com texto, sem imagem delas
+        Q('Docência', 'Tirocínio', 'UFBA · ARQC18', 'sobre.html', 'verde', [],
+          textos=['Tirocínio docente', 'ARQC18 · FAUFBA', 'Oficinas logo mais']),
         Q('Linha do tempo', 'lu(i)z dosanjos', 'De 2017 a 2028', 'sobre.html', 'verde', [], largo=True,
           textos=['17 · Técnico em Edificações', '20 · Entra na UFABC', '21 · Iniciação científica', '24 · Planejamento Territorial', '26 · Mestrado em Urbanismo, UFBA']),
     ]),
@@ -100,19 +107,26 @@ def gerar_miniaturas(tudo=False):
 
 # fotos (campo, oficina, caderno) ganham o banho da cor do post; mapas voltam às próprias cores
 def _foto(n):
-    return n.startswith(('campo/', 'colagem/', 'bento/plataforma', 'oficinas/cheganca/'))
+    return n.startswith(('campo/', 'colagem/', 'bento/plataforma', 'oficinas/cheganca/', 'oficinas/breve/arqc1820262'))
+
+
+def _of_ativo(q):
+    ids = q.get('of') or ()
+    ids = (ids,) if isinstance(ids, str) else ids
+    return next((e for e in map(_of_emb, ids) if e), None)
 
 
 def _quadro(q, i):
-    e = _emb_ativo(q['emb']) if q['emb'] else None
-    cls = 'pv-q' + (' pv-l' if q['largo'] else '') + (' pv-txt' if q['textos'] else '') + (' pv-emb' if e else '')
-    ate = f' data-pv-ate="{e[0]}"' if e else ''
+    e = _emb_ativo(q['emb']) if q['emb'] else _of_ativo(q)
+    serie = bool(e and q['emb'])  # série com data: troca a miniatura desfocada pela nítida no horário
+    cls = 'pv-q' + (' pv-l' if q['largo'] else '') + (' pv-txt' if q['textos'] else '') + (' pv-emb' if e else '') + (' pv-of' if e and not q['emb'] else '')
+    ate = f' data-pv-ate="{e[0]}"' if e and e[0] else ''
     if q['textos']:
         media = ''.join(f'<span class="pv-f{" on" if j == 0 else ""}">{html.escape(t)}</span>' for j, t in enumerate(q['textos']))
     else:
         # src fica vazio até o cartão abrir pela primeira vez (menu-previa.js), para não pesar a página
         media = ''.join(
-            f'<img alt="" decoding="async" data-src="{_mini(n, bool(e))}"' + (f' data-livre="{_mini(n)}"' if e else '')
+            f'<img alt="" decoding="async" data-src="{_mini(n, serie)}"' + (f' data-livre="{_mini(n)}"' if serie else '')
             + (' data-foto' if _foto(n) else '')
             + (' class="on"' if j == 0 else '') + '>' for j, n in enumerate(q['imgs'])) + '<span class="pv-tint"></span>'
     selo = f'<span class="pv-selo">{html.escape(e[1].split(" às")[0])}</span>' if e else ''
