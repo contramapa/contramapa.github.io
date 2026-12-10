@@ -389,6 +389,8 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
       t.style.setProperty('--x', x); t.style.setProperty('--y', y); t.style.setProperty('--w', w); t.style.setProperty('--h', h);
     });
+    // ponto de origem da onda do pop-up = onde o mouse entra no cartão
+    ts.forEach(t => t.addEventListener('pointerenter', e => { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
     ts.forEach(t => t.addEventListener('animationend', e => { if (e.target === t) t.classList.remove('go'); }));
     new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; }), { threshold: .25 }).observe(box);
     box.addEventListener('pointerenter', () => { hover = true; });
