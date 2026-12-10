@@ -56,14 +56,16 @@ def _pub_link(p):
 
 # Colagem "bento" da capa da Série 1: cartões separados, que trocam de lugar e de tamanho em loop (assets/site.js). 🧩
 # Posição inicial (sem JS ou com movimento reduzido) = primeiro arranjo de BENTO_L em site.js. (x, y, w, h) numa grade 10 x 6.
-BENTO_T = [  # (arquivo, posição do recorte, x, y, w, h)
-    ('img/bento/plataforma.webp', '60% 50%', 0, 0, 6, 6),
-    ('img/bento/mapa-acesso.webp', '72% 42%', 6, 0, 4, 4),
-    ('img/campo/zl-foto-2.webp', '50% 55%', 6, 4, 2, 2),
-    ('img/campo/zl-foto-1.webp', '50% 30%', 8, 4, 2, 2),
+# Cada cartão leva ao item correspondente na página da Série 1.
+_S1 = 'serie-circuito-inferior.html'
+BENTO_T = [  # (arquivo, posição do recorte, link, rótulo, x, y, w, h)
+    ('img/bento/plataforma.webp', '60% 50%', f'{_S1}#campo-plataforma', 'Vídeo de campo: plataforma de trem na Zona Leste', 0, 0, 6, 6),
+    ('img/bento/mapa-acesso.webp', '72% 42%', f'{_S1}#acesso-negras-60', 'Mapa: quantas pessoas negras chegam em 60 minutos', 6, 0, 4, 4),
+    ('img/campo/zl-foto-2.webp', '50% 55%', f'{_S1}#campo-estacao', 'Foto de campo: acesso a estação de trem', 6, 4, 2, 2),
+    ('img/campo/zl-foto-1.webp', '50% 30%', f'{_S1}#campo-placa', 'Foto de campo: placa da linha 3766', 8, 4, 2, 2),
 ]
-BENTO = ''.join(f'<span class="bt" style="--x:{x};--y:{y};--w:{w};--h:{h}"><img src="{f}" alt="" loading="lazy" style="object-position:{op}"></span>'
-                for f, op, x, y, w, h in BENTO_T)
+BENTO = ''.join(f'<a class="bt" href="{hr}" aria-label="{lb}" style="--x:{x};--y:{y};--w:{w};--h:{h}"><img src="{f}" alt="" loading="lazy" style="object-position:{op}"></a>'
+                for f, op, hr, lb, x, y, w, h in BENTO_T)
 
 
 def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
@@ -84,7 +86,7 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
                 f'<span class="pub-go" aria-hidden="true">↗</span></span></a></li>')
     return f'''<section class="onde c-azul" aria-labelledby="{hid}">
   <div class="novo">
-    <a class="novo-m bento rv" href="{_pub_link(d)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{BENTO}</a>
+    <div class="novo-m bento rv" role="group" aria-label="Colagem da série: clique num cartão para ver o item na página da série">{BENTO}</div>
     <div class="novo-x">
       <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Onde foi publicado · {d['nome']} · {d['quando']}</p>
       <h2 class="novo-t rv" id="{hid}">{titulo}</h2>
@@ -603,11 +605,11 @@ serie = f'''<section class="phead">
 <section class="campo" id="campo">
   <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataf<span class="o-ns">o</span>rma</h2></div>
   <div class="campo-g">
-    <figure class="campo-v rv"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
+    <figure class="campo-v rv" id="campo-plataforma"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
     <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
-    <figure class="campo-f campo-f1 rv"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da placa de ônibus" data-src="img/campo/zl-foto-1.webp"><img src="img/campo/zl-foto-1.webp" width="424" height="908" loading="lazy" alt="Foto em duotone azul de uma placa de ponto de ônibus da linha 3766, COHAB II e Metrô Itaquera, com a lista de ruas do itinerário."></div>
+    <figure class="campo-f campo-f1 rv" id="campo-placa"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da placa de ônibus" data-src="img/campo/zl-foto-1.webp"><img src="img/campo/zl-foto-1.webp" width="424" height="908" loading="lazy" alt="Foto em duotone azul de uma placa de ponto de ônibus da linha 3766, COHAB II e Metrô Itaquera, com a lista de ruas do itinerário."></div>
     <figcaption class="lab"><span>Linha 3766, COHAB II e Metrô Itaquera</span></figcaption></figure>
-    <figure class="campo-f campo-f2 rv"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da estação" data-src="img/campo/zl-foto-2.webp"><img src="img/campo/zl-foto-2.webp" width="1210" height="908" loading="lazy" alt="Foto em duotone azul do acesso a uma estação de trem na Zona Leste, com escadas rolantes e um mural com rostos e texto ao fundo."></div>
+    <figure class="campo-f campo-f2 rv" id="campo-estacao"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da estação" data-src="img/campo/zl-foto-2.webp"><img src="img/campo/zl-foto-2.webp" width="1210" height="908" loading="lazy" alt="Foto em duotone azul do acesso a uma estação de trem na Zona Leste, com escadas rolantes e um mural com rostos e texto ao fundo."></div>
     <figcaption class="lab"><span>Acesso à estação, com mural ao fundo</span><span>Fotos: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
   </div>
 </section>
