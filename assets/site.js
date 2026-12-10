@@ -1,3 +1,26 @@
+/* cor do post mais recente (pedido do Luiz, 2026-12-10): o destaque dos cartões ao passar o mouse usa essa cor.
+   Troca sozinha no horário de cada post, sem novo deploy. Para um post novo, acrescente [data e hora, cor]. 🎨 */
+const POSTS_COR = [
+  ['2026-12-10T19:20:00-03:00', 'azul'],          // circuito inferior
+  ['2026-12-15T19:20:00-03:00', 'verde'],         // limpeza urbana, parte 1
+  ['2026-12-17T19:20:00-03:00', 'vermelho'],      // TCC, parte 1
+  ['2026-12-22T19:20:00-03:00', 'laranja'],       // Acre, PPRe
+  ['2027-01-14T19:20:00-03:00', 'amarelo-verde'], // limpeza urbana, parte 2
+];
+{
+  const pinta = () => {
+    const agora = Date.now();
+    const atual = POSTS_COR.filter(([d]) => Date.parse(d) <= agora).pop() || POSTS_COR[0];
+    document.documentElement.style.setProperty('--post', `var(--${atual[1]})`);
+    // botão "Redes sociais" do cabeçalho também segue a cor do post mais recente (classe c-<cor>, com texto e contraste certos) 🌐
+    document.querySelectorAll('[data-rs]').forEach(r => { r.className = r.className.replace(/\bc-[a-z-]+/g, '').trim() + ' c-' + atual[1]; });
+    const prox = POSTS_COR.find(([d]) => Date.parse(d) > agora);
+    const falta = prox && Date.parse(prox[0]) - agora;
+    if (falta && falta < 2147483647) setTimeout(pinta, falta + 500);
+  };
+  pinta();
+}
+
 /* embargo: série ainda não publicada nas redes fica desfocada até data-ate; libera sozinha no horário ⏳ */
 const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isNaN(t) && Date.now() < t; };
 {
@@ -249,7 +272,7 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
       const em = b.emb && Date.now() < Date.parse(b.emb[0]);
       book.classList.toggle('emb', !!em);
-      $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo"><i aria-hidden="true"></i>${esc(b.emb[1])}</span>` : '');
+      $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo" aria-label="${esc(b.emb[1])}"><i aria-hidden="true"></i><span class="emb-t">${b.emb[1].split(' · ').map(t => `<span>${esc(t)}</span>`).join('')}</span></span>` : '');
       $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');
       $('bk-meta').innerHTML = b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
       $('bk-go').href = key; $('bk-go').textContent = b.go + ' →';
