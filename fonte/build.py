@@ -245,7 +245,11 @@ def emb_at(href):
 
 def selo(href):
     e = emb(href)
-    return f'<span class="emb-selo"><i aria-hidden="true"></i>{e[1]}</span>' if e else ''
+    if not e:
+        return ''
+    # "Em breve · 15/12 às 19h20" vira duas linhas, para caber inteiro em cartão estreito 📏
+    linhas = ''.join(f'<span>{t}</span>' for t in e[1].split(' · '))
+    return f'<span class="emb-selo" aria-label="{e[1]}"><i aria-hidden="true"></i><span class="emb-t">{linhas}</span></span>'
 FONTE_VARR = 'Prefeitura de São Paulo, SELIMP/AMLURB 2021; CEM 2020'
 MAPS2 = [
     dict(id='varricao-zl2', g='mapa', ix='Varrição na Zona Leste 2', t='Onde a varrição não chega', f=FONTE_VARR, tags='limpeza',
