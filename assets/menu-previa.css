@@ -29,7 +29,13 @@
 .pv-im{position:absolute;inset:0;z-index:-1}
 .pv-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 45%;opacity:0;filter:blur(10px) saturate(1.1);scale:1.18;
   transition:opacity 1.1s cubic-bezier(.4,0,.2,1),filter 1.1s cubic-bezier(.4,0,.2,1)}
-.pv-im img.on{opacity:1;filter:none;animation:pv-kb 5.2s cubic-bezier(.25,.1,.25,1) both}
+.pv-im img.on{opacity:1;filter:grayscale(1) contrast(1.06);animation:pv-kb 5.6s cubic-bezier(.25,.1,.25,1) both}
+/* preto e branco, depois a cor do post: mapas voltam às cores próprias; fotos ganham um banho da cor viva do post */
+.pv-im img{transition:opacity 1.1s cubic-bezier(.4,0,.2,1),filter 1.3s cubic-bezier(.4,0,.2,1)}
+.pv-q.cor .pv-im img.on{filter:none}
+.pv-q.cor.foto .pv-im img.on{filter:grayscale(1) contrast(1.08) brightness(1.04)}
+.pv-tint{position:absolute;inset:0;background:var(--v,var(--c));mix-blend-mode:color;opacity:0;transition:opacity 1.3s cubic-bezier(.4,0,.2,1)}
+.pv-q.cor.foto .pv-tint{opacity:.9}
 .pv-q:nth-child(2n) .pv-im img.on{animation-name:pv-kb2}
 @keyframes pv-kb{from{scale:1.06;translate:-2% 1.5%}to{scale:1.2;translate:2% -2%}}
 @keyframes pv-kb2{from{scale:1.2;translate:2% -1%}to{scale:1.06;translate:-1.5% 1.5%}}
@@ -38,7 +44,8 @@
   linear-gradient(to bottom,color-mix(in srgb,var(--paper) 30%,transparent),transparent 30%)}
 
 /* quadro só de texto (séries em preparação): títulos que passam sobre o papel colorido */
-.pv-txt{background:color-mix(in srgb,var(--c) 26%,var(--paper))}
+.pv-txt{background:color-mix(in srgb,var(--ink) 6%,var(--paper));transition:background 1.3s,box-shadow .3s,opacity .2s,transform .2s}
+.pv-txt.cor{background:color-mix(in srgb,var(--c) 30%,var(--paper))}
 .pv-txt .pv-im::after{content:none}
 .pv-f{position:absolute;left:12px;right:12px;top:50%;font:500 21px/1.1 var(--serif);letter-spacing:-.01em;color:var(--ink);opacity:0;filter:blur(6px);translate:0 -20%;
   transition:opacity .7s,filter .7s,translate .9s cubic-bezier(.34,1.3,.5,1)}
@@ -71,6 +78,7 @@
 @media (prefers-reduced-motion:reduce){
   .pv,.nv.open .pv{transform:translateX(calc(-50% + var(--dx,0px)));filter:none;transition:opacity .15s,visibility 0s}
   .pv-q,.pv-fim,.nv.open .pv-q,.nv.open .pv-fim{transform:none;transition:opacity .15s}
-  .pv-im img,.pv-im img.on{animation:none;transition:none;scale:1.02;translate:none;filter:none}
+  .pv-im img,.pv-im img.on{animation:none;transition:none;scale:1.02;translate:none}
+  .pv-tint{transition:none}
   .pv-f{transition:none;filter:none}
 }

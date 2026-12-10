@@ -98,6 +98,11 @@ def gerar_miniaturas(tudo=False):
         print(f'🖼️  {feitas} miniaturas do menu em img/menu/')
 
 
+# fotos (campo, oficina, caderno) ganham o banho da cor do post; mapas voltam às próprias cores
+def _foto(n):
+    return n.startswith(('campo/', 'colagem/', 'bento/plataforma', 'oficinas/cheganca/'))
+
+
 def _quadro(q, i):
     e = _emb_ativo(q['emb']) if q['emb'] else None
     cls = 'pv-q' + (' pv-l' if q['largo'] else '') + (' pv-txt' if q['textos'] else '') + (' pv-emb' if e else '')
@@ -108,9 +113,10 @@ def _quadro(q, i):
         # src fica vazio até o cartão abrir pela primeira vez (menu-previa.js), para não pesar a página
         media = ''.join(
             f'<img alt="" decoding="async" data-src="{_mini(n, bool(e))}"' + (f' data-livre="{_mini(n)}"' if e else '')
-            + (' class="on"' if j == 0 else '') + '>' for j, n in enumerate(q['imgs']))
+            + (' data-foto' if _foto(n) else '')
+            + (' class="on"' if j == 0 else '') + '>' for j, n in enumerate(q['imgs'])) + '<span class="pv-tint"></span>'
     selo = f'<span class="pv-selo">{html.escape(e[1].split(" às")[0])}</span>' if e else ''
-    return (f'<a class="{cls}" href="{q["href"]}" style="--c:var(--{q["cor"]});--i:{i}"{ate}>'
+    return (f'<a class="{cls}" href="{q["href"]}" style="--c:var(--{q["cor"]});--v:var(--viva-{q["cor"]});--i:{i}"{ate}>'
             f'<span class="pv-im" aria-hidden="true">{media}</span>'
             f'<span class="pv-k"><i aria-hidden="true"></i>{html.escape(q["k"])}</span>{selo}'
             f'<span class="pv-b"><b>{html.escape(q["t"])}</b><small>{html.escape(q["m"])}</small></span></a>')
