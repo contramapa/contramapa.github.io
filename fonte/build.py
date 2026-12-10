@@ -64,8 +64,20 @@ BENTO_T = [  # (arquivo, posição do recorte, link, rótulo, x, y, w, h)
     ('img/campo/zl-foto-2.webp', '50% 55%', f'{_S1}#campo-estacao', 'Foto de campo: acesso a estação de trem', 6, 4, 2, 2),
     ('img/campo/zl-foto-1.webp', '50% 30%', f'{_S1}#campo-placa', 'Foto de campo: placa da linha 3766', 8, 4, 2, 2),
 ]
-BENTO = ''.join(f'<a class="bt" href="{hr}" aria-label="{lb}" style="--x:{x};--y:{y};--w:{w};--h:{h}"><img src="{f}" alt="" loading="lazy" style="object-position:{op}"></a>'
-                for f, op, hr, lb, x, y, w, h in BENTO_T)
+_IG_SV = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>'
+
+
+def bento_html(ig, ig_txt):
+    """Cartões da colagem. Mouse em cima (ou toque/foco) abre um pop-up com duas opções:
+    ver o item na página da série ou ver o post no Instagram. 🧩"""
+    def card(f, op, hr, lb, x, y, w, h):
+        return (f'<div class="bt" tabindex="0" role="group" aria-label="{lb}" style="--x:{x};--y:{y};--w:{w};--h:{h}">'
+                f'<img src="{f}" alt="" loading="lazy" style="object-position:{op}">'
+                f'<span class="bt-pop"><span class="bt-lb">{lb}</span>'
+                f'<a class="bt-a" href="{hr}" aria-label="Ver na série: {lb}"><i class="t-l">Ver na série</i><i class="t-s">Série</i> <span aria-hidden="true">→</span></a>'
+                f'<a class="bt-a bt-ig" href="{ig}" target="_blank" rel="noopener" aria-label="{ig_txt} (abre o Instagram)">{_IG_SV}<i class="t-l">{ig_txt}</i> <span aria-hidden="true">↗</span></a>'
+                f'</span></div>')
+    return ''.join(card(*t) for t in BENTO_T)
 
 
 def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
@@ -86,7 +98,7 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
                 f'<span class="pub-go" aria-hidden="true">↗</span></span></a></li>')
     return f'''<section class="onde c-azul" aria-labelledby="{hid}">
   <div class="novo">
-    <div class="novo-m bento rv" role="group" aria-label="Colagem da série: clique num cartão para ver o item na página da série">{BENTO}</div>
+    <div class="novo-m bento rv" role="group" aria-label="Colagem da série: em cada cartão, ver o item na página da série ou o post no Instagram">{bento_html(_pub_link(d), 'Ver o post' if d.get('post') else 'Ver no Instagram')}</div>
     <div class="novo-x">
       <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Onde foi publicado · {d['nome']} · {d['quando']}</p>
       <h2 class="novo-t rv" id="{hid}">{titulo}</h2>
