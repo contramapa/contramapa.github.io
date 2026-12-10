@@ -966,3 +966,21 @@ html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
 /* pedido do Luiz (2026-12-10): texto, botões e pasta esticam até a largura real do título (--tw, medido em site.js) 📏 */
 @media (min-width:761px){.onde .novo-x[style*="--tw"] .novo-l{max-width:var(--tw)}.onde .novo-x[style*="--tw"] .pf{width:var(--tw);max-width:100%}
   .onde .novo-x[style*="--tw"] .pf-b{aspect-ratio:auto;height:clamp(210px,calc(var(--tw) * .4),260px)}}
+
+/* ── revisão de acessibilidade e desempenho (2026-12-10) ── */
+/* atalho de teclado: aparece só no foco */
+.pular{position:fixed;left:var(--pad);top:10px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transform:translateY(-160%);transition:transform .2s}
+.pular:focus-visible{transform:none;outline:2px solid var(--a);outline-offset:3px}
+main:focus{outline:none}
+/* a colagem do início passeia além da borda e criava rolagem lateral */
+.hero{overflow-x:clip}
+/* piso de 11px nos rótulos pequenos */
+.rs-tag,.st.emb .emb-selo,.dc.emb .emb-selo,.of.emb .emb-selo{font-size:11px}
+@media (max-width:520px){.st.emb .emb-selo{font-size:10px}}
+@media (max-width:900px){
+  /* cabeçalho é mais alto no celular: o rodapé do início não fica mais cortado */
+  .hero{min-height:calc(100svh - 88px)}
+  /* alvo de toque maior no menu */
+  .nav a{padding:10px 0}
+}

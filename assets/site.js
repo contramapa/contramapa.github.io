@@ -249,11 +249,13 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
     addEventListener('resize', run); run();
   }
-  /* vídeos só tocam quando visíveis */
+  /* vídeos só baixam e tocam quando chegam perto da tela (preload="none" no HTML).
+     Com movimento reduzido, fica o pôster e aparecem os controles para tocar à mão. */
+  const semMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vo = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target; if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
-  }));
-  document.querySelectorAll('video').forEach(v => vo.observe(v));
+  }), { rootMargin: '200px 0px' });
+  document.querySelectorAll('video').forEach(v => { if (semMov) v.controls = true; else vo.observe(v); });
 }
 
 /* mostra: ao passar o mouse num cartão, os outros recuam */
