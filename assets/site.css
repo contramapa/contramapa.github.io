@@ -64,10 +64,10 @@ main{padding-top:58px}
 .st.w1{width:calc(var(--h)*.82)}.st.w2{width:calc(var(--h)*1.5)}
 .st img{width:100%;height:100%;object-fit:cover}
 .st .paper img{object-fit:contain;padding:10px}
-/* destaque ao passar o mouse: cresce um pouco, ganha sombra e contorno; escala cabe no vão de 10px e no respiro de 18px da faixa 🔍 */
+/* destaque ao passar o mouse: cresce um pouco, ganha sombra e contorno na cor do post mais recente (--post, site.js); escala cabe no vão de 10px e no respiro de 18px da faixa 🔍 */
 .st{position:relative;transition:transform .45s var(--ease),filter .5s,box-shadow .45s var(--ease)}
 .st:hover,.st:focus-visible{z-index:2;transform:translateY(-4px) scale(1.06);outline:none;
-  box-shadow:0 0 0 2px var(--a),0 12px 20px -12px rgba(0,0,0,.45)}
+  box-shadow:0 0 0 2px var(--post,var(--a)),0 12px 20px -12px rgba(0,0,0,.45)}
 @media (prefers-reduced-motion:reduce){.st:hover,.st:focus-visible{transform:none}}
 .strip:hover .st:not(:hover){filter:grayscale(1) opacity(.55)}
 .paper{display:block;width:100%;height:100%;background:var(--paper)}
