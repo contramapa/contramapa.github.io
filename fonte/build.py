@@ -225,12 +225,13 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
     print('✅', file)
 
 
-FONTE_IBGE, FONTE_IPEA = 'IBGE, Censo 2010', 'Ipea, Acesso a Oportunidades 2019'
+FONTE_IBGE, FONTE_IPEA = 'IBGE, Censo Demográfico 2022', 'Ipea, Acesso a Oportunidades 2019'
+FONTE_IPEA_POP = 'Ipea, Acesso a Oportunidades 2019 (população do Censo 2010)'
 MAPS = [
     dict(id='raca-negra', g='raca', ix='Onde vive a população negra', t='Onde vive a população negra paulistana', d='Proporção de pessoas pretas e pardas nos 96 distritos do município de São Paulo, com a Zona Leste em destaque, sobre imagem de satélite em preto e branco.', f=FONTE_IBGE, tags='raca',
-         alt='Mapa de São Paulo por distrito sobre satélite em preto e branco, com a proporção de pessoas pretas e pardas em tons de azul. As faixas mais altas, de 40 a 60%, ficam nos extremos leste, sul e norte; a Zona Leste aparece contornada em preto.'),
+         alt='Mapa de São Paulo por distrito sobre satélite em preto e branco, com a proporção de pessoas pretas e pardas em tons de azul. As faixas mais altas, de 50 a 65%, ficam nos extremos leste, sul e norte; a Zona Leste aparece contornada em preto.'),
     dict(id='raca-branca', g='raca', ix='Onde vive a população branca', t='Onde vive a população branca paulistana', d='Proporção de pessoas brancas nos 96 distritos do município de São Paulo, na mesma base e na mesma grade do mapa da população negra.', f=FONTE_IBGE, tags='raca',
-         alt='Mapa de São Paulo por distrito sobre satélite em preto e branco, com a proporção de pessoas brancas em tons de azul. As faixas mais altas, de 65 a 91%, cobrem o centro expandido e o vetor sudoeste.'),
+         alt='Mapa de São Paulo por distrito sobre satélite em preto e branco, com a proporção de pessoas brancas em tons de azul. As faixas mais altas, acima de 80%, cobrem o centro expandido e o vetor sudoeste.'),
 ]
 for k, nome in [('baixa', 'baixa'), ('media', 'média'), ('alta', 'alta')]:
     MAPS.append(dict(id=f'empregos-{k}', g='empregos', ix=f'Empregos de {nome} escolaridade', t=f'Empregos de {nome} escolaridade a uma hora de distância',
@@ -239,10 +240,10 @@ for k, nome in [('baixa', 'baixa'), ('media', 'média'), ('alta', 'alta')]:
 for pop in ['negras', 'brancas']:
     for tm in [30, 60, 90]:
         MAPS.append(dict(id=f'acesso-{pop}-{tm}', g='acesso', ix=f'Pessoas {pop} em {tm} min', t=f'Quantas pessoas {pop} chegam aqui em {tm} minutos',
-            d=f'Pessoas {pop} que alcançam cada hexágono em até {tm} minutos de transporte público. Mesma escala para pessoas negras e brancas, de até 100 mil a 6,5 milhões.', f=FONTE_IPEA, tags='raca mobilidade',
+            d=f'Pessoas {pop} que alcançam cada hexágono em até {tm} minutos de transporte público. Mesma escala para pessoas negras e brancas, de até 100 mil a 6,5 milhões.', f=FONTE_IPEA_POP, tags='raca mobilidade',
             alt=f'Mapa de São Paulo em grade hexagonal sobre satélite em preto e branco, com a quantidade de pessoas {pop} que chegam a cada hexágono em até {tm} minutos de transporte público, em tons de azul.'))
 for m in MAPS:
-    m.update(ano='2022', w=1275, h=1594)
+    m.update(ano='2022' if m['g'] == 'raca' else '2019', w=1275, h=1594)
 HOME_MAPS = ['raca-negra', 'raca-branca', 'empregos-baixa', 'acesso-negras-90', 'acesso-brancas-90']
 HOME_MAPS2 = ['varricao-zl2', 'varricao-zo', 'lu-frequencia', 'lu-raca', 'lu-empregos']
 M = {x['id']: x for x in MAPS}
@@ -583,8 +584,8 @@ serie = f'''<section class="phead">
     <h2>Onde vive a população negra paulistana</h2>
     <div class="read-b">
       <p>Os dois mapas usam o mesmo recorte de distritos e a mesma base de satélite. A população branca se concentra no centro expandido e no vetor sudoeste. A população negra é maioria relativa nas bordas: extremo leste, extremo sul e parte da zona norte.</p>
-      {cmp_html('raca-branca', 'raca-negra', 'Comparar mapas de raça: população branca à esquerda, população negra à direita', 'Proporção por distrito · branca à esquerda, negra à direita', 'cmp-raca')}
-      <p class="read">A Zona Leste aparece dividida: os distritos mais próximos do centro seguem o padrão do centro expandido, enquanto os mais distantes concentram de 40% a 60% de população negra.</p>
+      {cmp_html('raca-branca', 'raca-negra', 'Comparar mapas de raça: população branca à esquerda, população negra à direita', 'Proporção por distrito, Censo 2022 · branca à esquerda, negra à direita', 'cmp-raca')}
+      <p class="read">A Zona Leste aparece dividida: os distritos mais próximos do centro seguem o padrão do centro expandido, enquanto os mais distantes passam de 50% de população negra no Censo de 2022.</p>
       <div class="legend"><span><i style="background:linear-gradient(90deg,#f1efe9,#b9cdf3,#5b8ee6,#2f6fdb,#1d3f86,#12234a)"></i>Mesma paleta azul nos onze mapas da série, do mais claro ao mais escuro</span></div>
     </div>
   </article>
@@ -607,7 +608,7 @@ serie = f'''<section class="phead">
         <button type="button" data-tm="60" aria-pressed="false">60 min</button>
         <button type="button" data-tm="90" aria-pressed="true">90 min</button>
       </div>
-      {cmp_html('acesso-brancas-90', 'acesso-negras-90', 'Comparar mapas de acesso: pessoas brancas à esquerda, pessoas negras à direita', 'Até 90 minutos · mesma escala, de 100 mil a 6,5 milhões de pessoas', 'cmp-acesso')}
+      {cmp_html('acesso-brancas-90', 'acesso-negras-90', 'Comparar mapas de acesso: pessoas brancas à esquerda, pessoas negras à direita', 'Até 90 minutos · mesma escala, de 100 mil a 6,5 milhões de pessoas · população do Censo 2010', 'cmp-acesso')}
       <p class="read">Na mesma escala, a mancha de pessoas brancas cresce mais rápido: em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.</p>
       <p class="read">Com a mesma escala dos mapas de pessoas brancas, as faixas mais altas de pessoas negras ficam restritas a um núcleo estreito do centro e aos eixos de trilho, mesmo em 90 minutos.</p>
     </div>
