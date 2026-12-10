@@ -13,7 +13,7 @@ const POSTS_COR = [
     const atual = POSTS_COR.filter(([d]) => Date.parse(d) <= agora).pop() || POSTS_COR[0];
     document.documentElement.style.setProperty('--post', `var(--${atual[1]})`);
     // botão "Redes sociais" do cabeçalho também segue a cor do post mais recente (classe c-<cor>, com texto e contraste certos) 🌐
-    document.querySelectorAll('[data-rs]').forEach(r => { r.className = r.className.replace(/\bc-[a-z-]+/g, '').trim() + ' c-' + atual[1]; });
+    document.querySelectorAll('[data-rs],[data-pc]').forEach(r => { r.className = r.className.replace(/\bc-[a-z-]+/g, '').trim() + ' c-' + atual[1]; });
     const prox = POSTS_COR.find(([d]) => Date.parse(d) > agora);
     const falta = prox && Date.parse(prox[0]) - agora;
     if (falta && falta < 2147483647) setTimeout(pinta, falta + 500);
@@ -490,5 +490,76 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     rs.addEventListener('focusout', e => { if (e.relatedTarget && !rs.contains(e.relatedTarget)) fechar(false); });
     addEventListener('resize', () => { if (rs.classList.contains('open')) pos(); });
     addEventListener('scroll', () => { if (rs.classList.contains('open') && getComputedStyle(m).position === 'fixed') pos(); }, { passive: true });
+  });
+})();
+
+/* Pasta única "Também em" (pedido do Luiz, 2026-12-10): clique, toque, Enter ou Espaço abrem; Esc, clique fora ou
+   sair com o foco fecham. Os cartões saem de dentro da pasta em cascata, com leve elástico. Sem animação com movimento reduzido. 🗂️ */
+(() => {
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-pf]').forEach(pf => {
+    const b = pf.querySelector('.pf-b'), ls = pf.querySelector('.pf-ls');
+    const items = [...ls.querySelectorAll('li')];
+    ls.hidden = true;
+    let anims = [];
+    const parar = () => { anims.forEach(a => a.cancel()); anims = []; };
+    // vetor do centro de cada cartão até o centro da pasta: é de lá que o cartão sai
+    const origem = el => {
+      const r = el.getBoundingClientRect(), f = b.getBoundingClientRect();
+      return [f.left + f.width / 2 - (r.left + r.width / 2), f.top + f.height * .45 - (r.top + r.height / 2)];
+    };
+    // desktop: a janela dos cartões abre à esquerda da pasta, por cima da colagem, alinhada pela base da pasta
+    const posicao = () => {
+      if (getComputedStyle(ls).position !== 'absolute') return;
+      const novo = pf.closest('.novo'), m = novo && novo.querySelector('.novo-m');
+      const r = pf.getBoundingClientRect(), ref = (m || novo || pf.parentElement).getBoundingClientRect();
+      const esq = Math.max(16, ref.left), w = Math.max(320, r.left - 18 - esq);
+      pf.style.setProperty('--pfx', (esq - r.left) + 'px');
+      pf.style.setProperty('--pfw', w + 'px');
+    };
+    const abrir = teclado => {
+      if (pf.classList.contains('is-open')) return;
+      parar();
+      ls.hidden = false; posicao();
+      pf.classList.add('is-open'); b.setAttribute('aria-expanded', 'true');
+      if (!reduce()) {
+        anims.push(ls.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' }));
+        items.forEach((li, i) => {
+          const [dx, dy] = origem(li), rot = (i % 2 ? 1 : -1) * (6 + (i % 3) * 3);
+          anims.push(li.animate([
+            { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${rot}deg)` },
+            { opacity: 1, offset: .35 },
+            { opacity: 1, transform: 'none' }
+          ], { duration: 680, delay: 60 + i * 45, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }));
+        });
+      }
+      { // rolagem só vertical, na janela (scrollIntoView também moveria caixas com overflow escondido)
+        const r = ls.getBoundingClientRect(), topo = 72;
+        const d = r.top < topo ? r.top - topo : r.bottom > innerHeight - 12 ? Math.min(r.bottom - innerHeight + 24, r.top - topo) : 0;
+        if (d) scrollBy({ top: d, behavior: reduce() ? 'auto' : 'smooth' });
+      }
+      if (teclado) items[0]?.querySelector('a')?.focus({ preventScroll: true });
+    };
+    const fechar = foco => {
+      if (!pf.classList.contains('is-open')) return;
+      pf.classList.remove('is-open'); b.setAttribute('aria-expanded', 'false');
+      if (foco) b.focus();
+      parar();
+      if (reduce()) { ls.hidden = true; return; }
+      const n = items.length;
+      items.forEach((li, i) => {
+        const [dx, dy] = origem(li);
+        anims.push(li.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(.3)` }],
+          { duration: 300, delay: (n - 1 - i) * 18, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+      });
+      const a = ls.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 120 + n * 18, fill: 'forwards' });
+      anims.push(a);
+      a.onfinish = () => { if (!pf.classList.contains('is-open')) { ls.hidden = true; parar(); } };
+    };
+    b.addEventListener('click', e => pf.classList.contains('is-open') ? fechar(false) : abrir(e.detail === 0));
+    pf.addEventListener('keydown', e => { if (e.key === 'Escape' && pf.classList.contains('is-open')) { e.preventDefault(); fechar(true); } });
+    document.addEventListener('pointerdown', e => { if (!pf.contains(e.target)) fechar(false); });
+    pf.addEventListener('focusout', e => { if (e.relatedTarget && !pf.contains(e.relatedTarget)) fechar(false); });
+    addEventListener('resize', () => { if (pf.classList.contains('is-open')) posicao(); });
   });
 })();
