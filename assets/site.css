@@ -961,3 +961,5 @@ html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
   .pf-ls .pubs>li{flex:0 0 min(74%,260px);scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){.pf-p,.pf-frente,.pf-mais{transition:none}}
+/* pedido do Luiz (2026-12-10): no desktop a colagem ocupa a altura toda da coluna do texto (do sobretítulo à base da pasta) 📐 */
+@media (min-width:761px){.onde .novo{align-items:stretch}.onde .novo-m.bento{aspect-ratio:auto;min-height:420px}}
