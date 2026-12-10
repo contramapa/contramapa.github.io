@@ -142,10 +142,10 @@ def og_tags(file, title):
 
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js'))).hexdigest()[:8]
 
 
-def page(file, title, search, color, body, current=None, lb=False):
+def page(file, title, search, color, body, current=None, lb=False, js=()):
     cur = current or file
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
     dialog = ('<dialog id="lb" aria-label="Mapa ampliado"><div class="lb"><img id="lb-img" src="" alt=""></div>'
@@ -191,7 +191,7 @@ def page(file, title, search, color, body, current=None, lb=False):
   {redes_html('redes foot-redes lab')}
 </footer>
 {dialog}
-<script src="assets/site.js?v={VER}"></script>
+{''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/site.js?v={VER}"></script>
 </body>
 </html>
 '''
@@ -289,6 +289,28 @@ def mimg(mid, pos='50% 50%', big=False, lazy=True):
     src = f'img/{mid}.webp' if big else f'img/{mid}-p.webp'
     w, h = (m['w'], m['h']) if big else (900, round(900 * m['h'] / m['w']))
     return f'<img src="{src}" width="{w}" height="{h}" alt="{m["alt"]}"{" loading=\"lazy\"" if lazy else ""} style="object-position:{pos}">'
+
+
+def cmp_html(a, b, label, cap, cid):
+    """Comparador deslizante (assets/image-compare.js, adaptado do Bencho, MIT):
+    mapa a (população branca) à esquerda, b (população negra) à direita. ↔️"""
+    def im(mid, cls):
+        m = M[mid]
+        return (f'<img class="{cls}" src="img/{mid}-p.webp" srcset="img/{mid}-p.webp 900w, img/{mid}.webp {m["w"]}w" '
+                f'sizes="(max-width: 760px) 92vw, 620px" width="900" height="{round(900 * m["h"] / m["w"])}" '
+                f'loading="lazy" draggable="false" alt="{m["alt"]}">')
+    return f'''<figure class="cmp-fig">
+        <div class="cmp" id="{cid}" data-image-compare data-tag-a="população branca" data-tag-b="população negra" role="slider" tabindex="0"
+          aria-label="{label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% população branca, 50% população negra" aria-describedby="{cid}-cap">
+          <!-- the edit underneath, drifting a little with the line (contramapa: população negra, sem deslocamento) -->
+          {im(b, 'cmp-img cmp-after')}
+          <!-- the raw shot on top, cut off at the line (contramapa: população branca) -->
+          <div class="cmp-before">{im(a, 'cmp-img')}</div>
+          <span class="cmp-tag">população branca</span><span class="cmp-tag cmp-right">população negra</span>
+          <svg class="cmp-line" aria-hidden="true"><path d=""/></svg>
+          <span class="cmp-grip"><span class="cmp-knob"><svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M5 1 1 5l4 4M11 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </div>
+        <figcaption class="lab" id="{cid}-cap"><span>{cap}</span><span>Arraste a linha ou use as setas</span></figcaption></figure>'''
 
 
 def tile(code, color, sub=''):
@@ -535,6 +557,7 @@ serie = f'''<section class="phead">
     <h2>Onde vive a população negra paulistana</h2>
     <div class="read-b">
       <p>Os dois mapas usam o mesmo recorte de distritos e a mesma base de satélite. A população branca se concentra no centro expandido e no vetor sudoeste. A população negra é maioria relativa nas bordas: extremo leste, extremo sul e parte da zona norte.</p>
+      {cmp_html('raca-branca', 'raca-negra', 'Comparar mapas de raça: população branca à esquerda, população negra à direita', 'Proporção por distrito · branca à esquerda, negra à direita', 'cmp-raca')}
       <p class="read">A Zona Leste aparece dividida: os distritos mais próximos do centro seguem o padrão do centro expandido, enquanto os mais distantes concentram de 40% a 60% de população negra.</p>
       <div class="legend"><span><i style="background:linear-gradient(90deg,#f1efe9,#b9cdf3,#5b8ee6,#2f6fdb,#1d3f86,#12234a)"></i>Mesma paleta azul nos onze mapas da série, do mais claro ao mais escuro</span></div>
     </div>
@@ -552,20 +575,15 @@ serie = f'''<section class="phead">
     <p class="lab num">Prancha 3</p>
     <h2>Quem chega a cada lugar da cidade</h2>
     <div class="read-b">
-      <p>Aqui o olhar se inverte: cada hexágono mostra quantas pessoas conseguem chegar até ele em 30, 60 e 90 minutos de transporte público. Alterne para comparar.</p>
-      <div class="seg" role="group" aria-label="População">
-        <button type="button" data-k="negras" aria-pressed="true">Pessoas negras</button>
-        <button type="button" data-k="brancas" aria-pressed="false">Pessoas brancas</button>
-      </div>
+      <p>Aqui o olhar se inverte: cada hexágono mostra quantas pessoas conseguem chegar até ele em 30, 60 e 90 minutos de transporte público. Arraste a linha para comparar e escolha o tempo de viagem.</p>
       <div class="seg" role="group" aria-label="Tempo de viagem">
         <button type="button" data-tm="30" aria-pressed="false">30 min</button>
         <button type="button" data-tm="60" aria-pressed="false">60 min</button>
         <button type="button" data-tm="90" aria-pressed="true">90 min</button>
       </div>
-      <figure class="cmp"><div class="plate" tabindex="0" role="button" aria-label="Ampliar mapa de acesso" data-src="img/acesso-negras-90.webp">
-        <img id="cmp-img" src="img/acesso-negras-90.webp" width="1275" height="1594" loading="lazy" alt="Mapa de São Paulo em grade hexagonal com a quantidade de pessoas negras que chegam a cada hexágono em até 90 minutos de transporte público, em tons de azul."></div>
-        <figcaption class="lab" id="cmp-cap"></figcaption></figure>
-      <p class="read" id="cmp-read"></p>
+      {cmp_html('acesso-brancas-90', 'acesso-negras-90', 'Comparar mapas de acesso: pessoas brancas à esquerda, pessoas negras à direita', 'Até 90 minutos · mesma escala, de 100 mil a 6,5 milhões de pessoas', 'cmp-acesso')}
+      <p class="read">Na mesma escala, a mancha de pessoas brancas cresce mais rápido: em 90 minutos a faixa mais alta cobre todo o centro expandido e avança sobre a Zona Leste mais próxima do centro.</p>
+      <p class="read">Com a mesma escala dos mapas de pessoas brancas, as faixas mais altas de pessoas negras ficam restritas a um núcleo estreito do centro e aos eixos de trilho, mesmo em 90 minutos.</p>
     </div>
   </article>
 </section>
@@ -591,7 +609,7 @@ serie = f'''<section class="phead">
   </ol>
   <p class="note">Rascunho: os textos de leitura de cada prancha descrevem o que os mapas mostram e ainda serão revistos pelo autor.</p>
 </section>'''
-page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · contramapa', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'azul', serie, current='series.html', lb=True)
+page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · contramapa', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'azul', serie, current='series.html', lb=True, js=('image-compare.js',))
 
 # ═════════ Série 2 · Limpeza urbana, parte 1 ═════════ 🧹
 PL2 = [(m['id'], m['t'], {'mapa': 'Prancha 1 · Varrição', 'grafico': 'Prancha 2 · Quem mora ali'}[m['g']]) for m in MAPS2]
