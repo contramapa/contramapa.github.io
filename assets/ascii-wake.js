@@ -517,7 +517,7 @@ if (o) {
   box.className = 'asc-ns';
   o.appendChild(box);
   const w = mount(box, {
-    W: 240, H: 240, size: 12, weight: 700, reach: 46, trail: 1.4, pull: 40,
+    W: 240, H: 240, size: 7, weight: 700, reach: 46, trail: 1.4, pull: 40,
     field: o.closest('.hero-t'),
     src: new URL('ananse.svg', document.currentScript.src).href,
     /* só depois de desenhado a máscara CSS some: se algo falhar, o símbolo de antes continua */
