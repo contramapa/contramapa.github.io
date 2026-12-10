@@ -142,10 +142,10 @@ def og_tags(file, title):
 
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'ascii-wake.js'))).hexdigest()[:8]
 
 
-def page(file, title, search, color, body, current=None, lb=False):
+def page(file, title, search, color, body, current=None, lb=False, scripts=()):
     cur = current or file
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
     dialog = ('<dialog id="lb" aria-label="Mapa ampliado"><div class="lb"><img id="lb-img" src="" alt=""></div>'
@@ -192,6 +192,7 @@ def page(file, title, search, color, body, current=None, lb=False):
 </footer>
 {dialog}
 <script src="assets/site.js?v={VER}"></script>
+{"".join(f'<script src="assets/{s}?v={VER}"></script>' for s in scripts)}
 </body>
 </html>
 '''
@@ -477,7 +478,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + BOOK_HTML
-page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, scripts=('ascii-wake.js',))
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS) + 2) + f'''
