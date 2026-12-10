@@ -3,6 +3,7 @@
 import pathlib, html
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
+import menu_previa  # prévia animada no menu (Mapas, Séries, Oficinas) 🎞️
 NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'Oficinas'),
        ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
 IG = 'https://www.instagram.com/contramapa/'
@@ -166,14 +167,16 @@ def og_tags(file, title):
 <meta name="twitter:image:alt" content="{e(title)}: cartão do contramapa com mapas recortados sobre fundo claro.">'''
 
 
+menu_previa.gerar_miniaturas()
+
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js'))).hexdigest()[:8]
 
 
 def page(file, title, search, color, body, current=None, lb=False, js=()):
     cur = current or file
-    nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
+    nav = menu_previa.nav_html(NAV, cur)
     dialog = ('<dialog id="lb" aria-label="Mapa ampliado"><div class="lb"><img id="lb-img" src="" alt=""></div>'
               '<button class="lb-close" type="button" id="lb-close">Fechar</button></dialog>') if lb else ''
     doc = f'''<!DOCTYPE html>
@@ -195,6 +198,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* paleta suave é a padrão; ?paleta=viva mostra a viva antiga, ?paleta=suave volta */try{{var q=new URLSearchParams(location.search).get("paleta");if(q)localStorage.setItem("paleta",q);if(localStorage.getItem("paleta")==="viva")document.documentElement.dataset.paleta="viva"}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/site.css?v={VER}">
+<link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
 </head>
 <body class="c-{color}">
 <header class="top">
@@ -218,6 +222,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 </footer>
 {dialog}
 {''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/site.js?v={VER}"></script>
+<script src="assets/menu-previa.js?v={VER}"></script>
 </body>
 </html>
 '''
@@ -545,7 +550,7 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
 page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
 
 # ═════════ Séries ═════════
-NEXT = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
+NEXT = menu_previa.PROXIMAS  # lista em fonte/menu_previa.py (a prévia do menu também usa)
 series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 2) + f'''
 <section class="ix-wrap">
   <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', f'{len(MAPS)} mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}{ix_row(2, '2022 a 2023 · UFABC', '2 mapas · 3 gráficos', 'Limpeza urbana', mimg('varricao-zl2'), S2)}</div>
