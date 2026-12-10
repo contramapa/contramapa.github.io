@@ -370,3 +370,37 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
   });
   document.body.appendChild(box); set(p);
 })();
+
+/* Colagem bento: os cartões trocam de lugar e de tamanho em loop. Pausa fora da tela, com a aba oculta e no hover.
+   Com movimento reduzido fica parada no primeiro arranjo. 🧩 (x, y, w, h) numa grade 10 x 6, um por cartão, na ordem de BENTO_T. */
+(() => {
+  const BENTO_L = [
+    [[0, 0, 6, 6], [6, 0, 4, 4], [6, 4, 2, 2], [8, 4, 2, 2]],
+    [[5, 0, 5, 3], [0, 0, 5, 6], [7, 3, 3, 3], [5, 3, 2, 3]],
+    [[3, 4, 4, 2], [3, 0, 7, 4], [7, 4, 3, 2], [0, 0, 3, 6]],
+    [[4, 0, 6, 4], [0, 0, 4, 6], [4, 4, 3, 2], [7, 4, 3, 2]],
+  ];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.bento').forEach(box => {
+    const ts = [...box.querySelectorAll('.bt')];
+    if (ts.length !== BENTO_L[0].length) return;
+    let i = 0, vis = false, hover = false;
+    // cada cartão sai com um pequeno atraso (cascata) e uma leve rotação alternada, para a troca não ficar seca
+    const apply = L => ts.forEach((t, k) => {
+      const [x, y, w, h] = L[k];
+      t.style.setProperty('--d', (k * 90) + 'ms'); t.style.setProperty('--rot', (k % 2 ? 1.5 : -1.5) + 'deg');
+      t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
+      t.style.setProperty('--x', x); t.style.setProperty('--y', y); t.style.setProperty('--w', w); t.style.setProperty('--h', h);
+    });
+    // ponto de origem da onda do pop-up = onde o mouse entra no cartão
+    ts.forEach(t => t.addEventListener('pointerenter', e => { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
+    ts.forEach(t => t.addEventListener('animationend', e => { if (e.target === t) t.classList.remove('go'); }));
+    new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; }), { threshold: .25 }).observe(box);
+    box.addEventListener('pointerenter', () => { hover = true; });
+    box.addEventListener('pointerleave', () => { hover = false; });
+    setInterval(() => {
+      if (!vis || hover || document.hidden) return;
+      i = (i + 1) % BENTO_L.length; apply(BENTO_L[i]);
+    }, 4200);
+  });
+})();
