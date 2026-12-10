@@ -103,6 +103,31 @@ def bento_html(ig, ig_txt):
     return ''.join(card(*t) for t in BENTO_T)
 
 
+def pasta_html(resto, card, hid):
+    """Pasta única "Também em" (pedido do Luiz, 2026-12-10): um botão em forma de pasta, com frente de vidro fosco
+    na cor do post mais recente (data-pc, site.js). Ao abrir, os cartões dos outros lugares saem de dentro dela. 🗂️"""
+    pid = f'{hid}-pasta'
+    ics, vistos = [], set()
+    for p in resto:
+        i = p.get('icon') or _ICON.get(p['nome'], _DOC)
+        if i in vistos: continue
+        vistos.add(i); ics.append(_SV.format(i))
+    n = len(resto)
+    papeis = ''.join(f'<i class="pf-p" style="--i:{k}"></i>' for k in range(3))
+    return (f'<div class="pf c-azul rv" data-pc data-pf>'
+            f'<button class="pf-b" type="button" aria-expanded="false" aria-controls="{pid}">'
+            f'<span class="pf-tras" aria-hidden="true"></span>{papeis}'
+            f'<span class="pf-frente">'
+            f'<span class="pf-k lab">Também em</span>'
+            f'<span class="pf-t">Artigos, anais e redes</span>'
+            f'<span class="pf-ic" aria-hidden="true">{"".join(ics[:7])}</span>'
+            f'<span class="pf-n lab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="12" height="15" rx="2.5"/><path d="M5 7.5v11a2.5 2.5 0 0 0 2.5 2.5H16"/></svg>{n} lugares</span>'
+            f'<span class="pf-mais" aria-hidden="true"></span>'
+            f'</span></button>'
+            f'<div class="pf-ls" id="{pid}" role="region" aria-label="Também em: {n} lugares">'
+            f'<ul class="pubs">{"".join(card(p) for p in resto)}</ul></div></div>')
+
+
 def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
     """Bloco "Onde foi publicado": o primeiro lugar (Instagram) em destaque, os demais iguais entre si. 📍"""
     d, resto = pubs[0], pubs[1:]
@@ -127,9 +152,9 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
       <h2 class="novo-t rv" id="{hid}">{titulo}</h2>
       <p class="novo-l rv">{lede}</p>
       <div class="novo-a rv"><a class="pill-a" href="{_pub_link(d)}" target="_blank" rel="noopener">{_SV.format(_ICON['Instagram'])}{ver} {d['nome']} ↗</a>{serie}</div>
+      {pasta_html(resto, card, hid)}
     </div>
   </div>
-  <div class="pubs-w"><p class="lab pubs-k rv">Também em</p><ul class="pubs rv">{''.join(card(p) for p in resto)}</ul></div>
 </section>'''
 
 
