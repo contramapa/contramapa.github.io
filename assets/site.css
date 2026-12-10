@@ -631,6 +631,28 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
 .paleta-t button{font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;padding:8px 12px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .paleta-t button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 
+/* ══ ASCII wake ════════════════════════════════════════════ */
+/* do Bencho, licença MIT (bencho.dev/licence); porta em JS puro em assets/ascii-wake.js */
+.asc {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;}
+
+/* --ink já é a tinta do site (#161616, token tinta). --fill-on não tem par global aqui:
+   fica sem definir, e cada uso define na raiz do próprio bloco, sem vazar para fora */
+.asc-canvas { display: block; color: var(--fill-on, var(--ink)); }
+
+/* o Ananse do título do início em pontos e caracteres, na cor de destaque
+   (a mesma que troca a cada passada do mouse, --nc). Um pouco maior que a
+   máscara (.74em) porque a meia-tinta clareia a borda do símbolo */
+.asc-ns{position:absolute;left:50%;top:50%;width:.8em;height:.8em;translate:-50% -40%;--fill-on:var(--nc,var(--a))}
+/* a meia-tinta cobre metade do papel, então a cor suave ganha um quarto de tinta para pesar como o símbolo cheio */
+@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--nc,var(--a)) 78%,var(--ink))}}
+.asc-ns .asc-canvas{width:100%;height:100%}
+.o-ns.o-ascii::after{content:none}
 /* ══ Image compare ════════════════════════════════════════
    Adaptado do bloco "Image compare" do Bencho (bencho.dev), licença
    MIT, Copyright (c) 2026 Lorenzo Cabra: ver fonte/bencho/LICENSE.
