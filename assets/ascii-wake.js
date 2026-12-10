@@ -172,6 +172,28 @@ const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* monta o efeito num elemento. Devolve { destroy } ou null se não der (sem canvas 2D).
    O elemento ganha a classe .asc e um <canvas class="asc-canvas">; o tamanho vem do CSS. */
+/* o SVG do site só tem viewBox; alguns navegadores não desenham SVG sem largura e altura
+   num canvas, então elas são postas no texto antes de virar imagem. Uma promessa por arquivo:
+   com vários títulos na página, o símbolo é baixado e lido uma vez só */
+const AMOSTRAS = new Map();
+function amostra(src) {
+  if (!AMOSTRAS.has(src)) {
+    AMOSTRAS.set(src, fetch(src).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((txt) => new Promise((ok, falha) => {
+      txt = txt.replace(/<svg\b(?![^>]*\swidth=)/, `<svg width="${RES}" height="${RES}"`);
+      const url = URL.createObjectURL(new Blob([txt], { type: 'image/svg+xml' }));
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        /* canvas recusou ler os pixels (ou outro erro): fica o símbolo em máscara CSS */
+        try { ok(rasterize(img)); } catch (err) { falha(err); }
+      };
+      img.onerror = (e) => { URL.revokeObjectURL(url); falha(e); };
+      img.src = url;
+    })));
+  }
+  return AMOSTRAS.get(src);
+}
+
 function mount(root, {
   /* the ramp of glyphs */
   glyphs = 'Classic',
@@ -481,6 +503,7 @@ function mount(root, {
   }
 
   const destroy = () => {
+    s.dead = true;
     cancelAnimationFrame(s.raf); s.raf = 0;
     on.forEach((f) => f()); mo.disconnect(); if (ro) ro.disconnect();
     cv.remove(); root.classList.remove('asc');
@@ -488,20 +511,11 @@ function mount(root, {
 
   if (shape === 'cubo') ready();
   else {
-    /* o SVG do site só tem viewBox; alguns navegadores não desenham SVG sem largura e altura
-       num canvas, então elas são postas no texto antes de virar imagem */
-    fetch(src).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((txt) => {
-      txt = txt.replace(/<svg\b(?![^>]*\swidth=)/, `<svg width="${RES}" height="${RES}"`);
-      const url = URL.createObjectURL(new Blob([txt], { type: 'image/svg+xml' }));
-      const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        try { s.sample = rasterize(img); ready(); }
-        /* canvas recusou ler os pixels (ou outro erro): fica o símbolo em máscara CSS */
-        catch (err) { destroy(); }
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); destroy(); };
-      img.src = url;
+    /* a amostra do SVG é feita uma vez por arquivo e repartida entre os blocos da página */
+    amostra(src).then((fn) => {
+      /* o bloco pode ter sido desfeito antes de a amostra chegar (título trocado no hover) */
+      if (s.dead) return;
+      s.sample = fn; ready();
     }).catch(destroy);
   }
   return { destroy, repaint: paint };
@@ -509,20 +523,43 @@ function mount(root, {
 
 window.ASCIIWake = { mount, RAMPS };
 
-/* o Ananse do título do início: o "o" de contramapa vira o símbolo em pontos e caracteres.
-   O ponteiro é lido no título inteiro, então o rastro começa já ao passar pelas letras vizinhas. */
-const o = document.querySelector('.hero-t .o-ns');
-if (o) {
+/* todos os títulos grandes: o "o" trocado pelo Ananse (.o-ns) vira o símbolo em pontos e caracteres.
+   O ponteiro é lido no título inteiro, então o rastro começa já ao passar pelas letras vizinhas.
+   Cada bloco nasce só quando o título chega perto da tela; parado, não gasta nada (o laço só
+   roda enquanto o rastro está quente). */
+const SRC = new URL('ananse.svg', document.currentScript.src).href;
+const CAMPO = '.hero-t, h1, h2, .foot-big, .depth-l';
+function ns(o, { cor = null } = {}) {
+  if (!o) return null;
+  if (o._asc) return o._asc;
+  if (cor) o.style.setProperty('--pc', cor);
   const box = document.createElement('span');
   box.className = 'asc-ns';
   o.appendChild(box);
+  /* o símbolo ocupa .8em: a grade se ajusta para cada caractere ficar com ~3 px na tela,
+     então o símbolo continua lendo como Ananse mesmo do tamanho de uma letra de título;
+     no título gigante do início fica a grade de 7, mais pontilhada */
+  const px = parseFloat(getComputedStyle(o).fontSize) * 0.8 || 40;
   const w = mount(box, {
-    W: 240, H: 240, size: 7, weight: 700, reach: 46, trail: 1.4, pull: 40,
-    field: o.closest('.hero-t'),
-    src: new URL('ananse.svg', document.currentScript.src).href,
+    W: 240, H: 240, size: clamp((240 * 3.2) / px, 7, 24), weight: 700, reach: 46, trail: 1.4, pull: 40,
+    field: o.closest(CAMPO) || o,
+    src: SRC,
     /* só depois de desenhado a máscara CSS some: se algo falhar, o símbolo de antes continua */
     onReady: () => o.classList.add('o-ascii'),
   });
-  if (!w) box.remove();
+  if (!w) { box.remove(); return null; }
+  o._asc = {
+    destroy: () => { w.destroy(); box.remove(); o.classList.remove('o-ascii'); o.style.removeProperty('--pc'); o._asc = null; },
+  };
+  return o._asc;
 }
+window.ASCIIWake.ns = ns;
+
+const todos = [...document.querySelectorAll('.o-ns')];
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { io.unobserve(e.target); ns(e.target); }
+  }), { rootMargin: '300px 0px' });
+  todos.forEach((o) => io.observe(o));
+} else todos.forEach((o) => ns(o));
 })();
