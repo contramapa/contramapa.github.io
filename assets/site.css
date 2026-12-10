@@ -75,11 +75,11 @@ main{padding-top:58px}
 .tile b{font:600 clamp(16px,1.6vw,22px)/1 var(--lab);letter-spacing:.02em}
 .tile small{font:500 11px/1.3 var(--lab);text-transform:uppercase;letter-spacing:.04em;opacity:.9}
 [style*="--amarelo"].tile{color:var(--ink)}
-.hero-t{text-align:center;font-size:clamp(64px,15vw,260px);line-height:.85;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;padding:0 var(--pad)}
+.hero-t{text-align:center;font-size:clamp(64px,15vw,260px);line-height:.85;letter-spacing:-.04em;text-transform:lowercase;white-space:nowrap;padding:0 var(--pad)}
 .hero-t span{display:inline-block;transition:opacity .35s,filter .35s,transform .45s var(--ease)}
 .hero-t span.out{opacity:0;filter:blur(10px);transform:translateY(.08em)}
 .hero-t span.dim{color:#b9b7b1}
-.hero-t span.is-base{text-transform:none} /* nome contramapa sempre minúsculo */
+.hero-t span.is-base{text-transform:none} /* nome contramapa sempre minúsculo; os títulos trocados no hover também (lowercase acima) */
 .nm{text-transform:none}
 .hero-f{display:flex;justify-content:space-between;gap:20px;padding:0 var(--pad);color:var(--mute)}
 .scroll-cue::after{content:" ↓";display:inline-block;animation:bob 1.6s ease-in-out infinite}
@@ -587,7 +587,7 @@ a .o-ns,a .ns{cursor:pointer}
   border:1px solid color-mix(in srgb,var(--verde) 55%,transparent);box-shadow:0 14px 34px -16px rgba(0,0,0,.35);
   color:var(--ink);font:500 12px/1.1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none;
   max-width:calc(100% - 12px);box-sizing:border-box}
-/* texto do selo em duas linhas ("em breve" / data), centrado, para ser lido inteiro em cartão pequeno 📏 */
+/* texto do selo em duas linhas ("logo mais" / data), centrado, para ser lido inteiro em cartão pequeno 📏 */
 .emb-t{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
 .emb-t span{white-space:normal;overflow-wrap:anywhere}
 .emb-t span+span{font-size:.92em;opacity:.8}
@@ -596,8 +596,8 @@ a .o-ns,a .ns{cursor:pointer}
 .emb .ix-m img,.st.emb img,.dc.emb .dc-img img,.emb .plate img,.book.emb .bk-media img{filter:blur(16px) saturate(.85);transform:scale(1.08)}
 .dc.emb .dc-img{overflow:hidden}
 .emb .plate,.emb .plate:hover{cursor:default;box-shadow:none}
-.ix-row.emb .ix-name,.ed.emb .ed-stick h2,.ed-fig.emb figcaption span:first-child,.reads.emb h2,.reads.emb .read-b,
-.book.emb #bk-t,.book.emb #bk-ct,.book.emb .bk-text{filter:blur(6px);user-select:none;-webkit-user-select:none}
+.ix-row.emb:not(.emb-img) .ix-name,.ed.emb .ed-stick h2,.ed-fig.emb figcaption span:first-child,.reads.emb h2,.reads.emb .read-b,
+.book.emb:not(.emb-img) #bk-t,.book.emb:not(.emb-img) #bk-ct,.book.emb:not(.emb-img) .bk-text{filter:blur(6px);user-select:none;-webkit-user-select:none}
 .st.emb .emb-selo,.dc.emb .emb-selo{padding:7px 9px;gap:6px;font-size:10px;border-radius:10px}
 @media (max-width:520px){.st.emb .emb-selo{padding:6px 7px;gap:5px;font-size:9.5px;letter-spacing:.02em}}
 .st.emb .emb-selo i,.dc.emb .emb-selo i{width:7px;height:7px;box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 22%,transparent)}
@@ -714,6 +714,14 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
 @supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--nc,var(--a)) 78%,var(--ink))}}
 .asc-ns .asc-canvas{width:100%;height:100%}
 .o-ns.o-ascii::after{content:none}
+/* ══ Ananse em ASCII em todos os títulos grandes (2026-12-10) ══════════════
+   --pc: cor do post ligado ao título (no título trocado do início, a do cartão).
+   Vence a troca de cor por passada (--nc), que segue valendo nos outros títulos. */
+.o-ns::after{background:var(--pc,var(--nc,var(--a)))!important}
+.asc-ns{--fill-on:var(--pc,var(--nc,var(--a)))}
+@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--pc,var(--nc,var(--a))) 78%,var(--ink))}}
+/* no toque, o símbolo do tamanho de uma letra não pode prender a rolagem da página */
+.asc-ns.asc{touch-action:pan-y}
 /* ══ Image compare ════════════════════════════════════════
    Adaptado do bloco "Image compare" do Bencho (bencho.dev), licença
    MIT, Copyright (c) 2026 Lorenzo Cabra: ver fonte/bencho/LICENSE.
@@ -890,3 +898,11 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
 /* a cor do botão segue o post mais recente (classe c-<cor> no .rs, via site.js), não a cor da página 🎨 */
 html .rs.rs .rs-b.pill-a{background:var(--a);color:var(--a-on)}
 html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
+
+/* oficinas "logo mais" (sem data): selo no bloco de código, resumo e fichas desfocados; nada abre em tela cheia 🔒 */
+.of.emb .of-tile{position:relative}
+.of.emb .bk-zoom{display:none}
+.of.emb .emb-selo{padding:7px 10px;font-size:10.5px;border-radius:10px}
+/* texto provisório das oficinas logo mais (Ananse Ntontan repetido), em cinza claro */
+.of-b .ph,.of.emb .bk-inf h4,.of.emb .bk-inf>p:not(.lab):not(.bk-act),.book.emb-img .bk-text{color:color-mix(in srgb,var(--mute) 55%,transparent)}
+.of.emb .bk-ti{opacity:.6}
