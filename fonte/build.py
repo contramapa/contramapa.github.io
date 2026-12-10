@@ -54,6 +54,18 @@ def _pub_link(p):
     return p.get('post') or p['url']
 
 
+# Colagem "bento" da capa da Série 1: cartões separados, que trocam de lugar e de tamanho em loop (assets/site.js). 🧩
+# Posição inicial (sem JS ou com movimento reduzido) = primeiro arranjo de BENTO_L em site.js. (x, y, w, h) numa grade 10 x 6.
+BENTO_T = [  # (arquivo, posição do recorte, x, y, w, h)
+    ('img/bento/plataforma.webp', '60% 50%', 0, 0, 6, 6),
+    ('img/bento/mapa-acesso.webp', '72% 42%', 6, 0, 4, 4),
+    ('img/campo/zl-foto-2.webp', '50% 55%', 6, 4, 2, 2),
+    ('img/campo/zl-foto-1.webp', '50% 30%', 8, 4, 2, 2),
+]
+BENTO = ''.join(f'<span class="bt" style="--x:{x};--y:{y};--w:{w};--h:{h}"><img src="{f}" alt="" loading="lazy" style="object-position:{op}"></span>'
+                for f, op, x, y, w, h in BENTO_T)
+
+
 def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
     """Bloco "Onde foi publicado": o primeiro lugar (Instagram) em destaque, os demais iguais entre si. 📍"""
     d, resto = pubs[0], pubs[1:]
@@ -72,7 +84,7 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
                 f'<span class="pub-go" aria-hidden="true">↗</span></span></a></li>')
     return f'''<section class="onde c-azul" aria-labelledby="{hid}">
   <div class="novo">
-    <a class="novo-m rv" href="{_pub_link(d)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{img}" alt="" width="900" height="540" loading="lazy"></a>
+    <a class="novo-m bento rv" href="{_pub_link(d)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{BENTO}</a>
     <div class="novo-x">
       <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Onde foi publicado · {d['nome']} · {d['quando']}</p>
       <h2 class="novo-t rv" id="{hid}">{titulo}</h2>
