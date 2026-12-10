@@ -24,7 +24,7 @@ REDES = [
 
 
 # Botão "Redes sociais" do cabeçalho (pedido do Luiz, 2026-12-10): abre uma lista suspensa com os perfis,
-# no hover (mouse) ou no clique/toque. Ordem da lista e itens "em breve". Comportamento em assets/site.js. 🌐
+# no hover (mouse) ou no clique/toque. Ordem da lista e itens "logo mais". Comportamento em assets/site.js. 🌐
 RS_ORDEM = ['Instagram', 'Threads', 'Facebook', 'TikTok', 'X', 'LinkedIn', 'Pinterest', 'SpatialNode', 'Substack']
 RS_BREVE = {'Substack'}
 _CHEV = '<svg class="rs-chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -36,7 +36,7 @@ def redes_menu_html():
         f'<li role="none" style="--i:{k}"><a role="menuitem" tabindex="-1" href="{r[n][0]}" rel="me noopener" target="_blank"'
         f'{" class=\"is-breve\"" if n in RS_BREVE else ""}>'
         f'<span class="rs-ic">{_SV.format(r[n][1])}</span><span class="rs-n">{n}</span>'
-        + ('<span class="rs-tag">em breve</span>' if n in RS_BREVE else '')
+        + ('<span class="rs-tag">logo mais</span>' if n in RS_BREVE else '')
         + '<span class="rs-go" aria-hidden="true">↗</span></a></li>'
         for k, n in enumerate(RS_ORDEM))
     return (f'<div class="rs c-azul" data-rs>'  # cor sem JS; site.js troca para a cor do post mais recente (POSTS_COR)
@@ -52,7 +52,7 @@ def redes_html(cls):
 
 # Onde cada série foi publicada (pedido do Luiz, 2026-12-09): todos os lugares, sem favorecer um só.
 # O Instagram é a origem do post e aparece maior. Para acrescentar o link de um post quando ele sair,
-# preencha "post" (vale mais que "url", que é o perfil). "breve": True mostra o lugar como "Em breve". ✏️
+# preencha "post" (vale mais que "url", que é o perfil). "breve": True mostra o lugar como "Logo mais". ✏️
 _DOC = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15h6M9.5 18h4"/>'
 _ICON = {n: i for n, _, i in REDES}
 PUB_S1 = [
@@ -110,7 +110,7 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
     serie = f'<a class="novo-s" href="{serie_href}">Ver os mapas da série</a>' if serie_href else ''
     def card(p):
         ic = _SV.format(p.get('icon') or _ICON.get(p['nome'], _DOC))
-        quando = 'Em breve' if p.get('breve') else p['quando']
+        quando = 'Logo mais' if p.get('breve') else p['quando']
         det = f'<span class="pub-d">{p["det"]}</span>' if p.get('det') else ''
         cls = ' is-breve' if p.get('breve') else ''
         # cartão em forma de pasta: aba com ícone e tipo, pílula no canto com a data, corpo com o nome 🗂️
@@ -279,12 +279,15 @@ M = {x['id']: x for x in MAPS}
 S2 = 'serie-limpeza-urbana.html'
 
 # Embargo: série ainda não publicada nas redes fica desfocada, com selo, até a data (fonte/embargo.py). ⏳
-from embargo import ativo as _emb_ativo
+from embargo import ativo as _emb_ativo, oficina as _of_emb
 EMB = {S2: _emb_ativo(S2)}
 
 
 def emb(href):
-    return EMB.get(href.split('#')[0])
+    pg, _, ancora = href.partition('#')
+    if pg == 'oficinas.html' and ancora:  # oficina "logo mais", sem data (fonte/embargo.py) 🔒
+        return _of_emb(ancora)
+    return EMB.get(pg)
 
 
 def emb_cls(href):
@@ -293,14 +296,14 @@ def emb_cls(href):
 
 def emb_at(href):
     e = emb(href)
-    return f' data-ate="{e[0]}"' if e else ''
+    return f' data-ate="{e[0]}"' if e and e[0] else ''  # sem data: o desfoque só sai num novo build
 
 
 def selo(href):
     e = emb(href)
     if not e:
         return ''
-    # "Em breve · 15/12 às 19h20" vira duas linhas, para caber inteiro em cartão estreito 📏
+    # "Logo mais · 15/12 às 19h20" vira duas linhas, para caber inteiro em cartão estreito 📏
     linhas = ''.join(f'<span>{t}</span>' for t in e[1].split(' · '))
     return f'<span class="emb-selo" aria-label="{e[1]}"><i aria-hidden="true"></i><span class="emb-t">{linhas}</span></span>'
 FONTE_VARR = 'Prefeitura de São Paulo, SELIMP/AMLURB 2021; CEM 2020'
@@ -325,20 +328,23 @@ for m in MAPS2:
     m.update(ano='2021', w=1275, h=1594, serie='Série 2', href=f'{S2}#{m["id"]}')
     M[m['id']] = m
 
+# Oficinas "logo mais" (fonte/embargo.py): o resumo real fica fora do repositório (oficinas_privado.py,
+# na pasta do projeto site-oficinas-originais/). Ao liberar, troque RESUMO_BREVE pelo texto de lá. 🔒
+RESUMO_BREVE = 'Conteúdo em preparação. Esta oficina sai nas redes logo mais; até lá, mapas, fotos e textos ficam guardados.'
 # período, título, código, território, instituição, filtro, resumo, etiquetas, cor, nome curto
 OFICINAS = [
     ('2026.2', 'Oficina Chegança e Assembleia de Conceitos Vivos', 'ARQC18', 'FAUFBA, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
-     'Ananse Ntontan', ['Co-docência'], 'vermelho', 'Salvador'),
+     RESUMO_BREVE, ['Co-docência'], 'vermelho', 'Salvador'),
     ('2026.1', 'Oficina Vida Urbana, Transporte e Mobilidade', 'ARQC18', 'Avenida Bonocô e arredores, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
-     'Ananse Ntontan', ['Intraurbana', 'Co-docência'], 'laranja', 'Bonocô'),
+     RESUMO_BREVE, ['Intraurbana', 'Co-docência'], 'laranja', 'Bonocô'),
     ('2023.3', 'Oficina de Planejamento e Governança Metropolitana', 'OPGM', 'Região Metropolitana de Maceió (AL)', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Metropolitana', 'Em equipe'], 'azul', 'Maceió'),
+     RESUMO_BREVE, ['Metropolitana', 'Em equipe'], 'azul', 'Maceió'),
     ('2023.2', 'Oficina de Planejamento Urbano', 'OPU', 'Taboão da Serra (SP)', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Urbana municipal', 'Em equipe'], 'amarelo', 'Taboão'),
+     RESUMO_BREVE, ['Urbana municipal', 'Em equipe'], 'amarelo', 'Taboão'),
     ('2023.1', 'Oficina de Planejamento de Áreas Periurbanas, Interioranas e Rurais', 'OPAPIR', 'Maricá (RJ)', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Periurbana e rural', 'Em equipe'], 'verde', 'Maricá'),
+     RESUMO_BREVE, ['Periurbana e rural', 'Em equipe'], 'verde', 'Maricá'),
     ('2022.3', 'Oficina de Planejamento Macro e Mesorregional', 'OPMMR', 'Bacia do Tocantins-Araguaia e estado do Tocantins', 'Graduação, UFABC', 'ufabc',
-     'Ananse Ntontan', ['Macro e mesorregional', 'Em equipe'], 'roxo', 'Tocantins'),
+     RESUMO_BREVE, ['Macro e mesorregional', 'Em equipe'], 'roxo', 'Tocantins'),
 ]
 
 
@@ -442,7 +448,8 @@ BOOKS[S2] = dict(n='S2', c='verde', kick='Série 2 · 2022 a 2023', t='Onde a va
     meta=[('Origem', 'Iniciação científica, UFABC'), ('Orientação', 'Thais Tartalha do Nascimento Lombardi')], go='Abrir a série', emb=emb(S2))
 for o in OFICINAS:
     BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
-        media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas')
+        media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas',
+        emb=_of_emb(o[2].lower() + o[0].replace('.', '')))
 BOOKS_JSON = json.dumps(BOOKS, ensure_ascii=False).replace('</', '<\\/')
 BOOK_HTML = f'''<div class="book" id="book" hidden>
   <div class="book-bg" data-close></div>
@@ -741,72 +748,31 @@ page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfi
 # ═════════ Oficinas ═════════
 
 # ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
-OF_GAL = {
-    'arqc1820262': ('cheganca', [
-        ('assembleia-2449', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
-        ('assembleia-2451', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
-        ('oficina-2343', 'Fio vermelho', 'Ananse Ntontan', 433, 577),
-        ('oficina-2344', 'Comida e casa', 'Ananse Ntontan', 433, 577),
-        ('oficina-2345', 'Ananse Ntontan', 'Ananse Ntontan', 433, 577),
-        ('oficina-2348', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
-        ('oficina-2349', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
-        ('oficina-2350', 'Responsabilidade', 'Ananse Ntontan', 577, 433),
-        ('oficina-2351', 'Tramas e texturas', 'Ananse Ntontan', 577, 433),
-        ('oficina-2353', 'Liberdade', 'Ananse Ntontan', 577, 433),
-        ('oficina-2356', 'Ananse Ntontan', 'Ananse Ntontan', 577, 433),
-        ('oficina-2358', 'Mapa de lã', 'Ananse Ntontan', 577, 433),
-        ('oficina-2360', 'Mosaico de recortes', 'Ananse Ntontan', 577, 433),
-        ('oficina-2364', 'Adapte-se', 'Ananse Ntontan', 577, 433),
-        ('oficina-2366', 'Cidade e mapa azul', 'Ananse Ntontan', 577, 433),
-        ('oficina-2367', 'Raízes', 'Ananse Ntontan', 433, 577)]),
-    'arqc1820261': ('arqc18', [
-        ('roteiro', 'Ananse Ntontan', 'Ananse Ntontan', 1242, 1755)]),
-    'opgm20233': ('opgm', [
-        ('macrozoneamento-rmm', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('sociodemografico-2', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('sociodemografico', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('capa-diagnostico', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1013),
-        ('capa-macrozoneamento', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1013)]),
-    'opu20232': ('opu', [
-        ('sintese', 'Mapa-síntese', 'Ananse Ntontan', 1800, 1272),
-        ('proposta-zoneamento', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('proposta-zoneamento-2', 'Zoneamento especial', 'Ananse Ntontan', 1800, 1272),
-        ('ambiente-urbano-4', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('ipvs-2010-10', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('ambiente-urbano', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('vetores-expansao-adensamento-7', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('uso-cobertura-solo-6', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('od', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272)]),
-    'opapir20231': ('opapir', [
-        ('capa-policy-brief', 'Policy brief nº 4', 'Ananse Ntontan', 1240, 1755),
-        ('sintese', 'Mapa-síntese', 'Ananse Ntontan', 1800, 1272),
-        ('mancha-urbana-2023', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('uso-cobertura-solo', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('cenario-inercial', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('cenario-propositivo', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('perfil-sociodemografico', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('perfil-sociodemografico-7-7', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('perfil-sociodemografico-3', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272)]),
-    'opmmr20223': ('opmmr', [
-        ('populacao-negra-total', 'População negra', 'Ananse Ntontan', 1800, 1273),
-        ('populacao-indigena-total', 'População indígena', 'Ananse Ntontan', 1800, 1273),
-        ('territorios-indigena-quilombola-2', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('territorios-indigena-quilombola', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('idhm', 'IDHM 2010', 'Ananse Ntontan', 1800, 1272),
-        ('indice-theil', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1272),
-        ('socioeconomico-5', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1273),
-        ('densidade-demografica-2010', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1273),
-        ('homicidio', 'Ananse Ntontan', 'Ananse Ntontan', 1800, 1273)]),
+# Só oficinas liberadas entram aqui, com os dados reais (copiar de oficinas_privado.py ao liberar). 🔒
+OF_GAL = {}
+OF_BREVE = {  # oficina: (largura, altura) de cada item; imagens desfocadas em img/oficinas/breve/<oficina>-NN.webp
+    'arqc1820262': [(577, 433), (577, 433), (433, 577), (433, 577), (433, 577), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (433, 577)],
+    'arqc1820261': [(1242, 1755)],
+    'opgm20233': [(1800, 1272), (1800, 1272), (1800, 1272), (1800, 1013), (1800, 1013)],
+    'opu20232': [(1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272)],
+    'opapir20231': [(1240, 1755), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272)],
+    'opmmr20223': [(1800, 1273), (1800, 1273), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1273), (1800, 1273), (1800, 1273)],
 }
 
 
 def of_gal(oid):
     """Estante: cada mapa ou documento vira uma lombada que abre mostrando a capa e a ficha."""
-    if oid not in OF_GAL:
-        return ''
     o = next(x for x in OFICINAS if x[2].lower() + x[0].replace('.', '') == oid)
     cor = o[8]
-    pasta, items = OF_GAL[oid]
+    breve = _of_emb(oid)
+    if breve and oid in OF_BREVE:  # logo mais: lombadas de pé, mas só com imagem desfocada e ficha provisória 🔒
+        pasta = 'breve'
+        items = [(f'{oid}-{n:02d}', f'Logo mais · {n:02d}', 'Imagem desfocada: o conteúdo desta oficina sai nas redes logo mais.', w, h)
+                 for n, (w, h) in enumerate(OF_BREVE[oid], 1)]
+    elif oid in OF_GAL:
+        pasta, items = OF_GAL[oid]
+    else:
+        return ''
     import random
     r = random.Random(oid)
     books = []
@@ -814,29 +780,36 @@ def of_gal(oid):
         estilo = ['cor', 'papel', 'img'][(n + len(oid)) % 3]
         bw = r.choice([40, 46, 52, 58, 64])
         bh = r.choice([84, 88, 92, 96, 100])
-        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa'))
+        tipo = 'Logo mais' if breve else ('Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa')))
+        src_p = f'img/oficinas/{pasta}/{f}' + ('' if breve else '-p')  # a versão desfocada tem um arquivo só
+        src_g = f'img/oficinas/{pasta}/{f}'
         books.append(
             f'<div class="bk bk-{estilo}" style="--bw:{bw}px;--bh:{bh}%;--c:var(--{cor});--pos:{r.randint(10, 90)}%">'
             f'<button class="bk-sp" type="button" aria-expanded="false" aria-label="Abrir: {html.escape(t)}">'
-            f'<span class="bk-tx" style="background-image:url(img/oficinas/{pasta}/{f}-p.webp)"></span>'
+            f'<span class="bk-tx" style="background-image:url({src_p}.webp)"></span>'
             f'<b class="bk-ti">{html.escape(t)}</b><i class="bk-no">{n:02d}</i></button>'
             f'<div class="bk-op">'
-            f'<div class="plate bk-cv" role="button" tabindex="-1" data-src="img/oficinas/{pasta}/{f}.webp" aria-label="Ampliar: {html.escape(t)}">'
-            f'<img src="img/oficinas/{pasta}/{f}-p.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
+            f'<div class="plate bk-cv" role="button" tabindex="-1" data-src="{src_g}.webp" aria-label="Ampliar: {html.escape(t)}">'
+            f'<img src="{src_p}.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
             f'<div class="bk-inf"><p class="lab">{o[2]} · {o[0]} · {n:02d}/{len(items):02d}</p><h4>{html.escape(t)}</h4><p>{html.escape(a)}</p>'
             f'<dl><div><dt>Tipo</dt><dd>{tipo}</dd></div><div><dt>Território</dt><dd>{html.escape(o[3])}</dd></div><div><dt>Instituição</dt><dd>{html.escape(o[4])}</dd></div></dl>'
             f'<p class="bk-act"><button type="button" class="pill-a bk-zoom">Ampliar</button><button type="button" class="bk-cl">Fechar</button></p></div></div></div>')
-    return (f'<div class="og shelf"><p class="lab og-h">Estante · {len(items):02d} <span class="mute">passe o mouse e clique numa lombada para abrir</span></p>'
+    dica = 'as lombadas abrem desfocadas até a estreia' if breve else 'passe o mouse e clique numa lombada para abrir'
+    return (f'<div class="og shelf"><p class="lab og-h">Estante · {len(items):02d} <span class="mute">{dica}</span></p>'
             f'<div class="sh"><div class="sh-row">{"".join(books)}</div></div></div>')
 
+AVISO_OF = ('<p class="emb-aviso rv"><b><i aria-hidden="true"></i>Logo mais</b>'
+            '<span>As oficinas saem nas redes ao longo dos próximos posts, ainda sem data. Até lá, a estante fica de pé, '
+            'mas mapas, fotos e textos aparecem desfocados.</span></p>') if any(_of_emb(k) for k in OF_BREVE) else ''
 orows = ''.join(
-    f'<article class="of rv" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
-    f'<div class="of-tile">{tile(o[2], o[8])}</div>'
+    f'<article class="of rv{emb_cls("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
+    f'<div class="of-tile">{tile(o[2], o[8])}{selo("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}</div>'
     f'<div class="of-a"><p class="lab">{o[0]} · {o[4]}</p><h3>{o[1]}</h3><p class="mute">{o[3]}</p></div>'
     f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
     f'{of_gal(o[2].lower() + o[0].replace(".", ""))}</article>' for o in OFICINAS)
 oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).', len(OFICINAS)) + f'''
 <section class="ix-wrap">
+  {AVISO_OF}
   <div class="chips" data-for="olist" data-count="ocount" role="group" aria-label="Filtrar por instituição">
     <button type="button" data-f="todos">Todas</button><button type="button" data-f="ufba">UFBA · tirocínio</button><button type="button" data-f="ufabc">UFABC · graduação</button>
     <span class="lab mute" id="ocount" aria-live="polite"></span>
@@ -848,7 +821,7 @@ page('oficinas.html', 'Oficinas · contramapa', 'Lista editorial de oficinas de 
 # ═════════ Reflexões ═════════
 reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''
 <section class="ix-wrap">
-  <div class="soon rv"><p class="lab">Primeiro ensaio em breve</p>
+  <div class="soon rv"><p class="lab">Primeiro ensaio logo mais</p>
   <p class="big-quote">Os textos saem primeiro no Instagram, às quintas, 19h20, e ficam arquivados aqui.</p>
   <p class="mute">Enquanto isso, acompanhe em <a href="{IG}">{IG_AT}</a>.</p></div>
   <div class="cal">

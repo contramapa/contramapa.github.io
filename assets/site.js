@@ -22,7 +22,8 @@ const POSTS_COR = [
 }
 
 /* embargo: série ainda não publicada nas redes fica desfocada até data-ate; libera sozinha no horário ⏳ */
-const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isNaN(t) && Date.now() < t; };
+/* sem data-ate (oficinas "logo mais", sem data): segue desfocada até um novo build 🔒 */
+const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.classList.contains('emb'); const t = Date.parse(el.dataset.ate); return !isNaN(t) && Date.now() < t; };
 {
   document.querySelectorAll('[data-ate]').forEach(el => {
     const t = Date.parse(el.dataset.ate); if (isNaN(t)) return;
@@ -270,7 +271,7 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       front.style.setProperty('--bk', `var(--${b.c})`); front.className = 'bk-front ' + b.c;
       $('bk-n').textContent = b.n; $('bk-ct').textContent = b.t;
       $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
-      const em = b.emb && Date.now() < Date.parse(b.emb[0]);
+      const em = b.emb && (!b.emb[0] || Date.now() < Date.parse(b.emb[0]));
       book.classList.toggle('emb', !!em);
       $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo" aria-label="${esc(b.emb[1])}"><i aria-hidden="true"></i><span class="emb-t">${b.emb[1].split(' · ').map(t => `<span>${esc(t)}</span>`).join('')}</span></span>` : '');
       $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');

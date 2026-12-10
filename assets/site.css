@@ -587,7 +587,7 @@ a .o-ns,a .ns{cursor:pointer}
   border:1px solid color-mix(in srgb,var(--verde) 55%,transparent);box-shadow:0 14px 34px -16px rgba(0,0,0,.35);
   color:var(--ink);font:500 12px/1.1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none;
   max-width:calc(100% - 12px);box-sizing:border-box}
-/* texto do selo em duas linhas ("em breve" / data), centrado, para ser lido inteiro em cartão pequeno 📏 */
+/* texto do selo em duas linhas ("logo mais" / data), centrado, para ser lido inteiro em cartão pequeno 📏 */
 .emb-t{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
 .emb-t span{white-space:normal;overflow-wrap:anywhere}
 .emb-t span+span{font-size:.92em;opacity:.8}
@@ -890,3 +890,9 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
 /* a cor do botão segue o post mais recente (classe c-<cor> no .rs, via site.js), não a cor da página 🎨 */
 html .rs.rs .rs-b.pill-a{background:var(--a);color:var(--a-on)}
 html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
+
+/* oficinas "logo mais" (sem data): selo no bloco de código, resumo e fichas desfocados; nada abre em tela cheia 🔒 */
+.of.emb .of-tile{position:relative}
+.of.emb .of-b>p:first-child,.of.emb .bk-inf h4,.of.emb .bk-inf>p:not(.lab):not(.bk-act),.of.emb .bk-ti{filter:blur(5px);user-select:none;-webkit-user-select:none}
+.of.emb .bk-zoom{display:none}
+.of.emb .emb-selo{padding:7px 10px;font-size:10.5px;border-radius:10px}
