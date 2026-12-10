@@ -925,21 +925,22 @@ html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
 .pf-pd{font:400 13px/1.3 var(--lab);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* só o cartão mais perto da frente mostra o texto; os de trás aparecem quando a pilha se abre */
 .pf-p:not([style*="--i:2"]) :is(.pf-pt,.pf-pd){opacity:0;transition:opacity .3s}
-.pf-frente{position:absolute;left:0;right:0;bottom:0;height:122px;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;align-items:end;column-gap:12px;
-  padding:20px 18px 18px 24px;border-radius:26px;background:#fff;color:var(--ink);text-align:left;
-  box-shadow:0 -1px 0 rgba(22,22,22,.04),0 22px 40px -26px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .4s}
-.pf-t{grid-column:1;grid-row:1;align-self:start;font:500 clamp(21px,1.8vw,25px)/1.1 var(--serif);letter-spacing:-.01em}
-.pf-n{grid-column:1;grid-row:2;font:500 15px/1.2 var(--sans);color:var(--mute)}
-.pf-mais{grid-column:2;grid-row:2;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;
+.pf-frente{position:absolute;left:0;right:0;bottom:0;height:122px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pf-c{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;padding:20px 18px 18px 22px;border-radius:26px;background:#fff;color:var(--ink);
+  box-shadow:0 -1px 0 rgba(22,22,22,.04),0 22px 40px -26px rgba(0,0,0,.4);transition:box-shadow .4s}
+.pf-c+.pf-c{flex-direction:row;align-items:flex-end}
+.pf-t{font:500 clamp(21px,1.8vw,25px)/1.1 var(--serif);letter-spacing:-.01em}
+.pf-n{flex:1;font:500 15px/1.2 var(--sans);color:var(--mute);align-self:flex-end;padding-bottom:4px}
+.pf-mais{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;
   background:color-mix(in srgb,var(--ink) 6%,#fff);transition:transform .5s cubic-bezier(.34,1.56,.64,1),background .3s}
 .pf-mais svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
 /* leque: mouse ou foco */
 .pf-b:is(:hover,:focus-visible) .pf-p,.pf.is-open .pf-p{top:calc(var(--i) * 28px - 22px)}
 .pf-b:is(:hover,:focus-visible) .pf-p :is(.pf-pt,.pf-pd),.pf.is-open .pf-p :is(.pf-pt,.pf-pd){opacity:1}
-.pf-b:is(:hover,:focus-visible) .pf-frente{transform:translateY(-2px);box-shadow:0 -1px 0 rgba(22,22,22,.04),0 28px 46px -24px rgba(0,0,0,.45)}
+.pf-b:is(:hover,:focus-visible) .pf-frente{transform:translateY(-2px)}.pf-b:is(:hover,:focus-visible) .pf-c{box-shadow:0 -1px 0 rgba(22,22,22,.04),0 28px 46px -24px rgba(0,0,0,.45)}
 .pf-b:is(:hover,:focus-visible) .pf-mais,.pf.is-open .pf-mais{background:var(--a)}
 .pf-b:is(:hover,:focus-visible) .pf-mais svg,.pf.is-open .pf-mais svg{stroke:var(--ink)}
-.pf-b:focus-visible{outline:none}.pf-b:focus-visible .pf-frente{outline:2px solid var(--ink);outline-offset:3px}
+.pf-b:focus-visible{outline:none}.pf-b:focus-visible .pf-c{outline:2px solid var(--ink);outline-offset:3px}
 .pf.is-open .pf-mais{transform:rotate(180deg)}
 @media (max-width:760px){.pf.is-open .pf-mais{transform:rotate(90deg)}}
 /* cartões: janela de vidro acima da pasta (desktop); vira para baixo se faltar espaço */

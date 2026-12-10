@@ -120,10 +120,10 @@ def pasta_html(resto, card, hid):
     return (f'<div class="pf c-azul rv" data-pc data-pf>'
             f'<button class="pf-b" type="button" aria-expanded="false" aria-controls="{pid}" aria-label="Também em: {n} lugares. Abrir a lista">'
             f'<span class="pf-pilha" aria-hidden="true">{papeis}</span>'
+            # frente dividida em 2 cartões brancos (pedido do Luiz): título à esquerda, contagem e seta à direita
             f'<span class="pf-frente" aria-hidden="true">'
-            f'<span class="pf-t">Também em</span>'
-            f'<span class="pf-n">{n} lugares</span>'
-            f'<span class="pf-mais">{seta}</span>'
+            f'<span class="pf-c"><span class="pf-t">Também em…</span></span>'
+            f'<span class="pf-c"><span class="pf-n">{n} lugares</span><span class="pf-mais">{seta}</span></span>'
             f'</span></button>'
             f'<div class="pf-ls" id="{pid}" role="region" aria-label="Também em: {n} lugares">'
             f'<ul class="pubs">{"".join(card(p) for p in resto)}</ul></div></div>')
