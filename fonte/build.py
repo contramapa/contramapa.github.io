@@ -333,7 +333,9 @@ for m in MAPS2:
 
 # Oficinas "logo mais" (fonte/embargo.py): o resumo real fica fora do repositório (oficinas_privado.py,
 # na pasta do projeto site-oficinas-originais/). Ao liberar, troque RESUMO_BREVE pelo texto de lá. 🔒
-RESUMO_BREVE = 'Os mapas, as fotos e o texto desta oficina chegam ao site junto com o post nas redes.'
+# Texto provisório (pedido do Luiz, 2026-12-10): o nome do adinkra da marca repetido, em cinza claro.
+ANANSE = 'Ananse Ntontan'
+RESUMO_BREVE = ', '.join([ANANSE] * 6) + '.'
 # período, título, código, território, instituição, filtro, resumo, etiquetas, cor, nome curto
 OFICINAS = [
     ('2026.2', 'Oficina Chegança e Assembleia de Conceitos Vivos', 'ARQC18', 'FAUFBA, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
@@ -770,7 +772,7 @@ def of_gal(oid):
     breve = _of_emb(oid)
     if breve and oid in OF_BREVE:  # logo mais: lombadas de pé, mas só com imagem desfocada e ficha provisória 🔒
         pasta = 'breve'
-        items = [(f'{oid}-{n:02d}', f'{tp} {n:02d}', 'A imagem fica nítida quando a oficina sair nas redes.', w, h)
+        items = [(f'{oid}-{n:02d}', ANANSE, ', '.join([ANANSE] * 3) + '.', w, h)
                  for n, (w, h, tp) in enumerate(OF_BREVE[oid], 1)]
         tipos = [tp for w, h, tp in OF_BREVE[oid]]
     elif oid in OF_GAL:
@@ -809,7 +811,7 @@ orows = ''.join(
     f'<article class="of rv{emb_cls("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
     f'<div class="of-tile">{tile(o[2], o[8])}{selo("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}</div>'
     f'<div class="of-a"><p class="lab">{o[0]} · {o[4]}</p><h3>{o[1]}</h3><p class="mute">{o[3]}</p></div>'
-    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
+    f'<div class="of-b"><p{" class=ph" if o[6] == RESUMO_BREVE else ""}>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
     f'{of_gal(o[2].lower() + o[0].replace(".", ""))}</article>' for o in OFICINAS)
 oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).', len(OFICINAS)) + f'''
 <section class="ix-wrap">

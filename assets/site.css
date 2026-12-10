@@ -895,3 +895,6 @@ html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
 .of.emb .of-tile{position:relative}
 .of.emb .bk-zoom{display:none}
 .of.emb .emb-selo{padding:7px 10px;font-size:10.5px;border-radius:10px}
+/* texto provisório das oficinas logo mais (Ananse Ntontan repetido), em cinza claro */
+.of-b .ph,.of.emb .bk-inf h4,.of.emb .bk-inf>p:not(.lab):not(.bk-act),.book.emb-img .bk-text{color:color-mix(in srgb,var(--mute) 55%,transparent)}
+.of.emb .bk-ti{opacity:.6}
