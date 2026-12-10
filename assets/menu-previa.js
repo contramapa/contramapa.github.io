@@ -29,26 +29,33 @@
     const quadros = [...card.querySelectorAll('.pv-q')];
     let tAbre = 0, tFecha = 0, ciclos = [], calado = false;
 
+    // cada imagem entra em preto e branco e, no meio da vez dela, ganha a cor do post (pedido do Luiz, 2026-12-10).
+    // Mapas voltam às próprias cores (já são as do post); fotos ganham um banho da cor do post (.foto + .pv-tint).
+    const pinta = (q, f) => { q.classList.remove('cor'); q.classList.toggle('foto', !!(f && f.dataset.foto != null)); };
     const gira = () => {
       ciclos.forEach(clearInterval); ciclos = [];
-      if (reduz.matches) return;
+      quadros.forEach(q => pinta(q, q.querySelector('.pv-im > .on')));
+      if (reduz.matches) { quadros.forEach(q => q.classList.add('cor')); return; }
       quadros.forEach((q, i) => {
         const fs = [...q.querySelectorAll('.pv-im > img, .pv-im > .pv-f')];
-        if (fs.length < 2) return;
-        let k = fs.findIndex(f => f.classList.contains('on'));
+        let k = Math.max(0, fs.findIndex(f => f.classList.contains('on')));
         carrega(fs[(k + 1) % fs.length]);
         // cada quadro no seu ritmo, para a colagem não trocar tudo de uma vez
-        const passo = 2600 + i * 450;
-        setTimeout(() => {
+        const passo = 3400 + i * 450;
+        const colore = () => ciclos.push(setTimeout(() => { if (aberto === nv) q.classList.add('cor'); }, Math.round(passo * 0.38)));
+        ciclos.push(setTimeout(() => {
           if (aberto !== nv) return;
-          const id = setInterval(() => {
-            fs[k].classList.remove('on');
-            k = (k + 1) % fs.length;
-            fs[k].classList.add('on');
-            carrega(fs[(k + 1) % fs.length]);
-          }, passo);
-          ciclos.push(id);
-        }, i * 380);
+          colore();
+          ciclos.push(setInterval(() => {
+            if (fs.length > 1) {
+              fs[k].classList.remove('on');
+              k = (k + 1) % fs.length;
+              fs[k].classList.add('on');
+              carrega(fs[(k + 1) % fs.length]);
+            } else { fs[k].classList.remove('on'); void fs[k].offsetWidth; fs[k].classList.add('on'); }
+            pinta(q, fs[k]); colore();
+          }, passo));
+        }, 250 + i * 380));
       });
     };
     const abre = () => {
@@ -63,7 +70,7 @@
     };
     const fecha = (ja) => {
       clearTimeout(tAbre); clearTimeout(tFecha);
-      const f = () => { nv.classList.remove('open'); ciclos.forEach(clearInterval); ciclos = []; if (aberto === nv) aberto = null; };
+      const f = () => { nv.classList.remove('open'); ciclos.forEach(clearInterval); quadros.forEach(q => q.classList.remove('cor')); ciclos = []; if (aberto === nv) aberto = null; };
       if (ja) f(); else tFecha = setTimeout(f, 240);
     };
     nv._fecha = fecha;
