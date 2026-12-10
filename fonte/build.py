@@ -240,6 +240,8 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <!-- Graphie (Adobe Fonts, kit akp1maz) -->
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="preconnect" href="https://p.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/akp1maz.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -249,13 +251,14 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
 </head>
 <body class="c-{color}">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="top">
   <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>contramapa</a>
   <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
   {redes_menu_html()}
 </header>
-<main>
+<main id="conteudo" tabindex="-1">
 {body}
 </main>
 <footer class="foot">
@@ -586,7 +589,7 @@ index = f'''<section class="hero">
 
 <section class="film" aria-label="Campo na Zona Leste">
   <div class="film-pin">
-    <div class="film-box"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video></div>
+    <div class="film-box"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video></div>
     <p class="film-w film-w1" aria-hidden="true">a uma hora</p>
     <p class="film-w film-w2" aria-hidden="true">do centro</p>
     <p class="film-c lab">Campo · Zona Leste de São Paulo</p>
@@ -697,7 +700,7 @@ serie = f'''<section class="phead">
 <section class="campo" id="campo">
   <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataf<span class="o-ns">o</span>rma</h2></div>
   <div class="campo-g">
-    <figure class="campo-v rv" id="campo-plataforma"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline autoplay preload="metadata" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
+    <figure class="campo-v rv" id="campo-plataforma"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
     <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
     <figure class="campo-f campo-f1 rv" id="campo-placa"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da placa de ônibus" data-src="img/campo/zl-foto-1.webp"><img src="img/campo/zl-foto-1.webp" width="424" height="908" loading="lazy" alt="Foto em duotone azul de uma placa de ponto de ônibus da linha 3766, COHAB II e Metrô Itaquera, com a lista de ruas do itinerário."></div>
     <figcaption class="lab"><span>Linha 3766, COHAB II e Metrô Itaquera</span></figcaption></figure>
