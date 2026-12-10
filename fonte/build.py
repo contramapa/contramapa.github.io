@@ -243,7 +243,8 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
   {redes_html('redes foot-redes lab')}
 </footer>
 {dialog}
-{''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/site.js?v={VER}"></script>
+{''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/ascii-wake.js?v={VER}"></script>
+<script src="assets/site.js?v={VER}"></script>
 <script src="assets/menu-previa.js?v={VER}"></script>
 </body>
 </html>
@@ -493,7 +494,15 @@ STRIP = [
     ('Empregos', mimg('empregos-alta', '30% 40%'), 'serie-circuito-inferior.html#empregos-alta', 'w1'),
     ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
 ]
-strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}">{media}{selo(h)}</a>' for n, media, h, c in STRIP)
+def post_cor(h, media):
+    """Cor do post ligado ao cartão: série 1 azul, série 2 verde, oficina na cor da própria capa;
+    o resto (caderno, sobre) fica sem, e o site usa a do post mais recente (--post)."""
+    if h.startswith('serie-circuito-inferior'): return 'azul'
+    if h.startswith(S2.split('#')[0]): return 'verde'
+    m = _re.search(r'--t:var\(--([a-z-]+)\)', media)
+    return m.group(1) if m else ''
+
+strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}"{f" data-cor=\"{post_cor(h, media)}\"" if post_cor(h, media) else ""}>{media}{selo(h)}</a>' for n, media, h, c in STRIP)
 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
@@ -569,7 +578,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + BOOK_HTML
-page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, js=('ascii-wake.js',))
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS) + 2) + f'''
