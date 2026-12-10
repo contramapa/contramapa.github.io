@@ -382,13 +382,20 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
     const ts = [...box.querySelectorAll('.bt')];
     if (ts.length !== BENTO_L[0].length) return;
     let i = 0, vis = false, hover = false;
-    const apply = L => ts.forEach((t, k) => { const [x, y, w, h] = L[k]; t.style.setProperty('--x', x); t.style.setProperty('--y', y); t.style.setProperty('--w', w); t.style.setProperty('--h', h); });
+    // cada cartão sai com um pequeno atraso (cascata) e uma leve rotação alternada, para a troca não ficar seca
+    const apply = L => ts.forEach((t, k) => {
+      const [x, y, w, h] = L[k];
+      t.style.setProperty('--d', (k * 90) + 'ms'); t.style.setProperty('--rot', (k % 2 ? 1.5 : -1.5) + 'deg');
+      t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
+      t.style.setProperty('--x', x); t.style.setProperty('--y', y); t.style.setProperty('--w', w); t.style.setProperty('--h', h);
+    });
+    ts.forEach(t => t.addEventListener('animationend', e => { if (e.target === t) t.classList.remove('go'); }));
     new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; }), { threshold: .25 }).observe(box);
     box.addEventListener('pointerenter', () => { hover = true; });
     box.addEventListener('pointerleave', () => { hover = false; });
     setInterval(() => {
       if (!vis || hover || document.hidden) return;
       i = (i + 1) % BENTO_L.length; apply(BENTO_L[i]);
-    }, 3800);
+    }, 4200);
   });
 })();
