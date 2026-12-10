@@ -219,7 +219,7 @@ menu_previa.gerar_miniaturas()
 
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js', 'recursos.css', 'recursos.js'))).hexdigest()[:8]
 
 
 def page(file, title, search, color, body, current=None, lb=False, js=()):
@@ -246,9 +246,12 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="contramapa: séries" href="feed.xml">
+<script>/* versão preta (alternativa): ?tema=preta liga, ?tema=clara volta; botão no cabeçalho */try{{var t=new URLSearchParams(location.search).get("tema");if(t)localStorage.setItem("tema",t);if(localStorage.getItem("tema")==="preta")document.documentElement.dataset.tema="preta"}}catch(e){{}}</script>
 <script>/* paleta suave é a padrão; ?paleta=viva mostra a viva antiga, ?paleta=suave volta */try{{var q=new URLSearchParams(location.search).get("paleta");if(q)localStorage.setItem("paleta",q);if(localStorage.getItem("paleta")==="viva")document.documentElement.dataset.paleta="viva"}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/site.css?v={VER}">
 <link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
+<link rel="stylesheet" href="assets/recursos.css?v={VER}">
 </head>
 <body class="c-{color}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -256,6 +259,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
   <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>contramapa</a>
   <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
+  <button class="tema-b" type="button" aria-pressed="false" aria-label="Versão preta" title="Versão preta"><i aria-hidden="true"></i></button>
   {redes_menu_html()}
 </header>
 <main id="conteudo" tabindex="-1">
@@ -268,6 +272,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
     <span>Mapas e pensamentos territoriais de <span class="sig">lu(i)z dosanjos</span></span>
     <span class="sw" aria-hidden="true">{SW}</span>
     <a href="{IG}">{IG_AT}</a>
+    <a href="feed.xml">RSS</a>
   </div>
   {redes_html('redes foot-redes lab')}
 </footer>
@@ -275,6 +280,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 {''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/ascii-wake.js?v={VER}"></script>
 <script src="assets/site.js?v={VER}"></script>
 <script src="assets/menu-previa.js?v={VER}"></script>
+<script src="assets/recursos.js?v={VER}"></script>
 </body>
 </html>
 '''
@@ -304,6 +310,59 @@ for m in MAPS:
 HOME_MAPS = ['raca-negra', 'raca-branca', 'empregos-baixa', 'acesso-negras-90', 'acesso-brancas-90']
 HOME_MAPS2 = ['varricao-zl2', 'varricao-zo', 'lu-frequencia', 'lu-raca', 'lu-empregos']
 M = {x['id']: x for x in MAPS}
+
+# ───────── Legenda em texto, link, baixar e "como citar" de cada mapa (2026-12-10) 🧭 ─────────
+# Faixas e cores lidas das próprias pranchas (amostra do quadradinho da legenda). Mapa novo: acrescente aqui.
+_VIVO = ['#112C59', '#1E4A9B', '#316FDC', '#8CB0EB', '#C9D8F8', '#F3F1ED']   # população negra / pessoas negras / empregos
+_SUAVE = ['#212F48', '#3B4E77', '#5775A9', '#A0AFD1', '#CFD9E6', '#F3F1ED']  # população branca / pessoas brancas
+_ACESSO = ['4 a 6,5 milhões', '2,5 a 4 milhões', '1,5 a 2,5 milhões', '500 mil a 1,5 milhão', '100 a 500 mil', 'até 100 mil']
+_PCT = ['mais de 80%', '65 a 80%', '50 a 65%', '35 a 50%', '20 a 35%', 'até 20%']
+LEG = {
+    'raca-negra': ('Pessoas pretas e pardas no distrito, em %', _PCT, _VIVO),
+    'raca-branca': ('Pessoas brancas no distrito, em %', _PCT, _SUAVE),
+    'empregos-baixa': ('Empregos formais alcançáveis em até 60 minutos, em milhares',
+                       ['379 a 454', '303 a 379', '227 a 303', '151 a 227', '76 a 151', 'até 76'], _VIVO),
+    'empregos-media': ('Empregos formais alcançáveis em até 60 minutos, em milhares',
+                       ['1.232 a 1.479', '986 a 1.232', '739 a 986', '493 a 739', '246 a 493', 'até 246'], _VIVO),
+    'empregos-alta': ('Empregos formais alcançáveis em até 60 minutos, em milhares',
+                      ['684 a 820', '547 a 684', '410 a 547', '273 a 410', '137 a 273', 'até 137'], _VIVO),
+}
+for _pop, _cores in [('negras', _VIVO), ('brancas', _SUAVE)]:
+    for _tm in [30, 60, 90]:
+        LEG[f'acesso-{_pop}-{_tm}'] = (f'Pessoas {_pop} que chegam ao hexágono em até {_tm} minutos', _ACESSO, _cores)
+
+SITE = 'https://contramapa.github.io/'
+ANO_SITE = 2026
+
+
+def citacao(mid, href):
+    """Referência ABNT (NBR 6023) de um mapa do site. A data de acesso entra no clique, pelo site.js. 📚"""
+    m = M[mid]
+    tipo = 'gráfico' if m.get('g') == 'grafico' else 'mapa'
+    return (f'ANJOS, Luiz Felipe dos. {m["t"]}. [S. l.]: contramapa, {ANO_SITE}. 1 {tipo}, color. '
+            f'Fonte dos dados: {m["f"]}. Disponível em: {SITE}{href}#{mid}. Acesso em:')
+
+
+def leg_html(mid):
+    if mid not in LEG:
+        return ''
+    tit, faixas, cores = LEG[mid]
+    linhas = ''.join(f'<tr><td><i style="background:{c}" aria-hidden="true"></i>{f}</td></tr>' for f, c in zip(faixas, cores))
+    return (f'<details class="mt-d"><summary>Ler o mapa em texto</summary>'
+            f'<p>{M[mid]["alt"]}</p>'
+            f'<table class="mt-t"><caption>{tit}, da faixa mais alta para a mais baixa</caption><tbody>{linhas}</tbody></table>'
+            f'<p class="mute">Fonte: {M[mid]["f"]}.</p></details>')
+
+
+def map_tools(mid, href):
+    """Barra de ferramentas abaixo de cada prancha: copiar link, baixar, como citar, legenda em texto."""
+    ref = html.escape(citacao(mid, href))
+    return (f'<div class="mt lab" data-mt="{mid}">'
+            f'<button type="button" class="mt-b" data-link="{href}#{mid}">Copiar link</button>'
+            f'<a class="mt-b" href="img/{mid}.webp" download="contramapa-{mid}.webp">Baixar {"gráfico" if M[mid].get("g") == "grafico" else "mapa"}</a>'
+            f'<details class="mt-d"><summary>Como citar</summary><p class="mt-ref" data-ref="{ref}">{ref} <span class="mt-hoje"></span></p>'
+            f'<button type="button" class="mt-b" data-copiar>Copiar referência</button></details>'
+            f'{leg_html(mid)}<span class="mt-ok" role="status" aria-live="polite"></span></div>')
 
 # ───────── Série 2: limpeza urbana, parte 1 (IC UFABC 2022 a 2023, pedido do Luiz em 2026-12-08) 🧹 ─────────
 S2 = 'serie-limpeza-urbana.html'
@@ -384,10 +443,19 @@ OFICINAS = [
 
 
 def mimg(mid, pos='50% 50%', big=False, lazy=True):
+    """Imagem de mapa com srcset (imagens responsivas, 2026-12-10): o navegador escolhe
+    entre -s (480 px), -p (900 px) e o original pelo tamanho na tela. 📐"""
     m = M[mid]
     src = f'img/{mid}.webp' if big else f'img/{mid}-p.webp'
     w, h = (m['w'], m['h']) if big else (900, round(900 * m['h'] / m['w']))
-    return f'<img src="{src}" width="{w}" height="{h}" alt="{m["alt"]}"{" loading=\"lazy\"" if lazy else ""} style="object-position:{pos}">'
+    if big:
+        srcset = f'img/{mid}-p.webp 900w, img/{mid}.webp {m["w"]}w'
+        sizes = '(max-width: 900px) 92vw, 620px'
+    else:
+        srcset = f'img/{mid}-s.webp 480w, img/{mid}-p.webp 900w'
+        sizes = ('auto, ' if lazy else '') + '(max-width: 760px) 60vw, 420px'
+    return (f'<img src="{src}" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}" alt="{m["alt"]}"'
+            f'{" loading=\"lazy\"" if lazy else ""} style="object-position:{pos}">')
 
 
 def cmp_html(a, b, label, cap, cid):
@@ -486,6 +554,27 @@ for o in OFICINAS:
         media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas',
         emb=(_of_emb(o[2].lower() + o[0].replace('.', '')) or None) and ('', 'Logo mais', 'img'))
 BOOKS_JSON = json.dumps(BOOKS, ensure_ascii=False).replace('</', '<\\/')
+# Inscrição: o Substack ainda não tem texto (RS_BREVE). Quando a publicação tiver endereço próprio
+# (ex.: contramapa.substack.com), ponha em SUBSTACK_PUB: o botão vira um campo de e-mail que assina direto. ✉️
+SUBSTACK_PUB = None
+SUBSTACK_PERFIL = 'https://substack.com/@contramapa'
+
+
+def assine_html():
+    if SUBSTACK_PUB:
+        acao = (f'<form class="as-f" action="{SUBSTACK_PUB}/api/v1/free?nojs=true" method="post" target="_blank">'
+                '<label class="lab" for="as-e">Seu e-mail</label>'
+                '<input id="as-e" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.com">'
+                '<button class="pill-a" type="submit">Assinar</button></form>')
+    else:
+        acao = f'<a class="pill-a" href="{SUBSTACK_PERFIL}">Seguir no Substack</a>'
+    return f'''<section class="assine rv" aria-labelledby="as-t">
+  <div><p class="lab">Por e-mail</p><h2 id="as-t">Os mapas chegam por e-mail</h2></div>
+  <div><p>Cada série vai ganhar um texto mais longo no Substack, com o que não coube no carrossel: o método, as dúvidas, o que o campo mostrou. Ainda não publiquei lá. Quem seguir agora recebe o primeiro.</p>
+  <div class="as-a">{acao}<a class="as-rss lab" href="feed.xml">Prefere leitor de feed? Assine o RSS</a></div></div>
+</section>'''
+
+
 BOOK_HTML = f'''<div class="book" id="book" hidden>
   <div class="book-bg" data-close></div>
   <div class="book-obj" role="dialog" aria-modal="true" aria-labelledby="bk-t">
@@ -606,7 +695,7 @@ index = f'''<section class="hero">
   <p class="big-quote rv">Planejador territorial, mestrando em Urbanismo na UFBA. Pesquiso desigualdades territoriais, segregação-racialização e racismo ambiental em cidades brasileiras.</p>
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
-''' + BOOK_HTML
+''' + assine_html() + BOOK_HTML
 page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
 
 # ═════════ Mapas ═════════
@@ -614,6 +703,7 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
 <section class="ix-wrap">
   <div class="chips" data-for="mlist" data-count="mcount" role="group" aria-label="Filtrar por tema">
     <button type="button" data-f="todos">Todos</button><button type="button" data-f="raca">Relações raciais</button><button type="button" data-f="mobilidade">Mobilidade e acesso</button><button type="button" data-f="limpeza">Limpeza urbana</button>
+    <label class="busca"><span class="lab">Buscar</span><input type="search" placeholder="raça, emprego, varrição…" autocomplete="off" aria-label="Buscar mapa pelo nome"></label>
     <span class="lab mute" id="mcount" aria-live="polite"></span>
   </div>
   <div class="ix" id="mlist">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
@@ -637,7 +727,7 @@ ONDE_S1 = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'Onde esta série foi pu
 PLATES = [(m['id'], m['t'], {'raca': 'Prancha 1 · Raça', 'empregos': 'Prancha 2 · Empregos', 'acesso': 'Prancha 3 · Quem chega'}[m['g']]) for m in MAPS]
 ed = ''.join(f'<figure class="ed-fig" id="{mid}" data-title="{t}" data-k="{k}">'
              f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}</div>'
-             f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption></figure>'
+             f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption>{map_tools(mid, "serie-circuito-inferior.html")}</figure>'
              for i, (mid, t, k) in enumerate(PLATES))
 serie = f'''<section class="phead">
   <p class="lab kick rv">Série 1 · Economia urbana e relações raciais</p>
@@ -717,14 +807,16 @@ serie = f'''<section class="phead">
     <li>SANTOS, Milton. <i>O espaço dividido: os dois circuitos da economia urbana dos países subdesenvolvidos</i>. Rio de Janeiro: Francisco Alves, 1979.</li>
   </ol>
   <p class="note">Rascunho: os textos de leitura de cada prancha descrevem o que os mapas mostram e ainda serão revistos pelo autor.</p>
-</section>'''
+</section>''' + assine_html()
+
 page('serie-circuito-inferior.html', 'Circuito inferior, Zona Leste · contramapa', 'Página de série cartográfica em estilo de portfólio editorial: pranchas de mapas empilhadas numa coluna central, com o título da prancha à esquerda e o contador à direita mudando ao rolar, seguidas das leituras, de um comparador e das referências.', 'azul', serie, current='series.html', lb=True, js=('image-compare.js',))
 
 # ═════════ Série 2 · Limpeza urbana, parte 1 ═════════ 🧹
 PL2 = [(m['id'], m['t'], {'mapa': 'Prancha 1 · Varrição', 'grafico': 'Prancha 2 · Quem mora ali'}[m['g']]) for m in MAPS2]
 ed2 = ''.join(f'<figure class="ed-fig{emb_cls(S2)}" id="{mid}"{emb_at(S2)} data-title="{t}" data-k="{k}">'
               f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}{selo(S2)}</div>'
-              f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption></figure>'
+              f'<figcaption class="lab"><span>{M[mid]["t"]}</span><span>Fonte: {M[mid]["f"]}</span></figcaption>'
+              f'{"" if emb(S2) else map_tools(mid, S2)}</figure>'  # embargo: ferramentas só entram no build depois da estreia 🔒
               for i, (mid, t, k) in enumerate(PL2))
 aviso2 = (f'<p class="emb-aviso rv"{emb_at(S2)}><b><i aria-hidden="true"></i>{emb(S2)[1]}</b>'
           '<span>Esta série sai nas redes na data acima. Até lá, mapas, gráficos e leituras ficam desfocados; no horário, a página se abre sozinha.</span></p>') if emb(S2) else ''
@@ -785,7 +877,8 @@ serie2 = f'''<section class="phead">
     <li>SANTOS, Milton. <i>A natureza do espaço: técnica e tempo, razão e emoção</i>. 4. ed. São Paulo: Edusp, 2006.</li>
   </ol>
   <p class="note">Sem varrição: rua que não consta no plano de varrição da Prefeitura; sem registro no plano, entende-se que não há varrição programada. Sem vias expressas, acessos, viadutos, túneis, pontes e rodovias, que não recebem varrição manual. Mapas, gráficos e texto: <span class="sig">lu(i)z dosanjos</span>.</p>
-</section>'''
+</section>''' + assine_html()
+
 page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfica em estilo de portfólio editorial, na cor verde: dois mapas e três gráficos sobre a varrição de ruas na Zona Leste 2 e na Zona Oeste de São Paulo, seguidos das leituras, da pergunta que abre a parte 2 e das referências.', 'verde', serie2, current='series.html', lb=True)
 
 
@@ -919,4 +1012,40 @@ sobre = head('Quem faz', 'Luiz Felipe dos Anjos', 'Planejamento territorial, geo
   <p class="note rv">Texto “Por que contramapa” é uma proposta, para você reescrever.</p>
 </section>'''
 page('sobre.html', 'Sobre · contramapa', 'Página de apresentação do autor com biografia, filiações e uma linha do tempo da formação acadêmica em que o século fica fixo e os anos grandes passam ao rolar.', 'verde', sobre)
+# ═════════ Feed RSS das séries (2026-12-10) 📡 ═════════
+# Só entra série já publicada nas redes: a Série 2 aparece no primeiro build depois da estreia (embargo).
+from email.utils import format_datetime
+from datetime import datetime, timezone, timedelta
+_BRT = timezone(timedelta(hours=-3))
+FEED = [
+    ('serie-circuito-inferior.html', 'Série 1 · O circuito inferior da economia urbana da Zona Leste', datetime(2026, 12, 10, 19, 20, tzinfo=_BRT),
+     'Onze mapas sobre como a periferização paulistana marca os usos do território, com fotos de campo e anotações da pesquisa.', 'img/og/serie-circuito-inferior.jpg'),
+    (S2, 'Série 2 · Onde a varrição não chega (parte 1)', datetime(2026, 12, 15, 19, 20, tzinfo=_BRT),
+     'O plano de varrição de 2021 cruzado com quem mora em cada rua, na Zona Leste 2 e na Zona Oeste de São Paulo.', 'img/og/serie-limpeza-urbana.jpg'),
+]
+_itens = []
+for href, tit, quando, desc, img in FEED:
+    if emb(href):
+        continue
+    _itens.append(f'''  <item>
+    <title>{html.escape(tit)}</title>
+    <link>{SITE}{href}</link>
+    <guid isPermaLink="true">{SITE}{href}</guid>
+    <pubDate>{format_datetime(quando)}</pubDate>
+    <description>{html.escape(desc)}</description>
+    <enclosure url="{SITE}{img}" type="image/jpeg" length="{(OUT / img).stat().st_size if (OUT / img).exists() else 0}"/>
+  </item>''')
+(OUT / 'feed.xml').write_text(f'''<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>contramapa</title>
+  <link>{SITE}</link>
+  <atom:link href="{SITE}feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Mapas e pensamentos territoriais de lu(i)z dosanjos.</description>
+  <language>pt-BR</language>
+{chr(10).join(_itens)}
+</channel>
+</rss>
+''', encoding='utf-8')
+print('✅ feed.xml', len(_itens), 'série(s)')
 print('🏁 site gerado')

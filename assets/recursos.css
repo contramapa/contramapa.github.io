@@ -1,0 +1,82 @@
+/* contramapa · recursos de leitura (2026-12-10) 🧰
+   barra das pranchas, legenda em texto, zoom no mapa ampliado, busca nos mapas, inscrição, versão preta */
+
+/* ── barra abaixo de cada prancha ── */
+.mt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
+.mt-b,.mt-d>summary{display:inline-flex;align-items:center;min-height:32px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--ink);font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+  transition:background .25s,border-color .25s,color .25s}
+.mt-b:hover,.mt-d>summary:hover,.mt-d[open]>summary{background:color-mix(in srgb,var(--a) 14%,transparent);border-color:var(--a)}
+.mt-d>summary{list-style:none}
+.mt-d>summary::-webkit-details-marker{display:none}
+.mt-d>summary::after{content:"";width:6px;height:6px;margin-left:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:45deg;translate:0 -2px;transition:rotate .25s}
+.mt-d[open]>summary::after{rotate:225deg;translate:0 2px}
+.mt-d[open]{flex-basis:100%}
+.mt-d>:not(summary){font:400 14px/1.55 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);max-width:62ch}
+.mt-d>p{margin:12px 0 8px}
+.mt-ref{padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.mt-d .mt-b{margin-top:2px}
+.mt-ok{align-self:center;color:var(--a-tx,var(--a));font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase}
+.mt-t{border-collapse:collapse;margin:8px 0;min-width:min(100%,320px)}
+.mt-t caption{text-align:left;color:var(--mute);font-size:13px;padding-bottom:6px}
+.mt-t td{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.mt-t i{display:inline-block;width:26px;height:10px;margin-right:12px;vertical-align:middle;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(22,22,22,.12)}
+
+/* ── zoom no mapa ampliado ── */
+#lb-img{touch-action:none;cursor:zoom-in;transition:transform .12s ease-out;transform-origin:center;will-change:transform}
+#lb.zoom #lb-img{cursor:grab}
+#lb.zoom #lb-img:active{cursor:grabbing}
+.lb-z{position:fixed;left:50%;bottom:18px;translate:-50% 0;display:flex;gap:6px;padding:6px;border-radius:999px;
+  background:color-mix(in srgb,var(--paper) 80%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px -14px rgba(0,0,0,.35)}
+.lb-z button{min-width:38px;height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;
+  font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase}
+.lb-z button[data-z="+"],.lb-z button[data-z="-"]{font:400 20px/1 var(--sans);padding:0}
+.lb-z button:hover{background:color-mix(in srgb,var(--a) 16%,transparent)}
+@media (prefers-reduced-motion:reduce){#lb-img{transition:none}}
+
+/* ── busca na página de mapas ── */
+.busca{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:0 6px 0 14px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--paper)}
+.busca input{border:0;background:transparent;color:var(--ink);font:400 14px/1 var(--sans);width:min(46vw,220px);padding:8px 4px;outline:none}
+.busca:focus-within{border-color:var(--a);box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 30%,transparent)}
+@media (max-width:760px){.busca{margin-left:0;flex-basis:100%}.busca input{width:100%}}
+
+/* ── inscrição por e-mail ── */
+.assine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:end;
+  margin:clamp(48px,8vw,96px) var(--pad);padding:clamp(24px,4vw,44px);border-radius:var(--r);background:var(--paper);border:1px solid var(--line)}
+.assine h2{font-size:clamp(30px,4.4vw,56px);margin-top:10px}
+.assine p:not(.lab){max-width:58ch}
+.as-a{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.as-rss{color:var(--mute)}
+.as-rss:hover{color:var(--ink)}
+.as-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.as-f label{flex-basis:100%;color:var(--mute)}
+.as-f input{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 15px/1 var(--sans);width:min(100%,280px)}
+@media (max-width:760px){.assine{grid-template-columns:1fr}}
+
+/* ── botão da versão preta ── */
+.tema-b{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,border-color .25s}
+.tema-b i{width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:rotate .4s var(--ease)}
+.tema-b:hover{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,transparent)}
+.tema-b[aria-pressed="true"] i{rotate:180deg}
+.top{grid-template-columns:1fr auto auto auto auto}
+@media (max-width:900px){.top{grid-template-columns:1fr auto auto}.nav{grid-column:1/-1}}
+
+/* ── versão preta (tokens do design system, [data-theme="escuro"]) ── */
+html[data-tema="preta"]{color-scheme:dark;
+  --bg:#121212;--paper:#232322;--ink:#F7F6F3;--mute:#A3A29C;--line:rgba(247,246,243,.16)}
+html[data-tema="preta"] body{background:var(--bg);color:var(--ink)}
+html[data-tema="preta"] .c-azul,html[data-tema="preta"]:root{--a-tx:#4F85E1}
+html[data-tema="preta"] .c-vermelho{--a-tx:#E55642}
+html[data-tema="preta"] .c-amarelo{--a-tx:#F0B80F}
+html[data-tema="preta"] .c-laranja{--a-tx:#D96A26}
+html[data-tema="preta"] .c-roxo{--a-tx:#9C74CF}
+html[data-tema="preta"] .c-verde{--a-tx:#46B977}
+html[data-tema="preta"] dialog#lb::backdrop{background:rgba(18,18,18,.92)}
+html[data-tema="preta"] .hero-t span.dim{color:#4a4945}
+/* mapas, gráficos e fotos continuam como saíram (fundo claro dentro da prancha) */
+html[data-tema="preta"] .mt-t i{box-shadow:inset 0 0 0 1px rgba(247,246,243,.2)}
+html[data-tema="preta"] .cx-g{mix-blend-mode:normal}
+html[data-tema="preta"] .paper{--paper:#F9F8F5;background:#F9F8F5}
+/* cartões de papel e vidro claro (pasta "Também em", lista de lugares, livreto, pop-up da colagem):
+   na versão preta continuam papel claro, com a tinta escura de sempre */
+html[data-tema="preta"] :is(.pf,.pubs,.book,.bt-pop){--bg:#EEEDE9;--paper:#F9F8F5;--ink:#161616;--mute:#66655F;--line:rgba(22,22,22,.14);color:var(--ink)}

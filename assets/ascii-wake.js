@@ -493,7 +493,7 @@ function mount(root, {
   /* a theme flip turns the shading round, so the field is rebuilt */
   /* (o site ainda não tem tema escuro; a troca de paleta viva/suave também redesenha) */
   const mo = new MutationObserver(() => { build(); paint(); });
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-paleta'] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tema', 'data-paleta'] });
   /* o título se ajusta à largura da tela, então o bloco muda de tamanho: refaz a grade */
   let ro = null;
   if ('ResizeObserver' in window) {

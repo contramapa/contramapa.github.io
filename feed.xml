@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>contramapa</title>
+  <link>https://contramapa.github.io/</link>
+  <atom:link href="https://contramapa.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Mapas e pensamentos territoriais de lu(i)z dosanjos.</description>
+  <language>pt-BR</language>
+  <item>
+    <title>Série 1 · O circuito inferior da economia urbana da Zona Leste</title>
+    <link>https://contramapa.github.io/serie-circuito-inferior.html</link>
+    <guid isPermaLink="true">https://contramapa.github.io/serie-circuito-inferior.html</guid>
+    <pubDate>Thu, 10 Dec 2026 19:20:00 -0300</pubDate>
+    <description>Onze mapas sobre como a periferização paulistana marca os usos do território, com fotos de campo e anotações da pesquisa.</description>
+    <enclosure url="https://contramapa.github.io/img/og/serie-circuito-inferior.jpg" type="image/jpeg" length="122303"/>
+  </item>
+</channel>
+</rss>
