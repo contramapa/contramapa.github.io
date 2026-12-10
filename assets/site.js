@@ -92,6 +92,8 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
   const ht = document.getElementById('hero-t');
   if (ht) {
     const base = ht.textContent; let cur = base, timer;
+    /* os nós do nome guardados: ao voltar para contramapa, o Ananse em ASCII volta inteiro, com o canvas e o rastro */
+    const baseNodes = [...ht.childNodes];
     const fit = () => {
       const h1 = ht.parentElement; ht.style.fontSize = '';
       const max = h1.clientWidth * .94, w = ht.scrollWidth;
@@ -114,7 +116,8 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       if (t === cur) return; cur = t; clearTimeout(timer);
       ht.classList.add('out');
       timer = setTimeout(() => {
-        ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`); fit();
+        if (t === base) ht.replaceChildren(...baseNodes);
+        else ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`); fit();
         const x = tex || { tx: BASE_TX };
         ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile); ht.classList.toggle('is-base', t === base);
         ht.classList.remove('out');
