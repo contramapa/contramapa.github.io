@@ -109,13 +109,16 @@ def pasta_html(resto, card, hid):
     e botão redondo com seta. Ao abrir, os cartões dos outros lugares saem de dentro da pilha (site.js). 🗂️"""
     pid = f'{hid}-pasta'
     n = len(resto)
-    def previa(k, p):
+    def lugar(p):
         quando = 'logo mais' if p.get('breve') else (p.get('quando') or '')
-        linha2 = p.get('det') or quando
-        return (f'<i class="pf-p" style="--i:{k}"><span class="pf-pt">{p["tipo"]} · {p["nome"]}</span>'
-                f'<span class="pf-pd">{linha2}</span></i>')
-    # o cartão mais próximo da frente (--i:2) mostra o primeiro lugar; os de trás só aparecem ao passar o mouse
-    papeis = ''.join(previa(2 - k, p) for k, p in reversed(list(enumerate(resto[:3]))))
+        return (f'<span class="pf-pl"><span class="pf-pt">{p["nome"]}</span>'
+                f'<span class="pf-pd">{p["tipo"]}{" · " + quando if quando else ""}</span></span>')
+    def previa(k, par):
+        # cada cartão translúcido mostra 2 lugares lado a lado (pedido do Luiz, 2026-12-10)
+        return f'<i class="pf-p" style="--i:{k}">{"".join(lugar(p) for p in par)}</i>'
+    # o cartão mais próximo da frente (--i:2) mostra os 2 primeiros lugares; os de trás aparecem ao passar o mouse
+    pares = [resto[j:j + 2] for j in range(0, min(6, len(resto)), 2)]
+    papeis = ''.join(previa(2 - k, par) for k, par in reversed(list(enumerate(pares))))
     seta = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>'
     return (f'<div class="pf c-azul rv" data-pc data-pf>'
             f'<button class="pf-b" type="button" aria-expanded="false" aria-controls="{pid}" aria-label="Também em: {n} lugares. Abrir a lista">'
