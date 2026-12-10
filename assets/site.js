@@ -64,17 +64,30 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     const target = document.getElementById(group.dataset.for);
     const btns = [...group.querySelectorAll('button')];
     const count = group.dataset.count ? document.getElementById(group.dataset.count) : null;
+    /* busca por texto (sem acento, sem maiúscula) e filtro no endereço (?filtro=raca), para mandar o link já filtrado 🔎 */
+    const busca = group.querySelector('input[type=search]');
+    const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    let atual = 'todos';
     const apply = f => {
+      atual = f;
+      const q = busca ? norm(busca.value.trim()) : '';
       let n = 0;
       target.querySelectorAll('[data-t]').forEach(el => {
-        const show = f === 'todos' || el.dataset.t.split(' ').includes(f);
+        const show = (f === 'todos' || el.dataset.t.split(' ').includes(f)) && (!q || norm(el.textContent).includes(q));
         el.hidden = !show; if (show) n++;
       });
       btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
-      if (count) count.textContent = n === 1 ? '1 item' : n + ' itens';
+      if (count) count.textContent = n === 0 ? 'nada encontrado' : n === 1 ? '1 item' : n + ' itens';
+      if (busca) {
+        const u = new URL(location.href);
+        if (f === 'todos') u.searchParams.delete('filtro'); else u.searchParams.set('filtro', f);
+        history.replaceState(null, '', u);
+      }
     };
     btns.forEach(b => b.addEventListener('click', () => apply(b.dataset.f)));
-    apply('todos');
+    if (busca) busca.addEventListener('input', () => apply(atual));
+    const inicial = new URLSearchParams(location.search).get('filtro');
+    apply(btns.some(b => b.dataset.f === inicial) ? inicial : 'todos');
   });
 
   /* comparador deslizante pessoas brancas x negras (página da série):
