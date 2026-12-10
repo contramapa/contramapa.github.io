@@ -844,3 +844,49 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
   .cmp:hover .cmp-knob, .cmp[data-held] .cmp-knob { scale: none; }
 }
 #campo-plataforma,#campo-placa,#campo-estacao,.ed-fig{scroll-margin-top:90px}
+
+/* ───────── cabeçalho: botão "Redes sociais" com lista suspensa (pedido do Luiz, 2026-12-10) 🌐 ─────────
+   Abre no hover (mouse) ou no clique/toque. Itens entram em cascata com leve elástico; o ícone gira e ganha a cor. */
+.rs{position:relative;justify-self:end}
+.rs-b{border:0;cursor:pointer}
+.rs-chev{flex:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.rs.open .rs-chev{transform:rotate(180deg)}
+.rs.open .rs-b{transform:translateY(-1px);filter:brightness(1.05)}
+.rs-m{position:absolute;top:calc(100% + 10px);right:0;z-index:60;list-style:none;margin:0;padding:8px;min-width:230px;
+  max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;
+  background:color-mix(in srgb,var(--paper) 97%,transparent);
+  border:1px solid var(--line);border-radius:var(--r);box-shadow:0 24px 50px -22px rgba(22,22,22,.35),0 2px 6px rgba(22,22,22,.06);
+  transform-origin:calc(100% - 30px) -10px;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.92);filter:blur(3px);
+  transition:opacity .25s,transform .45s cubic-bezier(.34,1.56,.64,1),filter .3s,visibility 0s linear .45s}
+/* pontinha que liga a lista ao botão, e ponte invisível para o mouse não perder o hover no vão */
+.rs-m::before{content:"";position:absolute;right:26px;top:-6px;width:10px;height:10px;rotate:45deg;background:inherit;border:1px solid var(--line);border-right:0;border-bottom:0;border-radius:2px 0 0 0}
+.rs::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;display:none}
+.rs.open::after{display:block}
+.rs.open .rs-m{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .2s,transform .5s cubic-bezier(.34,1.56,.64,1),filter .3s,visibility 0s}
+.rs-m li{opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .2s,transform .2s}
+.rs.open .rs-m li{opacity:1;transform:none;transition:opacity .3s calc(var(--i) * 35ms + 60ms),transform .55s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 35ms + 60ms)}
+.rs-m a{position:relative;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:10px;text-decoration:none;color:var(--ink);
+  font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;outline:none;transition:background .25s,color .25s}
+.rs-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--line);color:var(--a-tx,var(--a));
+  transition:background .3s,border-color .3s,color .3s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.rs-ic .ri{width:16px;height:16px}
+.rs-n{flex:1}
+.rs-tag{white-space:nowrap;font-size:10px;padding:4px 7px;border-radius:999px;background:var(--a);color:var(--a-on,#fff);letter-spacing:.03em}
+.rs-go{color:var(--a-tx,var(--a));opacity:0;transform:translate(-6px,4px);transition:opacity .25s,transform .35s var(--ease)}
+.rs-m a:hover,.rs-m a:focus-visible{background:color-mix(in srgb,var(--a) 12%,transparent)}
+.rs-m a:hover .rs-ic,.rs-m a:focus-visible .rs-ic{background:var(--a);border-color:var(--a);color:var(--a-on,#fff);transform:rotate(-12deg) scale(1.08)}
+.rs-m a:hover .rs-go,.rs-m a:focus-visible .rs-go{opacity:1;transform:none}
+.rs-m a:focus-visible{box-shadow:inset 0 0 0 2px var(--a)}
+.rs-m a.is-breve .rs-n{color:var(--mute)}
+@media (max-width:900px){
+  .rs-m{position:fixed;top:auto;right:var(--pad);left:auto;min-width:0;width:min(280px,calc(100vw - 2 * var(--pad)))}
+  .rs-m::before{display:none}
+}
+@media (hover:none){.rs-m a{padding-top:10px;padding-bottom:10px}}
+@media (prefers-reduced-motion:reduce){
+  .rs-m,.rs.open .rs-m,.rs-m li,.rs.open .rs-m li,.rs-chev,.rs-ic,.rs-go{transition:opacity .15s,visibility 0s;transform:none;filter:none}
+  .rs-m a:hover .rs-ic,.rs-m a:focus-visible .rs-ic{transform:none}
+}
+/* a cor do botão segue o post mais recente (classe c-<cor> no .rs, via site.js), não a cor da página 🎨 */
+html .rs.rs .rs-b.pill-a{background:var(--a);color:var(--a-on)}
+html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
