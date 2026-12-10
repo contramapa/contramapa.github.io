@@ -63,7 +63,7 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
     const img = (k, tm) => ({ src: `img/acesso-${k}-${tm}-p.webp`, srcset: `img/acesso-${k}-${tm}-p.webp 900w, img/acesso-${k}-${tm}.webp 1275w`, alt: alt(k, tm) });
     const show = tm => {
       cmpAc.imageCompare.setImages(img('brancas', tm), img('negras', tm));
-      cap.textContent = `Até ${tm} minutos · mesma escala, de 100 mil a 6,5 milhões de pessoas`;
+      cap.textContent = `Até ${tm} minutos · mesma escala, de 100 mil a 6,5 milhões de pessoas · população do Censo 2010`;
       tms.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tm === tm)));
     };
     tms.forEach(b => b.addEventListener('click', () => show(b.dataset.tm)));
