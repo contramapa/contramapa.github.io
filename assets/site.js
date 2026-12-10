@@ -272,7 +272,7 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
       $('bk-n').textContent = b.n; $('bk-ct').textContent = b.t;
       $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
       const em = b.emb && (!b.emb[0] || Date.now() < Date.parse(b.emb[0]));
-      book.classList.toggle('emb', !!em);
+      book.classList.toggle('emb', !!em); book.classList.toggle('emb-img', !!em && b.emb[2] === 'img'); /* oficinas: só a imagem desfoca */
       $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo" aria-label="${esc(b.emb[1])}"><i aria-hidden="true"></i><span class="emb-t">${b.emb[1].split(' · ').map(t => `<span>${esc(t)}</span>`).join('')}</span></span>` : '');
       $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');
       $('bk-meta').innerHTML = b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');

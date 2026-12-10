@@ -119,7 +119,7 @@ def _of_ativo(q):
 def _quadro(q, i):
     e = _emb_ativo(q['emb']) if q['emb'] else _of_ativo(q)
     serie = bool(e and q['emb'])  # série com data: troca a miniatura desfocada pela nítida no horário
-    cls = 'pv-q' + (' pv-l' if q['largo'] else '') + (' pv-txt' if q['textos'] else '') + (' pv-emb' if e else '')
+    cls = 'pv-q' + (' pv-l' if q['largo'] else '') + (' pv-txt' if q['textos'] else '') + (' pv-emb' if e else '') + (' pv-of' if e and not q['emb'] else '')
     ate = f' data-pv-ate="{e[0]}"' if e and e[0] else ''
     if q['textos']:
         media = ''.join(f'<span class="pv-f{" on" if j == 0 else ""}">{html.escape(t)}</span>' for j, t in enumerate(q['textos']))
