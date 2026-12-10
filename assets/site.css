@@ -64,7 +64,11 @@ main{padding-top:58px}
 .st.w1{width:calc(var(--h)*.82)}.st.w2{width:calc(var(--h)*1.5)}
 .st img{width:100%;height:100%;object-fit:cover}
 .st .paper img{object-fit:contain;padding:10px}
-.st:hover{transform:translateY(-6px) scale(1.03)}
+/* destaque ao passar o mouse: cresce um pouco, ganha sombra e contorno na cor do post mais recente (--post, site.js); escala cabe no vão de 10px e no respiro de 18px da faixa 🔍 */
+.st{position:relative;transition:transform .45s var(--ease),filter .5s,box-shadow .45s var(--ease)}
+.st:hover,.st:focus-visible{z-index:2;transform:translateY(-4px) scale(1.06);outline:none;
+  box-shadow:0 0 0 2px var(--post,var(--a)),0 12px 20px -12px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.st:hover,.st:focus-visible{transform:none}}
 .strip:hover .st:not(:hover){filter:grayscale(1) opacity(.55)}
 .paper{display:block;width:100%;height:100%;background:var(--paper)}
 .tile{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:100%;padding:12px;background:var(--t);color:#fff;border-radius:inherit}
@@ -577,11 +581,16 @@ a .o-ns,a .ns{cursor:pointer}
 @media (max-width:520px){.pubs{grid-template-columns:1fr;gap:14px}.pub{grid-template-rows:30px 1fr}.pub-c{min-height:0;padding:12px 48px 12px 14px}.pub-n{font-size:16px}.pub-aba{padding:0 12px 0 14px}}
 
 /* ───────── embargo: série ainda não publicada nas redes (some sozinho na data, via site.js) ⏳ ───────── */
-.emb-selo{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:4;display:inline-flex;align-items:center;gap:8px;
+.emb-selo{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;top:50%;translate:0 -50%;z-index:4;display:inline-flex;align-items:center;gap:8px;
   padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--paper) 70%,transparent);
   backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
   border:1px solid color-mix(in srgb,var(--verde) 55%,transparent);box-shadow:0 14px 34px -16px rgba(0,0,0,.35);
-  color:var(--ink);font:500 12px/1.1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+  color:var(--ink);font:500 12px/1.1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none;
+  max-width:calc(100% - 12px);box-sizing:border-box}
+/* texto do selo em duas linhas ("em breve" / data), centrado, para ser lido inteiro em cartão pequeno 📏 */
+.emb-t{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.emb-t span{white-space:normal;overflow-wrap:anywhere}
+.emb-t span+span{font-size:.92em;opacity:.8}
 .emb-selo i,.emb-aviso b i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 22%,transparent)}
 .st.emb,.emb .ix-m,.emb .plate,.book.emb .bk-media{position:relative;overflow:hidden}
 .emb .ix-m img,.st.emb img,.dc.emb .dc-img img,.emb .plate img,.book.emb .bk-media img{filter:blur(16px) saturate(.85);transform:scale(1.08)}
@@ -589,7 +598,9 @@ a .o-ns,a .ns{cursor:pointer}
 .emb .plate,.emb .plate:hover{cursor:default;box-shadow:none}
 .ix-row.emb .ix-name,.ed.emb .ed-stick h2,.ed-fig.emb figcaption span:first-child,.reads.emb h2,.reads.emb .read-b,
 .book.emb #bk-t,.book.emb #bk-ct,.book.emb .bk-text{filter:blur(6px);user-select:none;-webkit-user-select:none}
-.st.emb .emb-selo{padding:7px 10px;font-size:10px}
+.st.emb .emb-selo,.dc.emb .emb-selo{padding:7px 9px;gap:6px;font-size:10px;border-radius:10px}
+@media (max-width:520px){.st.emb .emb-selo{padding:6px 7px;gap:5px;font-size:9.5px;letter-spacing:.02em}}
+.st.emb .emb-selo i,.dc.emb .emb-selo i{width:7px;height:7px;box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 22%,transparent)}
 .emb-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:28px;padding:16px 20px;max-width:760px;border-radius:var(--r);
   background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid color-mix(in srgb,var(--verde) 55%,transparent)}
@@ -876,3 +887,6 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
   .rs-m,.rs.open .rs-m,.rs-m li,.rs.open .rs-m li,.rs-chev,.rs-ic,.rs-go{transition:opacity .15s,visibility 0s;transform:none;filter:none}
   .rs-m a:hover .rs-ic,.rs-m a:focus-visible .rs-ic{transform:none}
 }
+/* a cor do botão segue o post mais recente (classe c-<cor> no .rs, via site.js), não a cor da página 🎨 */
+html .rs.rs .rs-b.pill-a{background:var(--a);color:var(--a-on)}
+html[data-paleta="viva"] .rs.c-vermelho .rs-b.pill-a{background:#CA301C}
