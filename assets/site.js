@@ -136,12 +136,23 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
       }
       return { tx: BASE_TX };
     };
-    const set = (t, tex) => {
+    /* o título trocado no hover também tem o Ananse em ASCII, na cor do post do cartão (data-cor);
+       só um bloco por vez: o do título anterior é desfeito antes de montar o novo 🔤 */
+    let trocado = null;
+    const set = (t, tex, cor) => {
       if (t === cur) return; cur = t; clearTimeout(timer);
       ht.classList.add('out');
       timer = setTimeout(() => {
+        if (trocado) { trocado.destroy(); trocado = null; }
         if (t === base) ht.replaceChildren(...baseNodes);
-        else ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`); fit();
+        else {
+          ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`);
+          const o = ht.querySelector('.o-ns');
+          const pc = `var(--${cor || 'post'})`;
+          if (o) o.style.setProperty('--pc', pc);
+          if (o && window.ASCIIWake && window.ASCIIWake.ns) trocado = window.ASCIIWake.ns(o, { cor: pc });
+        }
+        fit();
         const x = tex || { tx: BASE_TX };
         ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile); ht.classList.toggle('is-base', t === base);
         ht.classList.remove('out');
@@ -149,8 +160,8 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     };
     ht.style.setProperty('--tx', BASE_TX);
     document.querySelectorAll('.st').forEach(st => {
-      st.addEventListener('mouseenter', () => set(st.dataset.name, texOf(st)));
-      st.addEventListener('focus', () => set(st.dataset.name, texOf(st)));
+      st.addEventListener('mouseenter', () => set(st.dataset.name, texOf(st), st.dataset.cor));
+      st.addEventListener('focus', () => set(st.dataset.name, texOf(st), st.dataset.cor));
     });
     document.querySelector('.strip').addEventListener('mouseleave', () => set(base));
     /* o mapa dentro das letras acompanha o mouse */
