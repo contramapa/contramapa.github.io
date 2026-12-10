@@ -1,3 +1,24 @@
+/* cor do post mais recente (pedido do Luiz, 2026-12-10): o destaque dos cartões ao passar o mouse usa essa cor.
+   Troca sozinha no horário de cada post, sem novo deploy. Para um post novo, acrescente [data e hora, cor]. 🎨 */
+const POSTS_COR = [
+  ['2026-12-10T19:20:00-03:00', 'azul'],          // circuito inferior
+  ['2026-12-15T19:20:00-03:00', 'verde'],         // limpeza urbana, parte 1
+  ['2026-12-17T19:20:00-03:00', 'vermelho'],      // TCC, parte 1
+  ['2026-12-22T19:20:00-03:00', 'laranja'],       // Acre, PPRe
+  ['2027-01-14T19:20:00-03:00', 'amarelo-verde'], // limpeza urbana, parte 2
+];
+{
+  const pinta = () => {
+    const agora = Date.now();
+    const atual = POSTS_COR.filter(([d]) => Date.parse(d) <= agora).pop() || POSTS_COR[0];
+    document.documentElement.style.setProperty('--post', `var(--${atual[1]})`);
+    const prox = POSTS_COR.find(([d]) => Date.parse(d) > agora);
+    const falta = prox && Date.parse(prox[0]) - agora;
+    if (falta && falta < 2147483647) setTimeout(pinta, falta + 500);
+  };
+  pinta();
+}
+
 /* embargo: série ainda não publicada nas redes fica desfocada até data-ate; libera sozinha no horário ⏳ */
 const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isNaN(t) && Date.now() < t; };
 {
