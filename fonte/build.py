@@ -3,6 +3,7 @@
 import pathlib, html
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
+import menu_previa  # prévia animada no menu (Mapas, Séries, Oficinas) 🎞️
 NAV = [('mapas.html', 'Mapas'), ('series.html', 'Séries'), ('oficinas.html', 'Oficinas'),
        ('reflexoes.html', 'Reflexões'), ('sobre.html', 'Sobre')]
 IG = 'https://www.instagram.com/contramapa/'
@@ -23,7 +24,7 @@ REDES = [
 
 
 # Botão "Redes sociais" do cabeçalho (pedido do Luiz, 2026-12-10): abre uma lista suspensa com os perfis,
-# no hover (mouse) ou no clique/toque. Ordem da lista e itens "em breve". Comportamento em assets/site.js. 🌐
+# no hover (mouse) ou no clique/toque. Ordem da lista e itens "logo mais". Comportamento em assets/site.js. 🌐
 RS_ORDEM = ['Instagram', 'Threads', 'Facebook', 'TikTok', 'X', 'LinkedIn', 'Pinterest', 'SpatialNode', 'Substack']
 RS_BREVE = {'Substack'}
 _CHEV = '<svg class="rs-chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -35,7 +36,7 @@ def redes_menu_html():
         f'<li role="none" style="--i:{k}"><a role="menuitem" tabindex="-1" href="{r[n][0]}" rel="me noopener" target="_blank"'
         f'{" class=\"is-breve\"" if n in RS_BREVE else ""}>'
         f'<span class="rs-ic">{_SV.format(r[n][1])}</span><span class="rs-n">{n}</span>'
-        + ('<span class="rs-tag">em breve</span>' if n in RS_BREVE else '')
+        + ('<span class="rs-tag">logo mais</span>' if n in RS_BREVE else '')
         + '<span class="rs-go" aria-hidden="true">↗</span></a></li>'
         for k, n in enumerate(RS_ORDEM))
     return (f'<div class="rs c-azul" data-rs>'  # cor sem JS; site.js troca para a cor do post mais recente (POSTS_COR)
@@ -51,7 +52,7 @@ def redes_html(cls):
 
 # Onde cada série foi publicada (pedido do Luiz, 2026-12-09): todos os lugares, sem favorecer um só.
 # O Instagram é a origem do post e aparece maior. Para acrescentar o link de um post quando ele sair,
-# preencha "post" (vale mais que "url", que é o perfil). "breve": True mostra o lugar como "Em breve". ✏️
+# preencha "post" (vale mais que "url", que é o perfil). "breve": True mostra o lugar como "Logo mais". ✏️
 _DOC = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15h6M9.5 18h4"/>'
 _ICON = {n: i for n, _, i in REDES}
 PUB_S1 = [
@@ -109,7 +110,7 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
     serie = f'<a class="novo-s" href="{serie_href}">Ver os mapas da série</a>' if serie_href else ''
     def card(p):
         ic = _SV.format(p.get('icon') or _ICON.get(p['nome'], _DOC))
-        quando = 'Em breve' if p.get('breve') else p['quando']
+        quando = 'Logo mais' if p.get('breve') else p['quando']
         det = f'<span class="pub-d">{p["det"]}</span>' if p.get('det') else ''
         cls = ' is-breve' if p.get('breve') else ''
         # cartão em forma de pasta: aba com ícone e tipo, pílula no canto com a data, corpo com o nome 🗂️
@@ -188,14 +189,16 @@ def og_tags(file, title):
 <meta name="twitter:image:alt" content="{e(title)}: cartão do contramapa com mapas recortados sobre fundo claro.">'''
 
 
+menu_previa.gerar_miniaturas()
+
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js'))).hexdigest()[:8]
 
 
 def page(file, title, search, color, body, current=None, lb=False, js=()):
     cur = current or file
-    nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
+    nav = menu_previa.nav_html(NAV, cur)
     dialog = ('<dialog id="lb" aria-label="Mapa ampliado"><div class="lb"><img id="lb-img" src="" alt=""></div>'
               '<button class="lb-close" type="button" id="lb-close">Fechar</button></dialog>') if lb else ''
     doc = f'''<!DOCTYPE html>
@@ -217,6 +220,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* paleta suave é a padrão; ?paleta=viva mostra a viva antiga, ?paleta=suave volta */try{{var q=new URLSearchParams(location.search).get("paleta");if(q)localStorage.setItem("paleta",q);if(localStorage.getItem("paleta")==="viva")document.documentElement.dataset.paleta="viva"}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/site.css?v={VER}">
+<link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
 </head>
 <body class="c-{color}">
 <header class="top">
@@ -239,7 +243,9 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
   {redes_html('redes foot-redes lab')}
 </footer>
 {dialog}
-{''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/site.js?v={VER}"></script>
+{''.join(f'<script src="assets/{j}?v={VER}"></script>' + chr(10) for j in js)}<script src="assets/ascii-wake.js?v={VER}"></script>
+<script src="assets/site.js?v={VER}"></script>
+<script src="assets/menu-previa.js?v={VER}"></script>
 </body>
 </html>
 '''
@@ -274,28 +280,34 @@ M = {x['id']: x for x in MAPS}
 S2 = 'serie-limpeza-urbana.html'
 
 # Embargo: série ainda não publicada nas redes fica desfocada, com selo, até a data (fonte/embargo.py). ⏳
-from embargo import ativo as _emb_ativo
+from embargo import ativo as _emb_ativo, oficina as _of_emb
 EMB = {S2: _emb_ativo(S2)}
 
 
 def emb(href):
-    return EMB.get(href.split('#')[0])
+    pg, _, ancora = href.partition('#')
+    if pg == 'oficinas.html' and ancora:  # oficina "logo mais", sem data (fonte/embargo.py) 🔒
+        return _of_emb(ancora)
+    return EMB.get(pg)
 
 
 def emb_cls(href):
-    return ' emb' if emb(href) else ''
+    e = emb(href)
+    if not e:
+        return ''
+    return ' emb emb-img' if href.startswith('oficinas.html#') else ' emb'  # oficinas: desfoque só nas imagens
 
 
 def emb_at(href):
     e = emb(href)
-    return f' data-ate="{e[0]}"' if e else ''
+    return f' data-ate="{e[0]}"' if e and e[0] else ''  # sem data: o desfoque só sai num novo build
 
 
 def selo(href):
     e = emb(href)
     if not e:
         return ''
-    # "Em breve · 15/12 às 19h20" vira duas linhas, para caber inteiro em cartão estreito 📏
+    # "Logo mais · 15/12 às 19h20" vira duas linhas, para caber inteiro em cartão estreito 📏
     linhas = ''.join(f'<span>{t}</span>' for t in e[1].split(' · '))
     return f'<span class="emb-selo" aria-label="{e[1]}"><i aria-hidden="true"></i><span class="emb-t">{linhas}</span></span>'
 FONTE_VARR = 'Prefeitura de São Paulo, SELIMP/AMLURB 2021; CEM 2020'
@@ -320,20 +332,25 @@ for m in MAPS2:
     m.update(ano='2021', w=1275, h=1594, serie='Série 2', href=f'{S2}#{m["id"]}')
     M[m['id']] = m
 
+# Oficinas "logo mais" (fonte/embargo.py): o resumo real fica fora do repositório (oficinas_privado.py,
+# na pasta do projeto site-oficinas-originais/). Ao liberar, troque RESUMO_BREVE pelo texto de lá. 🔒
+# Texto provisório (pedido do Luiz, 2026-12-10): o nome do adinkra da marca repetido, em cinza claro.
+ANANSE = 'Ananse Ntontan'
+RESUMO_BREVE = ', '.join([ANANSE] * 6) + '.'
 # período, título, código, território, instituição, filtro, resumo, etiquetas, cor, nome curto
 OFICINAS = [
     ('2026.2', 'Oficina Chegança e Assembleia de Conceitos Vivos', 'ARQC18', 'FAUFBA, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
-     'Oficina de abertura do componente ARQC18 no semestre 2026.2, seguida da assembleia de conceitos vivos, com registro fotográfico das produções das turmas.', ['Co-docência'], 'vermelho', 'Salvador'),
+     RESUMO_BREVE, ['Co-docência'], 'vermelho', 'Salvador'),
     ('2026.1', 'Oficina Vida Urbana, Transporte e Mobilidade', 'ARQC18', 'Avenida Bonocô e arredores, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
-     'Oficina de campo imersiva e sensorial, em parceria com o Observatório de Mobilidade (ObMob). O deslocamento é a ferramenta analítica para debater desintegração intermodal, desigualdades de gênero, raça e classe no transporte, tarifa zero e os impactos de obras em áreas racializadas, com destaque para o Subúrbio Ferroviário.', ['Intraurbana', 'Co-docência'], 'laranja', 'Bonocô'),
+     RESUMO_BREVE, ['Intraurbana', 'Co-docência'], 'laranja', 'Bonocô'),
     ('2023.3', 'Oficina de Planejamento e Governança Metropolitana', 'OPGM', 'Região Metropolitana de Maceió (AL)', 'Graduação, UFABC', 'ufabc',
-     'Diagnóstico da Região Metropolitana de Maceió nas dimensões jurídico-institucional, sociodemográfica, econômica e ambiental, com o caso Braskem, as funções públicas de interesse comum e cenário tendencial. Inclui matriz de projetos e resumo executivo.', ['Metropolitana', 'Em equipe'], 'azul', 'Maceió'),
+     RESUMO_BREVE, ['Metropolitana', 'Em equipe'], 'azul', 'Maceió'),
     ('2023.2', 'Oficina de Planejamento Urbano', 'OPU', 'Taboão da Serra (SP)', 'Graduação, UFABC', 'ufabc',
-     'Diagnóstico e diretrizes para Taboão da Serra, com minuta de Lei do Plano Diretor Participativo, proposta de zoneamento, roteiro de campo e mapas de equipamentos urbanos e de síntese.', ['Urbana municipal', 'Em equipe'], 'amarelo', 'Taboão'),
+     RESUMO_BREVE, ['Urbana municipal', 'Em equipe'], 'amarelo', 'Taboão'),
     ('2023.1', 'Oficina de Planejamento de Áreas Periurbanas, Interioranas e Rurais', 'OPAPIR', 'Maricá (RJ)', 'Graduação, UFABC', 'ufabc',
-     'Policy brief “Transformações rurais nas bordas da metrópole: o caso de Maricá (RJ)”. Mudança sociodemográfica, expansão urbana de 1993 a 2023 com imagens Landsat e projeção de uso do solo para 2043.', ['Periurbana e rural', 'Em equipe'], 'verde', 'Maricá'),
+     RESUMO_BREVE, ['Periurbana e rural', 'Em equipe'], 'verde', 'Maricá'),
     ('2022.3', 'Oficina de Planejamento Macro e Mesorregional', 'OPMMR', 'Bacia do Tocantins-Araguaia e estado do Tocantins', 'Graduação, UFABC', 'ufabc',
-     'Diagnóstico da dimensão social da bacia, seguido de prognóstico. Série de mapas sobre demografia e migração, IDHM, Gini e Theil, educação, saúde, questão étnico-racial, gênero e conflitos socioambientais, com regionalização e mapa-síntese.', ['Macro e mesorregional', 'Em equipe'], 'roxo', 'Tocantins'),
+     RESUMO_BREVE, ['Macro e mesorregional', 'Em equipe'], 'roxo', 'Tocantins'),
 ]
 
 
@@ -437,7 +454,8 @@ BOOKS[S2] = dict(n='S2', c='verde', kick='Série 2 · 2022 a 2023', t='Onde a va
     meta=[('Origem', 'Iniciação científica, UFABC'), ('Orientação', 'Thais Tartalha do Nascimento Lombardi')], go='Abrir a série', emb=emb(S2))
 for o in OFICINAS:
     BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
-        media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas')
+        media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas',
+        emb=(_of_emb(o[2].lower() + o[0].replace('.', '')) or None) and ('', 'Logo mais', 'img'))
 BOOKS_JSON = json.dumps(BOOKS, ensure_ascii=False).replace('</', '<\\/')
 BOOK_HTML = f'''<div class="book" id="book" hidden>
   <div class="book-bg" data-close></div>
@@ -476,7 +494,15 @@ STRIP = [
     ('Empregos', mimg('empregos-alta', '30% 40%'), 'serie-circuito-inferior.html#empregos-alta', 'w1'),
     ('Tocantins', tile('OPMMR', 'roxo'), 'oficinas.html#opmmr20223', 'w1'),
 ]
-strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}">{media}{selo(h)}</a>' for n, media, h, c in STRIP)
+def post_cor(h, media):
+    """Cor do post ligado ao cartão: série 1 azul, série 2 verde, oficina na cor da própria capa;
+    o resto (caderno, sobre) fica sem, e o site usa a do post mais recente (--post)."""
+    if h.startswith('serie-circuito-inferior'): return 'azul'
+    if h.startswith(S2.split('#')[0]): return 'verde'
+    m = _re.search(r'--t:var\(--([a-z-]+)\)', media)
+    return m.group(1) if m else ''
+
+strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}"{f" data-cor=\"{post_cor(h, media)}\"" if post_cor(h, media) else ""}>{media}{selo(h)}</a>' for n, media, h, c in STRIP)
 
 DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
     (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
@@ -552,7 +578,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + BOOK_HTML
-page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, js=('ascii-wake.js',))
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS) + 2) + f'''
@@ -567,7 +593,7 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
 page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
 
 # ═════════ Séries ═════════
-NEXT = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
+NEXT = menu_previa.PROXIMAS  # lista em fonte/menu_previa.py (a prévia do menu também usa)
 series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 2) + f'''
 <section class="ix-wrap">
   <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', f'{len(MAPS)} mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}{ix_row(2, '2022 a 2023 · UFABC', '2 mapas · 3 gráficos', 'Limpeza urbana', mimg('varricao-zl2'), S2)}</div>
@@ -737,72 +763,32 @@ page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfi
 # ═════════ Oficinas ═════════
 
 # ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
-OF_GAL = {
-    'arqc1820262': ('cheganca', [
-        ('assembleia-2449', 'Assembleia: arquitetura, cidade e relações étnico-raciais', 'Cartaz da assembleia de conceitos vivos escrito a mão em várias cores, com palavras como gênero, espaço e diversidade e o desenho de um prédio.', 577, 433),
-        ('assembleia-2451', 'Assembleia: conceito escrito', 'Folha com um texto manuscrito em letras de forma sobre arquitetura e cidade, relações étnico-raciais e de gênero.', 577, 433),
-        ('oficina-2343', 'Fio vermelho', 'Folha branca com um fio de lã vermelho enrolado em laçadas e um pequeno recorte preso por um prendedor.', 433, 577),
-        ('oficina-2344', 'Comida e casa', 'Colagem com recortes de pratos de comida, casas e um mapa antigo sobre folha branca.', 433, 577),
-        ('oficina-2345', 'Cidade desenhada sobre fotos', 'Colagem de fotos de rua e de um interior com desenhos de linhas azuis e verdes por cima.', 433, 577),
-        ('oficina-2348', 'Paisagens recortadas', 'Colagem com recortes de praia, mata, rio e uma abóbora.', 577, 433),
-        ('oficina-2349', 'Papel kraft e jornal', 'Colagem com papel kraft rasgado, recortes de jornal e uma imagem colorida no centro.', 577, 433),
-        ('oficina-2350', 'Responsabilidade', 'Colagem com a palavra Responsabilidade em letras recortadas, comidas, um mapa e paisagens.', 577, 433),
-        ('oficina-2351', 'Tramas e texturas', 'Colagem de papéis com padrões vermelhos, folhagem e um quadrado azul.', 577, 433),
-        ('oficina-2353', 'Liberdade', 'Colagem com a palavra Liberdade na vertical, recortes de casarios e uma foto de festa popular.', 577, 433),
-        ('oficina-2356', 'Trajeto em linha azul', 'Desenho em caneta azul de um trajeto com viaduto, ônibus e trem.', 577, 433),
-        ('oficina-2358', 'Mapa de lã', 'Folha recortada com um mapa desenhado e contornado por fio de lã vermelho, cercado de frases escritas à mão.', 577, 433),
-        ('oficina-2360', 'Mosaico de recortes', 'Colagem densa de fotos, padrões coloridos e palavras recortadas de revista.', 577, 433),
-        ('oficina-2364', 'Adapte-se', 'Colagem com um mapa colorido recortado, um personagem e a palavra Adapte-se escrita embaixo.', 577, 433),
-        ('oficina-2366', 'Cidade e mapa azul', 'Colagem com uma vista aérea de bairro e um mapa azul dobrado que se estende para fora da folha.', 577, 433),
-        ('oficina-2367', 'Raízes', 'Desenho de uma árvore com raízes em linhas vermelhas e pretas, mãos coloridas na base e um botão vermelho no alto.', 433, 577)]),
-    'arqc1820261': ('arqc18', [
-        ('roteiro', 'Roteiro da oficina de campo', 'Primeira página do roteiro da Oficina Vida Urbana, Transporte e Mobilidade, com informações gerais, ponto de encontro na estação Bonocô e apresentação da proposta.', 1242, 1755)]),
-    'opgm20233': ('opgm', [
-        ('macrozoneamento-rmm', 'Macrozoneamento proposto', 'Mapa da Região Metropolitana de Maceió dividida em cinco macrozonas: expansão urbana e centralidade, interesse turístico, núcleo metropolitano, requalificação socioeconômica e ambiental, e rural metropolitano.', 1800, 1272),
-        ('sociodemografico-2', 'Renda acima de 5 salários mínimos', 'Mapa dos municípios da Região Metropolitana de Maceió em tons de roxo, com a renda de mais de 5 salários mínimos mais alta em Maceió e no litoral.', 1800, 1272),
-        ('sociodemografico', 'Razão de dependência', 'Mapa dos municípios da Região Metropolitana de Maceió com a razão de dependência em 2010, do verde ao vermelho, mais alta nos municípios do interior.', 1800, 1272),
-        ('capa-diagnostico', 'Etapa 1: diagnóstico', 'Capa do diagnóstico da Região Metropolitana de Maceió, com formas geométricas em verde, amarelo e vermelho.', 1800, 1013),
-        ('capa-macrozoneamento', 'Etapa 2: macrozoneamento e diretrizes', 'Capa da etapa de macrozoneamento e diretrizes da Região Metropolitana de Maceió.', 1800, 1013)]),
-    'opu20232': ('opu', [
-        ('sintese', 'Mapa-síntese', 'Mapa-síntese de Taboão da Serra sobre imagem de satélite, com densidade demográfica, vulnerabilidade, aglomerados subnormais, centralidades e vetores de urbanização.', 1800, 1272),
-        ('proposta-zoneamento', 'Proposta de zoneamento', 'Mapa de Taboão da Serra com a proposta de zoneamento: zonas de diversificação econômica, qualificação urbana, proteção ambiental, mista, predominantemente residencial e residencial.', 1800, 1272),
-        ('proposta-zoneamento-2', 'Zoneamento especial', 'Mapa da proposta de zoneamento especial de Taboão da Serra, com zonas especiais de interesse social, de preservação ambiental e de conservação ambiental.', 1800, 1272),
-        ('ambiente-urbano-4', 'Equipamentos urbanos por tipo', 'Seis pequenos mapas de Taboão da Serra com a concentração de equipamentos de saúde, segurança, esporte e lazer, cultura e escolas estaduais e municipais.', 1800, 1272),
-        ('ipvs-2010-10', 'Vulnerabilidade social (IPVS 2010)', 'Mapa de Taboão da Serra pelo Índice Paulista de Vulnerabilidade Social, com as áreas de vulnerabilidade alta e muito alta concentradas no sul do município.', 1800, 1272),
-        ('ambiente-urbano', 'ZEIS ocupadas e aglomerados subnormais', 'Mapa de Taboão da Serra sobre imagem de satélite com aglomerados subnormais, ZEIS ocupadas e assentamentos precários em tons de rosa.', 1800, 1272),
-        ('vetores-expansao-adensamento-7', 'Vetores de expansão e adensamento', 'Mapa de Taboão da Serra com densidade demográfica em tons de laranja, ZEIS e círculos tracejados marcando os vetores de expansão e adensamento.', 1800, 1272),
-        ('uso-cobertura-solo-6', 'Uso e cobertura do solo, 2006 a 2021', 'Seis mapas de Taboão da Serra com o uso e cobertura do solo de 2006 a 2021, quase todo o município em infraestrutura urbana.', 1800, 1272),
-        ('od', 'Viagens por trabalho (OD 2017)', 'Mapa de linhas de viagem com origem em Taboão da Serra por motivo de trabalho na indústria, comércio e serviços, ligando o município à Região Metropolitana.', 1800, 1272)]),
-    'opapir20231': ('opapir', [
-        ('capa-policy-brief', 'Policy brief nº 4', 'Primeira página do policy brief Transformações rurais nas bordas da metrópole: o caso de Maricá (RJ), com mapa de localização e texto em duas colunas.', 1240, 1755),
-        ('sintese', 'Mapa-síntese', 'Mapa-síntese de Maricá com vetores de urbanização, APA, domicílios de uso ocasional e manchas de população negra, renda e urbanização.', 1800, 1272),
-        ('mancha-urbana-2023', 'Mancha urbana em 2023', 'Mapa da mancha urbana de Maricá em relação à Região Metropolitana do Rio de Janeiro, sobre imagem de satélite.', 1800, 1272),
-        ('uso-cobertura-solo', 'Uso e cobertura do solo, 1985 a 2021', 'Quatro mapas de Maricá com o uso e cobertura do solo em 1985, 2000, 2010 e 2021, com a urbanização crescendo ao longo do litoral.', 1800, 1272),
-        ('cenario-inercial', 'Cenário inercial em 2043', 'Mapa de Maricá em 2043 no cenário inercial, com a urbanização densa em rosa avançando sobre a vegetação.', 1800, 1272),
-        ('cenario-propositivo', 'Cenário propositivo em 2043', 'Mapa de Maricá em 2043 no cenário propositivo, com a urbanização contida e mais vegetação preservada.', 1800, 1272),
-        ('perfil-sociodemografico', 'População negra e branca', 'Dois mapas de Maricá por setor censitário com a proporção de população branca em azul e negra em vermelho, com histogramas.', 1800, 1272),
-        ('perfil-sociodemografico-7-7', 'Densidade e anúncios de lotes', 'Mapa de Maricá com a densidade demográfica em verde e pontos de anúncios de lotes, terrenos e condomínios por faixa de preço.', 1800, 1272),
-        ('perfil-sociodemografico-3', 'Domicílios ocupados, ocasionais e vagos', 'Três mapas de Maricá com a proporção de domicílios ocupados, de uso ocasional e vagos em 2010.', 1800, 1272)]),
-    'opmmr20223': ('opmmr', [
-        ('populacao-negra-total', 'População negra', 'Mapa do Brasil por município com a proporção de população negra em tons de vermelho, com ampliações da bacia do Tocantins-Araguaia e do estado do Tocantins.', 1800, 1273),
-        ('populacao-indigena-total', 'População indígena', 'Mapa do Brasil por município com a proporção de população indígena em verde, com ampliações da bacia do Tocantins-Araguaia e do Tocantins.', 1800, 1273),
-        ('territorios-indigena-quilombola-2', 'Territórios quilombolas', 'Mapa do Tocantins e da bacia com os territórios quilombolas e quatro recortes ampliados.', 1800, 1272),
-        ('territorios-indigena-quilombola', 'Territórios indígenas', 'Mapa do Tocantins e da bacia com os territórios indígenas e quatro recortes ampliados.', 1800, 1272),
-        ('idhm', 'IDHM 2010', 'Mapa dos municípios da bacia do Tocantins-Araguaia pelo IDHM de 2010, em quatro classes.', 1800, 1272),
-        ('indice-theil', 'Índice de Theil 2010', 'Mapa dos municípios da bacia do Tocantins-Araguaia pelo índice de Theil de 2010, com a desigualdade de renda mais alta em vermelho.', 1800, 1272),
-        ('socioeconomico-5', 'Vulnerabilidade social 2010', 'Mapa do Brasil pelo Índice de Vulnerabilidade Social de 2010, com ampliações da bacia e do Tocantins.', 1800, 1273),
-        ('densidade-demografica-2010', 'Densidade demográfica 2010', 'Mapa do Brasil por município com a densidade demográfica de 2010, com ampliações da bacia e do Tocantins.', 1800, 1273),
-        ('homicidio', 'Homicídios por arma de fogo', 'Mapa do Brasil com a taxa de homicídios por arma de fogo a cada 10 mil habitantes, em tons de vermelho, com ampliações da bacia e do Tocantins.', 1800, 1273)]),
+# Só oficinas liberadas entram aqui, com os dados reais (copiar de oficinas_privado.py ao liberar). 🔒
+OF_GAL = {}
+OF_BREVE = {  # oficina: (largura, altura, tipo genérico) de cada item; imagens desfocadas em img/oficinas/breve/<oficina>-NN.webp
+    'arqc1820262': [(577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (433, 577, 'Produção da turma'), (433, 577, 'Produção da turma'), (433, 577, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (433, 577, 'Produção da turma')],
+    'arqc1820261': [(1242, 1755, 'Roteiro')],
+    'opgm20233': [(1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1013, 'Capa'), (1800, 1013, 'Capa')],
+    'opu20232': [(1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa')],
+    'opapir20231': [(1240, 1755, 'Capa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa')],
+    'opmmr20223': [(1800, 1273, 'Mapa'), (1800, 1273, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1273, 'Mapa'), (1800, 1273, 'Mapa'), (1800, 1273, 'Mapa')],
 }
 
 
 def of_gal(oid):
     """Estante: cada mapa ou documento vira uma lombada que abre mostrando a capa e a ficha."""
-    if oid not in OF_GAL:
-        return ''
     o = next(x for x in OFICINAS if x[2].lower() + x[0].replace('.', '') == oid)
     cor = o[8]
-    pasta, items = OF_GAL[oid]
+    breve = _of_emb(oid)
+    if breve and oid in OF_BREVE:  # logo mais: lombadas de pé, mas só com imagem desfocada e ficha provisória 🔒
+        pasta = 'breve'
+        items = [(f'{oid}-{n:02d}', ANANSE, ', '.join([ANANSE] * 3) + '.', w, h)
+                 for n, (w, h, tp) in enumerate(OF_BREVE[oid], 1)]
+        tipos = [tp for w, h, tp in OF_BREVE[oid]]
+    elif oid in OF_GAL:
+        pasta, items = OF_GAL[oid]
+    else:
+        return ''
     import random
     r = random.Random(oid)
     books = []
@@ -810,29 +796,36 @@ def of_gal(oid):
         estilo = ['cor', 'papel', 'img'][(n + len(oid)) % 3]
         bw = r.choice([40, 46, 52, 58, 64])
         bh = r.choice([84, 88, 92, 96, 100])
-        tipo = 'Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa'))
+        tipo = tipos[n - 1] if breve else ('Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa')))
+        src_p = f'img/oficinas/{pasta}/{f}' + ('' if breve else '-p')  # a versão desfocada tem um arquivo só
+        src_g = f'img/oficinas/{pasta}/{f}'
         books.append(
             f'<div class="bk bk-{estilo}" style="--bw:{bw}px;--bh:{bh}%;--c:var(--{cor});--pos:{r.randint(10, 90)}%">'
             f'<button class="bk-sp" type="button" aria-expanded="false" aria-label="Abrir: {html.escape(t)}">'
-            f'<span class="bk-tx" style="background-image:url(img/oficinas/{pasta}/{f}-p.webp)"></span>'
+            f'<span class="bk-tx" style="background-image:url({src_p}.webp)"></span>'
             f'<b class="bk-ti">{html.escape(t)}</b><i class="bk-no">{n:02d}</i></button>'
             f'<div class="bk-op">'
-            f'<div class="plate bk-cv" role="button" tabindex="-1" data-src="img/oficinas/{pasta}/{f}.webp" aria-label="Ampliar: {html.escape(t)}">'
-            f'<img src="img/oficinas/{pasta}/{f}-p.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
+            f'<div class="plate bk-cv" role="button" tabindex="-1" data-src="{src_g}.webp" aria-label="Ampliar: {html.escape(t)}">'
+            f'<img src="{src_p}.webp" width="{w}" height="{h}" alt="{html.escape(a)}" loading="lazy"></div>'
             f'<div class="bk-inf"><p class="lab">{o[2]} · {o[0]} · {n:02d}/{len(items):02d}</p><h4>{html.escape(t)}</h4><p>{html.escape(a)}</p>'
             f'<dl><div><dt>Tipo</dt><dd>{tipo}</dd></div><div><dt>Território</dt><dd>{html.escape(o[3])}</dd></div><div><dt>Instituição</dt><dd>{html.escape(o[4])}</dd></div></dl>'
             f'<p class="bk-act"><button type="button" class="pill-a bk-zoom">Ampliar</button><button type="button" class="bk-cl">Fechar</button></p></div></div></div>')
-    return (f'<div class="og shelf"><p class="lab og-h">Estante · {len(items):02d} <span class="mute">passe o mouse e clique numa lombada para abrir</span></p>'
+    dica = 'as lombadas abrem desfocadas até a estreia' if breve else 'passe o mouse e clique numa lombada para abrir'
+    return (f'<div class="og shelf"><p class="lab og-h">Estante · {len(items):02d} <span class="mute">{dica}</span></p>'
             f'<div class="sh"><div class="sh-row">{"".join(books)}</div></div></div>')
 
+AVISO_OF = ('<p class="emb-aviso rv"><b><i aria-hidden="true"></i>Logo mais</b>'
+            '<span>As oficinas saem nas redes ao longo dos próximos posts, ainda sem data. Até lá, a estante fica de pé, '
+            'mas as imagens aparecem desfocadas.</span></p>') if any(_of_emb(k) for k in OF_BREVE) else ''
 orows = ''.join(
-    f'<article class="of rv" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
-    f'<div class="of-tile">{tile(o[2], o[8])}</div>'
+    f'<article class="of rv{emb_cls("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
+    f'<div class="of-tile">{tile(o[2], o[8])}{selo("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}</div>'
     f'<div class="of-a"><p class="lab">{o[0]} · {o[4]}</p><h3>{o[1]}</h3><p class="mute">{o[3]}</p></div>'
-    f'<div class="of-b"><p>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
+    f'<div class="of-b"><p{" class=ph" if o[6] == RESUMO_BREVE else ""}>{o[6]}</p><p>{"".join(f"<span class=tag>{t}</span>" for t in o[7])}</p></div>'
     f'{of_gal(o[2].lower() + o[0].replace(".", ""))}</article>' for o in OFICINAS)
 oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy brief, minuta de plano diretor e materiais pedagógicos. As oficinas da graduação em Planejamento Territorial (UFABC) e as de prática territorial no tirocínio docente (UFBA).', len(OFICINAS)) + f'''
 <section class="ix-wrap">
+  {AVISO_OF}
   <div class="chips" data-for="olist" data-count="ocount" role="group" aria-label="Filtrar por instituição">
     <button type="button" data-f="todos">Todas</button><button type="button" data-f="ufba">UFBA · tirocínio</button><button type="button" data-f="ufabc">UFABC · graduação</button>
     <span class="lab mute" id="ocount" aria-live="polite"></span>
@@ -844,7 +837,7 @@ page('oficinas.html', 'Oficinas · contramapa', 'Lista editorial de oficinas de 
 # ═════════ Reflexões ═════════
 reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''
 <section class="ix-wrap">
-  <div class="soon rv"><p class="lab">Primeiro ensaio em breve</p>
+  <div class="soon rv"><p class="lab">Primeiro ensaio logo mais</p>
   <p class="big-quote">Os textos saem primeiro no Instagram, às quintas, 19h20, e ficam arquivados aqui.</p>
   <p class="mute">Enquanto isso, acompanhe em <a href="{IG}">{IG_AT}</a>.</p></div>
   <div class="cal">

@@ -22,7 +22,8 @@ const POSTS_COR = [
 }
 
 /* embargo: série ainda não publicada nas redes fica desfocada até data-ate; libera sozinha no horário ⏳ */
-const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isNaN(t) && Date.now() < t; };
+/* sem data-ate (oficinas "logo mais", sem data): segue desfocada até um novo build 🔒 */
+const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.classList.contains('emb'); const t = Date.parse(el.dataset.ate); return !isNaN(t) && Date.now() < t; };
 {
   document.querySelectorAll('[data-ate]').forEach(el => {
     const t = Date.parse(el.dataset.ate); if (isNaN(t)) return;
@@ -135,12 +136,23 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       }
       return { tx: BASE_TX };
     };
-    const set = (t, tex) => {
+    /* o título trocado no hover também tem o Ananse em ASCII, na cor do post do cartão (data-cor);
+       só um bloco por vez: o do título anterior é desfeito antes de montar o novo 🔤 */
+    let trocado = null;
+    const set = (t, tex, cor) => {
       if (t === cur) return; cur = t; clearTimeout(timer);
       ht.classList.add('out');
       timer = setTimeout(() => {
+        if (trocado) { trocado.destroy(); trocado = null; }
         if (t === base) ht.replaceChildren(...baseNodes);
-        else ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`); fit();
+        else {
+          ht.innerHTML = t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/[oO]/, m => `<span class="o-ns">${m}</span>`);
+          const o = ht.querySelector('.o-ns');
+          const pc = `var(--${cor || 'post'})`;
+          if (o) o.style.setProperty('--pc', pc);
+          if (o && window.ASCIIWake && window.ASCIIWake.ns) trocado = window.ASCIIWake.ns(o, { cor: pc });
+        }
+        fit();
         const x = tex || { tx: BASE_TX };
         ht.style.setProperty('--tx', x.tx); ht.classList.toggle('tile-tx', !!x.tile); ht.classList.toggle('is-base', t === base);
         ht.classList.remove('out');
@@ -148,8 +160,8 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
     };
     ht.style.setProperty('--tx', BASE_TX);
     document.querySelectorAll('.st').forEach(st => {
-      st.addEventListener('mouseenter', () => set(st.dataset.name, texOf(st)));
-      st.addEventListener('focus', () => set(st.dataset.name, texOf(st)));
+      st.addEventListener('mouseenter', () => set(st.dataset.name, texOf(st), st.dataset.cor));
+      st.addEventListener('focus', () => set(st.dataset.name, texOf(st), st.dataset.cor));
     });
     document.querySelector('.strip').addEventListener('mouseleave', () => set(base));
     /* o mapa dentro das letras acompanha o mouse */
@@ -270,8 +282,8 @@ const embAtivo = el => { const t = Date.parse(el && el.dataset.ate); return !isN
       front.style.setProperty('--bk', `var(--${b.c})`); front.className = 'bk-front ' + b.c;
       $('bk-n').textContent = b.n; $('bk-ct').textContent = b.t;
       $('bk-kick').textContent = b.kick; $('bk-t').textContent = b.t;
-      const em = b.emb && Date.now() < Date.parse(b.emb[0]);
-      book.classList.toggle('emb', !!em);
+      const em = b.emb && (!b.emb[0] || Date.now() < Date.parse(b.emb[0]));
+      book.classList.toggle('emb', !!em); book.classList.toggle('emb-img', !!em && b.emb[2] === 'img'); /* oficinas: só a imagem desfoca */
       $('bk-media').innerHTML = b.media + (em ? `<span class="emb-selo" aria-label="${esc(b.emb[1])}"><i aria-hidden="true"></i><span class="emb-t">${b.emb[1].split(' · ').map(t => `<span>${esc(t)}</span>`).join('')}</span></span>` : '');
       $('bk-text').innerHTML = b.text.map(p => `<p>${esc(p)}</p>`).join('');
       $('bk-meta').innerHTML = b.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
