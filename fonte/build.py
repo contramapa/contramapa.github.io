@@ -291,7 +291,10 @@ def emb(href):
 
 
 def emb_cls(href):
-    return ' emb' if emb(href) else ''
+    e = emb(href)
+    if not e:
+        return ''
+    return ' emb emb-img' if href.startswith('oficinas.html#') else ' emb'  # oficinas: desfoque só nas imagens
 
 
 def emb_at(href):
@@ -330,7 +333,7 @@ for m in MAPS2:
 
 # Oficinas "logo mais" (fonte/embargo.py): o resumo real fica fora do repositório (oficinas_privado.py,
 # na pasta do projeto site-oficinas-originais/). Ao liberar, troque RESUMO_BREVE pelo texto de lá. 🔒
-RESUMO_BREVE = 'Conteúdo em preparação. Esta oficina sai nas redes logo mais; até lá, mapas, fotos e textos ficam guardados.'
+RESUMO_BREVE = 'Os mapas, as fotos e o texto desta oficina chegam ao site junto com o post nas redes.'
 # período, título, código, território, instituição, filtro, resumo, etiquetas, cor, nome curto
 OFICINAS = [
     ('2026.2', 'Oficina Chegança e Assembleia de Conceitos Vivos', 'ARQC18', 'FAUFBA, Salvador (BA)', 'Tirocínio docente, UFBA', 'ufba',
@@ -449,7 +452,7 @@ BOOKS[S2] = dict(n='S2', c='verde', kick='Série 2 · 2022 a 2023', t='Onde a va
 for o in OFICINAS:
     BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
         media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas',
-        emb=_of_emb(o[2].lower() + o[0].replace('.', '')))
+        emb=(_of_emb(o[2].lower() + o[0].replace('.', '')) or None) and ('', 'Logo mais', 'img'))
 BOOKS_JSON = json.dumps(BOOKS, ensure_ascii=False).replace('</', '<\\/')
 BOOK_HTML = f'''<div class="book" id="book" hidden>
   <div class="book-bg" data-close></div>
@@ -750,13 +753,13 @@ page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfi
 # ───────── galerias das oficinas: (arquivo em img/oficinas/<pasta>/, título, alt, largura, altura) ─────────
 # Só oficinas liberadas entram aqui, com os dados reais (copiar de oficinas_privado.py ao liberar). 🔒
 OF_GAL = {}
-OF_BREVE = {  # oficina: (largura, altura) de cada item; imagens desfocadas em img/oficinas/breve/<oficina>-NN.webp
-    'arqc1820262': [(577, 433), (577, 433), (433, 577), (433, 577), (433, 577), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (577, 433), (433, 577)],
-    'arqc1820261': [(1242, 1755)],
-    'opgm20233': [(1800, 1272), (1800, 1272), (1800, 1272), (1800, 1013), (1800, 1013)],
-    'opu20232': [(1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272)],
-    'opapir20231': [(1240, 1755), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272)],
-    'opmmr20223': [(1800, 1273), (1800, 1273), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1272), (1800, 1273), (1800, 1273), (1800, 1273)],
+OF_BREVE = {  # oficina: (largura, altura, tipo genérico) de cada item; imagens desfocadas em img/oficinas/breve/<oficina>-NN.webp
+    'arqc1820262': [(577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (433, 577, 'Produção da turma'), (433, 577, 'Produção da turma'), (433, 577, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (577, 433, 'Produção da turma'), (433, 577, 'Produção da turma')],
+    'arqc1820261': [(1242, 1755, 'Roteiro')],
+    'opgm20233': [(1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1013, 'Capa'), (1800, 1013, 'Capa')],
+    'opu20232': [(1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa')],
+    'opapir20231': [(1240, 1755, 'Capa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa')],
+    'opmmr20223': [(1800, 1273, 'Mapa'), (1800, 1273, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1272, 'Mapa'), (1800, 1273, 'Mapa'), (1800, 1273, 'Mapa'), (1800, 1273, 'Mapa')],
 }
 
 
@@ -767,8 +770,9 @@ def of_gal(oid):
     breve = _of_emb(oid)
     if breve and oid in OF_BREVE:  # logo mais: lombadas de pé, mas só com imagem desfocada e ficha provisória 🔒
         pasta = 'breve'
-        items = [(f'{oid}-{n:02d}', f'Logo mais · {n:02d}', 'Imagem desfocada: o conteúdo desta oficina sai nas redes logo mais.', w, h)
-                 for n, (w, h) in enumerate(OF_BREVE[oid], 1)]
+        items = [(f'{oid}-{n:02d}', f'{tp} {n:02d}', 'A imagem fica nítida quando a oficina sair nas redes.', w, h)
+                 for n, (w, h, tp) in enumerate(OF_BREVE[oid], 1)]
+        tipos = [tp for w, h, tp in OF_BREVE[oid]]
     elif oid in OF_GAL:
         pasta, items = OF_GAL[oid]
     else:
@@ -780,7 +784,7 @@ def of_gal(oid):
         estilo = ['cor', 'papel', 'img'][(n + len(oid)) % 3]
         bw = r.choice([40, 46, 52, 58, 64])
         bh = r.choice([84, 88, 92, 96, 100])
-        tipo = 'Logo mais' if breve else ('Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa')))
+        tipo = tipos[n - 1] if breve else ('Capa' if f.startswith('capa') else ('Roteiro' if f == 'roteiro' else ('Produção da turma' if pasta == 'cheganca' else 'Mapa')))
         src_p = f'img/oficinas/{pasta}/{f}' + ('' if breve else '-p')  # a versão desfocada tem um arquivo só
         src_g = f'img/oficinas/{pasta}/{f}'
         books.append(
@@ -800,7 +804,7 @@ def of_gal(oid):
 
 AVISO_OF = ('<p class="emb-aviso rv"><b><i aria-hidden="true"></i>Logo mais</b>'
             '<span>As oficinas saem nas redes ao longo dos próximos posts, ainda sem data. Até lá, a estante fica de pé, '
-            'mas mapas, fotos e textos aparecem desfocados.</span></p>') if any(_of_emb(k) for k in OF_BREVE) else ''
+            'mas as imagens aparecem desfocadas.</span></p>') if any(_of_emb(k) for k in OF_BREVE) else ''
 orows = ''.join(
     f'<article class="of rv{emb_cls("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}" id="{o[2].lower()}{o[0].replace(".", "")}" data-t="{o[5]}">'
     f'<div class="of-tile">{tile(o[2], o[8])}{selo("oficinas.html#" + o[2].lower() + o[0].replace(".", ""))}</div>'
