@@ -75,11 +75,11 @@ main{padding-top:58px}
 .tile b{font:600 clamp(16px,1.6vw,22px)/1 var(--lab);letter-spacing:.02em}
 .tile small{font:500 11px/1.3 var(--lab);text-transform:uppercase;letter-spacing:.04em;opacity:.9}
 [style*="--amarelo"].tile{color:var(--ink)}
-.hero-t{text-align:center;font-size:clamp(64px,15vw,260px);line-height:.85;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;padding:0 var(--pad)}
+.hero-t{text-align:center;font-size:clamp(64px,15vw,260px);line-height:.85;letter-spacing:-.04em;text-transform:lowercase;white-space:nowrap;padding:0 var(--pad)}
 .hero-t span{display:inline-block;transition:opacity .35s,filter .35s,transform .45s var(--ease)}
 .hero-t span.out{opacity:0;filter:blur(10px);transform:translateY(.08em)}
 .hero-t span.dim{color:#b9b7b1}
-.hero-t span.is-base{text-transform:none} /* nome contramapa sempre minúsculo */
+.hero-t span.is-base{text-transform:none} /* nome contramapa sempre minúsculo; os títulos trocados no hover também (lowercase acima) */
 .nm{text-transform:none}
 .hero-f{display:flex;justify-content:space-between;gap:20px;padding:0 var(--pad);color:var(--mute)}
 .scroll-cue::after{content:" ↓";display:inline-block;animation:bob 1.6s ease-in-out infinite}
@@ -714,6 +714,14 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
 @supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--nc,var(--a)) 78%,var(--ink))}}
 .asc-ns .asc-canvas{width:100%;height:100%}
 .o-ns.o-ascii::after{content:none}
+/* ══ Ananse em ASCII em todos os títulos grandes (2026-12-10) ══════════════
+   --pc: cor do post ligado ao título (no título trocado do início, a do cartão).
+   Vence a troca de cor por passada (--nc), que segue valendo nos outros títulos. */
+.o-ns::after{background:var(--pc,var(--nc,var(--a)))!important}
+.asc-ns{--fill-on:var(--pc,var(--nc,var(--a)))}
+@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--pc,var(--nc,var(--a))) 78%,var(--ink))}}
+/* no toque, o símbolo do tamanho de uma letra não pode prender a rolagem da página */
+.asc-ns.asc{touch-action:pan-y}
 /* ══ Image compare ════════════════════════════════════════
    Adaptado do bloco "Image compare" do Bencho (bencho.dev), licença
    MIT, Copyright (c) 2026 Lorenzo Cabra: ver fonte/bencho/LICENSE.
