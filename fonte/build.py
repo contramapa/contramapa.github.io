@@ -504,6 +504,22 @@ def ix_row(n, left, right, name, media, href, tags='', cor=None):
             f'<span class="ix-m">{media}{selo(href)}</span><span class="lab ix-r">{right}</span></a>')
 
 
+def album_html(ids):
+    """Álbum fluido (ref. "Fluid Album Viewer", Framer University; pedido do Luiz 2026-12-11):
+    grade de mapas; ao tocar num, ele cresce e os outros se rearrumam com movimento (FLIP em site.js). 🖼️"""
+    out = []
+    for i, mid in enumerate(ids, 1):
+        m = M[mid]
+        href = m.get('href', f'serie-circuito-inferior.html#{mid}')
+        out.append(f'<figure class="al-i{emb_cls(href)}" data-t="{m["tags"]}"{emb_at(href)}>'
+                   f'<button class="al-b" type="button" aria-expanded="false" aria-label="Abrir no álbum: {m["t"]}">{mimg(mid)}{selo(href)}</button>'
+                   f'<figcaption class="al-c"><p class="lab"><b>{i:02d}</b> · {m["ano"]} · {m.get("serie", "Série 1")}</p>'
+                   f'<h3>{m["t"]}</h3>{"" if emb(href) else f"<p class=al-d>{m[chr(100)]}</p>"}<p class="lab mute">Fonte: {m["f"]}</p>'
+                   f'<p class="al-ac"><a class="pill-a" href="{href}">Ver na série →</a>'
+                   f'<button class="al-x lab" type="button">Fechar</button></p></figcaption></figure>')
+    return ''.join(out)
+
+
 def map_rows(start=1, ids=None):
     ms = [M[i] for i in ids] if ids else MAPS
     return ''.join(ix_row(i, f'{m["ano"]} · São Paulo', m.get('serie', 'Série 1'), m['ix'], mimg(m['id'], '40% 40%'), m.get('href', f'serie-circuito-inferior.html#{m["id"]}'), m['tags'])
@@ -708,8 +724,12 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
     <button type="button" data-f="todos">Todos</button><button type="button" data-f="raca">Relações raciais</button><button type="button" data-f="mobilidade">Mobilidade e acesso</button><button type="button" data-f="limpeza">Limpeza urbana</button>
     <label class="busca"><span class="lab">Buscar</span><input type="search" placeholder="raça, emprego, varrição…" autocomplete="off" aria-label="Buscar mapa pelo nome"></label>
     <span class="lab mute" id="mcount" aria-live="polite"></span>
+    <span class="vistas" role="group" aria-label="Ver como"><button type="button" data-vista="lista" aria-pressed="true">Lista</button><button type="button" data-vista="album" aria-pressed="false">Álbum</button></span>
   </div>
-  <div class="ix" id="mlist">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
+  <div id="mlist">
+    <div class="ix vista" data-v="lista">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
+    <div class="album vista" data-v="album" hidden>{album_html([m['id'] for m in MAPS] + [m['id'] for m in MAPS2[:2]])}</div>
+  </div>
   <p class="note">Quando entrarem mapas de outras pesquisas (Itaquera, Maricá, Taboão da Serra, Tocantins), eles aparecem aqui com novos filtros.</p>
 </section>'''
 page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
@@ -790,7 +810,8 @@ serie = f'''<section class="phead">
   </article>
 </section>
 
-<section class="campo" id="campo">
+<section class="campo stk" id="campo"><!-- sticky avançado (ref. "Advanced Sticky Scroll", Framer University): site.js liga .stk-on 📌 -->
+<div class="stk-pin">
   <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataf<span class="o-ns">o</span>rma</h2></div>
   <div class="campo-g">
     <figure class="campo-v rv" id="campo-plataforma"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
@@ -800,6 +821,7 @@ serie = f'''<section class="phead">
     <figure class="campo-f campo-f2 rv" id="campo-estacao"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da estação" data-src="img/campo/zl-foto-2.webp"><img src="img/campo/zl-foto-2.webp" width="1210" height="908" loading="lazy" alt="Foto em duotone azul do acesso a uma estação de trem na Zona Leste, com escadas rolantes e um mural com rostos e texto ao fundo."></div>
     <figcaption class="lab"><span>Acesso à estação, com mural ao fundo</span><span>Fotos: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
   </div>
+</div>
 </section>
 
 <section class="refs">
