@@ -74,7 +74,7 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
       let n = 0;
       target.querySelectorAll('[data-t]').forEach(el => {
         const show = (f === 'todos' || el.dataset.t.split(' ').includes(f)) && (!q || norm(el.textContent).includes(q));
-        el.hidden = !show; if (show) n++;
+        el.hidden = !show; if (show && !el.closest('.vista[hidden]')) n++;  /* conta só a vista visível (lista ou álbum) */
       });
       btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
       if (count) count.textContent = n === 0 ? 'nada encontrado' : n === 1 ? '1 item' : n + ' itens';
@@ -591,3 +591,118 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
   mede(); addEventListener('resize', mede);
   document.fonts?.ready.then(mede);
 })();
+
+/* ═════════ sticky avançado no campo (Série 1) · ref. "Advanced Sticky Scroll" (Framer University) 📌
+   A seção fica presa; vídeo e fotos sobem de longe, juntam numa pilha no centro e se abrem na grade.
+   O título aparece com o scroll; as legendas, no fim. Sem efeito com movimento reduzido. */
+{
+  const sec = document.querySelector('.stk');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (sec && !reduce && innerHeight >= 480) {
+    sec.classList.add('stk-on');
+    const pin = sec.querySelector('.stk-pin');
+    const its = [...sec.querySelectorAll('.campo-g > figure')];
+    const ST = [{ s: .62, r: -5, e: 1.05 }, { s: .9, r: 6, e: 1.45 }, { s: .78, r: -2.5, e: 1.85 }];  /* escala e giro na pilha; atraso de chegada */
+    const cl = v => Math.min(1, Math.max(0, v));
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    let off = [], hh = 58;
+    const medir = () => {
+      its.forEach(f => { f.style.transform = 'none'; });
+      hh = (document.querySelector('.top') || {}).offsetHeight || 58;   /* cabeçalho no celular tem duas linhas */
+      sec.style.setProperty('--hh', hh + 'px');
+      const pr = pin.getBoundingClientRect(), g = sec.querySelector('.campo-g').getBoundingClientRect();
+      const cx = pr.left + pr.width / 2, cy = g.top + g.height / 2;
+      off = its.map(f => { const r = f.getBoundingClientRect(); return [cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)]; });
+      run();
+    };
+    const run = () => {
+      const r = sec.getBoundingClientRect();
+      const p = cl(-r.top / ((r.height - innerHeight + hh) * .92));  /* termina um pouco antes de soltar */
+      const eb = ease(cl((p - .5) / .38));            /* pilha para grade */
+      its.forEach((f, i) => {
+        const st = ST[i] || ST[0];
+        const ea = ease(cl((p - i * .05) / .32));       /* chegada, um de cada vez */
+        const dy0 = innerHeight * st.e * (1 - ea);
+        const x = off[i][0] * (1 - eb), y = (off[i][1] + dy0) * (1 - eb);
+        const s = st.s + (1 - st.s) * eb, rot = st.r * (1 - eb) * (.4 + .6 * ea);
+        f.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+      });
+      sec.style.setProperty('--th', cl(p / .28).toFixed(3));
+      sec.style.setProperty('--cap', cl((p - .8) / .14).toFixed(3));
+      sec.style.setProperty('--sh', (1 - eb).toFixed(3));
+    };
+    let raf = 0;
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); }); }, { passive: true });
+    addEventListener('resize', medir);
+    addEventListener('load', medir);
+    medir();
+    /* links diretos (#campo-plataforma etc., vindos da colagem do início): cai já com a grade aberta */
+    const ir = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (h && its.some(f => f.id === h)) scrollTo({ top: sec.getBoundingClientRect().top + scrollY + (sec.offsetHeight - innerHeight) * .97, behavior: 'auto' });
+    };
+    addEventListener('hashchange', ir);
+    if (location.hash) addEventListener('load', () => setTimeout(ir, 0));
+  }
+}
+
+/* ═════════ álbum fluido (Mapas) · ref. "Fluid Album Viewer" (Framer University) 🖼️
+   Lista ou álbum (?vista=album). No álbum, tocar num mapa o faz crescer com a leitura ao lado;
+   os outros se rearrumam com movimento (FLIP). Esc ou Fechar volta. */
+{
+  const album = document.querySelector('.album');
+  const vb = [...document.querySelectorAll('[data-vista]')];
+  if (album && vb.length) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const views = [...document.querySelectorAll('.vista')];
+    const vista = v => {
+      views.forEach(x => { x.hidden = x.dataset.v !== v; });
+      vb.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === v)));
+      const f = document.querySelector('.chips [data-f][aria-pressed="true"]'); if (f) f.click();  /* refaz a contagem */
+      const u = new URL(location.href);
+      if (v === 'lista') u.searchParams.delete('vista'); else u.searchParams.set('vista', v);
+      history.replaceState(null, '', u);
+      if (v === 'album') album.querySelectorAll('.rv').forEach(x => x.classList.add('in'));
+    };
+    vb.forEach(b => b.addEventListener('click', () => vista(b.dataset.vista)));
+    if (new URLSearchParams(location.search).get('vista') === 'album') vista('album');
+
+    const flip = mudar => {
+      const its = [...album.querySelectorAll('.al-i:not([hidden]) .al-b')];
+      const ant = new Map(its.map(b => [b, b.getBoundingClientRect()]));
+      mudar();
+      if (reduce) return;
+      its.forEach(b => {
+        const a = ant.get(b), d = b.getBoundingClientRect();
+        if (!d.width) return;
+        const dx = a.left - d.left, dy = a.top - d.top, k = a.width / d.width;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < .01) return;
+        b.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: 'none' }],
+          { duration: 700, easing: 'cubic-bezier(.2,.7,.1,1)' });
+      });
+    };
+    const fechar = () => {
+      const on = album.querySelector('.al-i.on');
+      if (!on) return null;
+      on.classList.remove('on'); on.querySelector('.al-b').setAttribute('aria-expanded', 'false');
+      album.classList.remove('aberto');
+      return on;
+    };
+    album.addEventListener('click', e => {
+      const x = e.target.closest('.al-x');
+      if (x) { let on; flip(() => { on = fechar(); }); on && on.querySelector('.al-b').focus({ preventScroll: true }); return; }
+      const b = e.target.closest('.al-b'); if (!b) return;
+      const it = b.closest('.al-i');
+      const abrir = !it.classList.contains('on');
+      flip(() => {
+        fechar();
+        if (abrir) { it.classList.add('on'); b.setAttribute('aria-expanded', 'true'); album.classList.add('aberto'); }
+      });
+      if (abrir) setTimeout(() => it.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), reduce ? 0 : 420);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      let on; flip(() => { on = fechar(); }); on && on.querySelector('.al-b').focus({ preventScroll: true });
+    });
+  }
+}
