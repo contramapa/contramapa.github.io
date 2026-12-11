@@ -4,7 +4,7 @@
 /* ── barra abaixo de cada prancha ── */
 .mt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
 .mt-b,.mt-d>summary{display:inline-flex;align-items:center;min-height:32px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);
-  background:transparent;color:var(--ink);font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+  background:transparent;color:var(--ink);font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;
   transition:background .25s,border-color .25s,color .25s}
 .mt-b:hover,.mt-d>summary:hover,.mt-d[open]>summary{background:color-mix(in srgb,var(--a) 14%,transparent);border-color:var(--a)}
 .mt-d>summary{list-style:none}
@@ -14,9 +14,9 @@
 .mt-d[open]{flex-basis:100%}
 .mt-d>:not(summary){font:400 14px/1.55 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);max-width:62ch}
 .mt-d>p{margin:12px 0 8px}
-.mt-ref{padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.mt-ref{padding:12px 14px;border-radius:var(--r,14px);background:var(--paper);border:1px solid var(--line)}
 .mt-d .mt-b{margin-top:2px}
-.mt-ok{align-self:center;color:var(--a-tx,var(--a));font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase}
+.mt-ok{align-self:center;color:var(--a-tx,var(--a));font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase}
 .mt-t{border-collapse:collapse;margin:8px 0;min-width:min(100%,320px)}
 .mt-t caption{text-align:left;color:var(--mute);font-size:13px;padding-bottom:6px}
 .mt-t td{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
