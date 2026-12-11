@@ -5,7 +5,7 @@
 .nv{position:relative;display:inline-flex}
 .pv{--w:348px;position:absolute;top:calc(100% + 20px);left:50%;z-index:60;width:var(--w);padding:8px;display:none;
   background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(16px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);
-  border:1px solid var(--line);border-radius:20px;box-shadow:0 28px 60px -26px rgba(22,22,22,.40),0 2px 6px rgba(22,22,22,.06);
+  border:1px solid var(--line);border-radius:var(--r-painel,24px);box-shadow:0 28px 60px -26px rgba(22,22,22,.40),0 2px 6px rgba(22,22,22,.06);
   transform-origin:calc(50% - var(--dx,0px)) -12px;opacity:0;visibility:hidden;transform:translateX(calc(-50% + var(--dx,0px))) translateY(-6px) scale(.92);filter:blur(4px);
   transition:opacity .25s,transform .45s cubic-bezier(.34,1.56,.64,1),filter .3s,visibility 0s linear .45s}
 /* só com mouse e tela larga; no celular e no toque o menu continua só com os links */
@@ -53,12 +53,12 @@
 
 .pv-k{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;
   background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  font:500 11px/1 var(--lab);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+  font:500 12px/1 var(--lab);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
 .pv-k i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
 .pv-b{position:absolute;left:10px;right:10px;bottom:9px;display:flex;flex-direction:column;gap:3px}
 .pv-b b{font:500 16px/1.1 var(--serif);letter-spacing:-.01em}
-.pv-b small{font:500 11px/1.25 var(--lab);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-.pv-selo{position:absolute;left:8px;top:36px;padding:5px 8px;border-radius:999px;background:var(--c);color:var(--ink);font:500 11px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.pv-b small{font:500 12px/1.25 var(--lab);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.pv-selo{position:absolute;left:8px;top:36px;padding:5px 8px;border-radius:999px;background:var(--c);color:var(--ink);font:500 12px/1 var(--lab);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 /* quadro desfocado (série ainda não publicada): a miniatura já vem desfocada; o título também fica velado */
 .pv-emb:not(.pv-of) .pv-b b{filter:blur(4px);user-select:none;-webkit-user-select:none}
 
@@ -66,11 +66,11 @@
 .pv-q:focus-visible{outline:none}
 .pv-q:hover .pv-k i,.pv-q:focus-visible .pv-k i{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 34%,transparent)}
 
-.pv-fim{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;
-  font:500 11px/1 var(--lab);letter-spacing:.05em;text-transform:uppercase;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s,background .25s}
+.pv-fim{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:10px 12px;border-radius:var(--r,14px);color:var(--ink);text-decoration:none;
+  font:500 12px/1 var(--lab);letter-spacing:.05em;text-transform:uppercase;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s,background .25s}
 .pv-fim span{color:var(--a-tx,var(--a));transition:transform .3s var(--ease)}
 .pv-fim:hover,.pv-fim:focus-visible{background:color-mix(in srgb,var(--a) 16%,transparent)}
-.nav .pv .pv-fim{font:500 11px/1 var(--lab);letter-spacing:.05em;text-transform:uppercase;padding:10px 12px}
+.nav .pv .pv-fim{font:500 12px/1 var(--lab);letter-spacing:.05em;text-transform:uppercase;padding:10px 12px}
 .pv-fim:hover span,.pv-fim:focus-visible span{transform:translateX(4px)}
 .pv-fim:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--a)}
 

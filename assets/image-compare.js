@@ -57,7 +57,7 @@
   function ImageCompare(box, {
     /* show the Before and After tags */
     labels = true,
-    corner = 20,
+    corner = 14, // raio-cartao do design system (--r)
     tags = [box.dataset.tagA || 'Before', box.dataset.tagB || 'After'],
   } = {}) {
     let p = 0.5;
