@@ -222,10 +222,10 @@ menu_previa.gerar_miniaturas()
 
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js', 'recursos.css', 'recursos.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js', 'recursos.css', 'recursos.js', 'series-fila.css', 'series-fila.js'))).hexdigest()[:8]
 
 
-def page(file, title, search, color, body, current=None, lb=False, js=()):
+def page(file, title, search, color, body, current=None, lb=False, js=(), css=()):
     cur = current or file
     nav = menu_previa.nav_html(NAV, cur)
     dialog = ('<dialog id="lb" aria-label="Mapa ampliado"><div class="lb"><img id="lb-img" src="" alt=""></div>'
@@ -255,7 +255,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="stylesheet" href="assets/site.css?v={VER}">
 <link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
 <link rel="stylesheet" href="assets/recursos.css?v={VER}">
-</head>
+{''.join(f'<link rel="stylesheet" href="assets/{c}?v={VER}">' + chr(10) for c in css)}</head>
 <body class="c-{color}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="top">
@@ -674,6 +674,38 @@ colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})"
 ONDE_HOME = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'O que a economia urbana esconde, a Zona Leste expõe',
     'Série 1. Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?',
     serie_href='serie-circuito-inferior.html', hid='novo-t')
+# ───────── Séries em fila (início): números grandes em linha; o ativo abre ao lado (ref. pin "Evrone Website", Behance, pedido do Luiz 2026-12-11) 🔢 ─────────
+# Publicadas primeiro (com link), depois as próximas (NEXT), em cinza e sem link. Série 2 respeita o embargo (fonte/embargo.py). ⏳
+def series_fila_html():
+    pub = [
+        ('serie-circuito-inferior.html', 'azul', 'Série 1 · 2021 a 2022 · UFABC', 'O circuito inferior da economia urbana da Zona Leste',
+         BOOKS['serie-circuito-inferior.html']['text'][0], f'{len(MAPS)} mapas · fotos e vídeo de campo'),
+        (S2, 'verde', 'Série 2 · 2022 a 2023 · UFABC', 'Onde a varrição não chega', BOOKS[S2]['text'][0], '2 mapas · 3 gráficos'),
+    ]
+    itens = []
+    for i, (h, c, k, t, d, m) in enumerate(pub, 1):
+        e = emb(h)
+        aviso = (f'<p class="sx-emb lab" data-ate="{e[0]}"><i class="ns" aria-hidden="true"></i>{e[1]}</p>' if e and e[0] else '')
+        itens.append(dict(n=i, c=c, k=k, t=t, d=d, m=m, h=h, aviso=aviso))
+    for i, t in enumerate(menu_previa.PROXIMAS, len(pub) + 1):
+        itens.append(dict(n=i, c=None, k='Em preparação', t=t, d='Logo mais. Lista provisória, a partir do material da graduação; a ordem ainda será decidida.', m='', h=None, aviso=''))
+    lis = []
+    for it in itens:
+        n, c = it['n'], it['c']
+        cls = f' c-{c}' if c else ' sx-prox'
+        link = (f'<a class="pill-a sx-go" href="{it["h"]}">Abrir a série <span aria-hidden="true">→</span></a>' if it['h'] else '')
+        meta = f'<p class="sx-m lab">{it["m"]}</p>' if it['m'] else ''
+        lis.append(f'<li class="sx-i{cls}" style="--i:{n - 1}">'
+                   f'<button class="sx-n" type="button" id="sx-b{n}" aria-expanded="false" aria-controls="sx-p{n}" aria-label="{n}: {html.escape(it["t"])}">{n}</button>'
+                   f'<div class="sx-p" id="sx-p{n}" role="region" aria-labelledby="sx-b{n}"><div class="sx-in">'
+                   f'<p class="sx-k lab">{it["k"]}</p><h3 class="sx-t">{it["t"]}</h3><p class="sx-d">{it["d"]}</p>{meta}{it["aviso"]}{link}'
+                   f'</div></div></li>')
+    return f'''<section class="ix-wrap sx-wrap" aria-labelledby="sx-h">
+  <div class="ix-head"><h2 class="huge2 rv" id="sx-h">Séries<sup>({len(pub):02d})</sup></h2><p class="lab rv">Cada pesquisa vira uma série: mapas, fotos de campo e fragmentos de texto. Toque num número para abrir. <a href="series.html">Todas as séries</a></p></div>
+  <div class="sx" data-sx><ol class="sx-track">{''.join(lis)}</ol></div>
+</section>'''
+
+
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
   <div class="colagem">{colagem}</div>
@@ -686,6 +718,8 @@ index = f'''<section class="hero">
 </section>
 
 {ONDE_HOME}
+
+{series_fila_html()}
 
 <section class="depth" aria-label="Mostra de trabalhos">
   <div class="depth-pin">
@@ -715,7 +749,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + assine_html() + BOOK_HTML
-page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, séries em fila de números grandes que se abrem ao lado, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, js=('series-fila.js',), css=('series-fila.css',))
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS) + 2) + f'''
