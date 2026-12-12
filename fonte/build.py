@@ -641,24 +641,36 @@ def post_cor(h, media):
 
 strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}"{f" data-cor=\"{post_cor(h, media)}\"" if post_cor(h, media) else ""}>{media}{selo(h)}</a>' for n, media, h, c in STRIP)
 
-DEPTH = [  # x%, y%, z(px), largura, conteúdo, link, legenda
-    (-30, -18, 0, 300, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
-    (8, 24, -250, 280, f'<span class="dc-img">{mimg("varricao-zl2")}</span>', S2 + '#varricao-zl2', 'Onde a varrição não chega'),
-    (24, -26, -500, 180, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o contramapa'),
-    (34, 18, -900, 260, f'<span class="dc-img">{mimg("empregos-alta")}</span>', 'serie-circuito-inferior.html#empregos-alta', 'Empregos de alta escolaridade'),
-    (-22, 26, -1300, 150, '<span class="dc-pill">Zona Leste</span>', 'serie-circuito-inferior.html', 'Série 1'),
-    (36, -20, -1500, 150, '<span class="dc-pill">Limpeza urbana</span>', S2, 'Série 2'),
-    (-36, -6, -1700, 240, f'<span class="dc-img">{mimg("acesso-negras-90")}</span>', 'serie-circuito-inferior.html#acesso-negras-90', 'Pessoas negras em 90 min'),
-    (6, -30, -2100, 330, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.'), 'reflexoes.html', 'Caderno'),
-    (30, 6, -2500, 200, f'<span class="dc-sw">{SW}</span>', 'mapas.html', 'Todos os mapas'),
-    (20, 20, -2700, 260, f'<span class="dc-img">{mimg("lu-raca")}</span>', S2 + '#lu-raca', 'Raça e varrição'),
-    (-10, 22, -2900, 280, f'<span class="dc-img">{mimg("acesso-brancas-90")}</span>', 'serie-circuito-inferior.html#acesso-brancas-90', 'Pessoas brancas em 90 min'),
-    (-26, 10, -3100, 150, '<span class="dc-img"><img src="img/campo/zl-foto-1.webp" alt="Placa de ônibus da linha 3766, em duotone azul." loading="lazy"></span>', 'serie-circuito-inferior.html#campo', 'Campo na Zona Leste'),
-    (-34, -26, -3300, 170, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras-30', 'Tempo de viagem'),
-    (-30, 4, -3500, 260, f'<span class="dc-img">{mimg("varricao-zo")}</span>', S2 + '#varricao-zo', 'Varrição na Zona Oeste'),
-    (18, -14, -3700, 300, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
+# Mostra (pedido do Luiz, 2026-12-12): as imagens vêm sozinhas para a frente, num laço de tempo, sem depender da rolagem.
+# Ao fundo ficam em preto e branco e desfocadas; perto da frente ganham cor e nitidez (site.js). Série embargada segue
+# desfocada mesmo na frente (.emb). Mais cartões, menores. z = ordem no laço (o JS reparte a profundidade). 🎞️
+DEPTH = [  # x(vw), y(vh), largura base (px), conteúdo, link, legenda
+    (-26, -14, 200, f'<span class="dc-img">{mimg("raca-negra")}</span>', 'serie-circuito-inferior.html#raca-negra', 'Onde vive a população negra'),
+    (22, 16, 180, f'<span class="dc-img">{mimg("varricao-zl2")}</span>', S2 + '#varricao-zl2', 'Onde a varrição não chega'),
+    (28, -24, 130, '<span class="dc-type"><small class="lab">Lora · Work Sans · Graphie</small><b>Aa</b></span>', 'sobre.html', 'Sobre o contramapa'),
+    (-30, 20, 170, f'<span class="dc-img">{mimg("raca-branca")}</span>', 'serie-circuito-inferior.html#raca-branca', 'Onde vive a população branca'),
+    (4, -26, 120, '<span class="dc-pill">Zona Leste</span>', 'serie-circuito-inferior.html', 'Série 1'),
+    (34, 4, 170, f'<span class="dc-img">{mimg("empregos-alta")}</span>', 'serie-circuito-inferior.html#empregos-alta', 'Empregos de alta escolaridade'),
+    (-8, 24, 120, '<span class="dc-img"><img src="img/campo/zl-foto-1.webp" alt="Placa de ônibus da linha 3766, em duotone azul." loading="lazy"></span>', 'serie-circuito-inferior.html#campo', 'Campo na Zona Leste'),
+    (-34, -2, 170, f'<span class="dc-img">{mimg("acesso-negras-30")}</span>', 'serie-circuito-inferior.html#acesso-negras-30', 'Pessoas negras em 30 min'),
+    (14, -14, 120, '<span class="dc-pill">Limpeza urbana</span>', S2, 'Série 2'),
+    (30, 22, 160, f'<span class="dc-img">{mimg("empregos-baixa")}</span>', 'serie-circuito-inferior.html#empregos-baixa', 'Empregos de baixa escolaridade'),
+    (-20, -26, 200, ms('dado-aproximacao', 'Recorte manuscrito: o dado como aproximação.'), 'reflexoes.html', 'Caderno'),
+    (-2, 10, 170, f'<span class="dc-img">{mimg("acesso-negras-60")}</span>', 'serie-circuito-inferior.html#acesso-negras-60', 'Pessoas negras em 60 min'),
+    (36, -16, 130, f'<span class="dc-sw">{SW}</span>', 'mapas.html', 'Todos os mapas'),
+    (-30, 14, 170, f'<span class="dc-img">{mimg("lu-raca")}</span>', S2 + '#lu-raca', 'Raça e varrição'),
+    (18, 24, 170, f'<span class="dc-img">{mimg("acesso-brancas-60")}</span>', 'serie-circuito-inferior.html#acesso-brancas-60', 'Pessoas brancas em 60 min'),
+    (-14, -18, 120, '<span class="dc-pill dc-pill2">30 · 60 · 90 min</span>', 'serie-circuito-inferior.html#acesso-negras-30', 'Tempo de viagem'),
+    (26, -8, 170, f'<span class="dc-img">{mimg("varricao-zo")}</span>', S2 + '#varricao-zo', 'Varrição na Zona Oeste'),
+    (-36, 24, 120, '<span class="dc-img"><img src="img/campo/zl-foto-2.webp" alt="Acesso a estação de trem na Zona Leste, em duotone azul." loading="lazy"></span>', 'serie-circuito-inferior.html#campo', 'Campo na Zona Leste'),
+    (6, -22, 170, f'<span class="dc-img">{mimg("empregos-media")}</span>', 'serie-circuito-inferior.html#empregos-media', 'Empregos de média escolaridade'),
+    (-24, 4, 170, f'<span class="dc-img">{mimg("acesso-negras-90")}</span>', 'serie-circuito-inferior.html#acesso-negras-90', 'Pessoas negras em 90 min'),
+    (32, 14, 200, ms('fotos-territorializam', 'Recorte manuscrito: as fotos territorializam.'), 'reflexoes.html', 'Caderno'),
+    (-6, -6, 170, f'<span class="dc-img">{mimg("acesso-brancas-90")}</span>', 'serie-circuito-inferior.html#acesso-brancas-90', 'Pessoas brancas em 90 min'),
+    (20, -26, 170, f'<span class="dc-img">{mimg("lu-frequencia")}</span>', S2 + '#lu-frequencia', 'Uma rua em cada dez'),
+    (-32, -20, 170, f'<span class="dc-img">{mimg("acesso-brancas-30")}</span>', 'serie-circuito-inferior.html#acesso-brancas-30', 'Pessoas brancas em 30 min'),
 ]
-depth = ''.join(f'<a class="dc{emb_cls(h)}" href="{h}"{emb_at(h)} data-z="{z}" style="--x:{x}vw;--y:{y}vh;width:{round(w*1.6)}px" aria-label="{cap}">{c}{selo(h)}<span class="dc-cap lab">{cap} →</span></a>' for x, y, z, w, c, h, cap in DEPTH)
+depth = ''.join(f'<a class="dc{emb_cls(h)}" href="{h}"{emb_at(h)} data-i="{i}" style="--x:{x}vw;--y:{y}vh;--w:{w}" aria-label="{cap}">{c}{selo(h)}<span class="dc-cap lab">{cap} →</span></a>' for i, (x, y, w, c, h, cap) in enumerate(DEPTH))
 
 COLAGEM = [  # recorte, cor do duotone, destino, rótulo, altura relativa
     ('caixa', 'azul', 'serie-circuito-inferior.html#campo', 'Caixa-d’água ao entardecer, Zona Leste', 92),
@@ -725,7 +737,7 @@ index = f'''<section class="hero">
   <div class="depth-pin">
     <div class="scene">{depth}</div>
     <p class="depth-l"><span>M<span class="o-ns">o</span>stra</span><sup>({len(DEPTH):02d})</sup></p>
-    <p class="depth-r lab">Mapas, cadernos e cores do <span class="nm">contramapa</span>.<br>Role para atravessar.</p>
+    <p class="depth-r lab">Mapas, cadernos e cores do <span class="nm">contramapa</span>.<br>As imagens vêm sozinhas. Toque numa para trazê-la à frente.</p>
   </div>
 </section>
 

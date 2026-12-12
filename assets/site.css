@@ -86,10 +86,11 @@ main{padding-top:58px}
 @keyframes bob{50%{transform:translateY(4px)}}
 
 /* ── mostra em profundidade ── */
-.depth{height:420vh;position:relative}
-.depth-pin{position:sticky;top:0;height:100svh;overflow:hidden;perspective:900px}
+/* v2 (2026-12-12): laço de tempo, sem sticky: a rolagem passa direto e as imagens seguem vindo sozinhas */
+.depth{height:100svh;min-height:560px;position:relative}
+.depth-pin{position:relative;height:100%;overflow:hidden;perspective:900px}
 .scene{position:absolute;inset:0;transform-style:preserve-3d}
-.dc{position:absolute;left:50%;top:50%;margin-left:calc(var(--x) - 0px);margin-top:var(--y);translate:-50% -50%;will-change:transform,filter,opacity;transform:translateZ(var(--z,0px))}
+.dc{position:absolute;left:50%;top:50%;width:calc(var(--w,170)*1px);margin-left:calc(var(--x) - 0px);margin-top:var(--y);translate:-50% -50%;will-change:transform,filter,opacity;transform:translateZ(var(--z,0px))}
 .dc-img{display:block;background:var(--paper);padding:8px;border-radius:var(--r);box-shadow:0 20px 50px -24px rgba(0,0,0,.35)}
 .dc-img img{border-radius:6px}
 .dc .paper{border-radius:var(--r);padding:12px 14px;box-shadow:0 20px 50px -24px rgba(0,0,0,.35)}
@@ -258,7 +259,7 @@ a:focus-visible,button:focus-visible,.plate:focus-visible{outline:2px solid var(
   .tl-m{grid-column:1/-1}
   .hero-f{flex-direction:column;gap:4px}
   .depth-r{display:none}
-  .dc{scale:.6}
+  .dc{scale:.62}
   .foot-row{flex-direction:column;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){
@@ -301,6 +302,8 @@ a:focus-visible,button:focus-visible,.plate:focus-visible{outline:2px solid var(
 .dc:hover .dc-cap,.dc:focus-visible .dc-cap{opacity:1;translate:0 0}
 .scene.hov .dc:not(:hover){opacity:.55!important}
 .scene{pointer-events:none}.dc{pointer-events:auto}
+.dc.is-front>span:first-child{outline-color:var(--a)}
+.dc.is-front .dc-cap{opacity:1;translate:0 0}
 
 /* índice v2: título ao lado da imagem, sem sobrepor */
 .ix-row{grid-template-columns:minmax(0,1.25fr) auto minmax(0,.6fr);align-items:stretch}
