@@ -189,27 +189,75 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); fit();
   }
 
-  /* mostra em profundidade: câmera avança com a rolagem, desfoque por distância */
+  /* mostra em profundidade v2 (pedido do Luiz, 2026-12-12): as imagens vêm sozinhas para a frente, num laço de tempo.
+     A rolagem não move a câmera: quem só passa desce a página normalmente. Ao fundo: preto e branco e desfoque;
+     perto da frente: cor e nitidez. Série embargada (.emb) segue desfocada pelo CSS da própria imagem. 🎞️
+     Pausa fora da tela, com a aba oculta, no hover e com o foco do teclado. Toque ou clique num cartão do fundo
+     traz ele à frente; no cartão da frente, abre o link. Movimento reduzido: o CSS mostra tudo parado e colorido. */
   const depth = document.querySelector('.depth');
   if (depth && !reduce) {
-    const cards = [...depth.querySelectorAll('.dc')].map(el => ({ el, z: +el.dataset.z }));
-    const RANGE = 4300, FOCUS = -150;
-    const run = () => {
-      const r = depth.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-      const cam = p * RANGE;
-      for (const c of cards) {
-        const z = c.z + cam;
-        const blur = Math.min(14, Math.abs(z - FOCUS) / 70);
-        const op = z > 500 ? Math.max(0, 1 - (z - 500) / 250) : (z < -2600 ? Math.max(0, 1 - (-2600 - z) / 1200) : 1);
-        c.el.style.transform = `translateZ(${z}px)`;
-        c.el.style.filter = `blur(${blur.toFixed(1)}px)`;
-        c.el.style.opacity = op.toFixed(2);
-        c.el.style.visibility = op <= 0 ? 'hidden' : 'visible';
+    const cards = [...depth.querySelectorAll('.dc')];
+    const N = cards.length, GAP = 210, L = N * GAP;          /* um cartão novo a cada GAP px de profundidade */
+    const NEAR = 560, FOCUS = 40, SPEED = 95;                /* px por segundo: ~2,2 s entre cartões */
+    const items = cards.map((el, i) => ({ el, z0: -i * GAP, last: '' }));
+    const wrap = z => { let w = ((z - (NEAR - L)) % L + L) % L; return w + NEAR - L; };  /* z em [NEAR-L, NEAR) */
+    let cam = 0, vis = false, hover = false, focus = false, hold = 0, tween = null, prev = 0, raf = 0;
+    const front = { el: null };
+    const draw = () => {
+      let best = null, bd = 1e9;
+      for (const c of items) {
+        const z = wrap(c.z0 + cam), d = Math.abs(z - FOCUS);
+        const t = Math.min(1, d / 1400);                      /* 0 na frente, 1 lá no fundo */
+        const blur = Math.min(10, d / 90);
+        const gray = Math.min(1, t * 1.6);
+        const op = z > NEAR - 260 ? Math.max(0, (NEAR - z) / 260) : (z < NEAR - L + 700 ? Math.max(0, (z - (NEAR - L)) / 700) : 1);
+        const css = `${z.toFixed(0)}|${blur.toFixed(1)}|${gray.toFixed(2)}|${op.toFixed(2)}`;
+        if (css !== c.last) {
+          c.last = css;
+          c.el.style.transform = `translateZ(${z.toFixed(0)}px)`;
+          c.el.style.filter = `grayscale(${gray.toFixed(2)}) blur(${blur.toFixed(1)}px)`;
+          c.el.style.opacity = op.toFixed(2);
+          c.el.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
+          c.el.style.zIndex = String(Math.round(z + L));
+        }
+        if (op > .5 && d < bd) { bd = d; best = c; }
       }
+      const f = best && bd < GAP * .6 ? best.el : null;
+      if (f !== front.el) { front.el && front.el.classList.remove('is-front'); f && f.classList.add('is-front'); front.el = f; }
     };
-    addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
-    addEventListener('resize', run); run();
+    const tick = now => {
+      raf = 0;
+      const dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now;
+      if (tween) {
+        const k = Math.min(1, (now - tween.t0) / tween.dur), e = 1 - Math.pow(1 - k, 3);
+        cam = tween.from + tween.d * e;
+        if (k >= 1) { tween = null; hold = now + 3500; }      /* segura o escolhido na frente por um tempo */
+      } else if (!hover && !focus && now > hold) cam += SPEED * dt;
+      draw();
+      if (vis && !document.hidden) raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (!raf && vis && !document.hidden) { prev = 0; raf = requestAnimationFrame(tick); } };
+    const bring = c => {                                      /* caminho mais curto até o foco, para a frente ou para trás */
+      let d = FOCUS - wrap(c.z0 + cam);
+      if (d > L / 2) d -= L; if (d < -L / 2) d += L;
+      tween = { from: cam, d, t0: performance.now(), dur: Math.min(1400, 500 + Math.abs(d) * .35) };
+      go();
+    };
+    items.forEach(c => {
+      c.el.addEventListener('click', e => {
+        if (c.el === front.el) return;                        /* cartão da frente: segue o link */
+        e.preventDefault(); bring(c);
+      });
+      c.el.addEventListener('focus', () => { if (!c.el.matches(':focus-visible')) return; focus = true; bring(c); });
+      c.el.addEventListener('blur', () => { focus = false; go(); });
+    });
+    if (matchMedia('(hover: hover)').matches) items.forEach(c => {   /* pausa só com o mouse sobre um cartão */
+      c.el.addEventListener('pointerenter', () => { hover = true; });
+      c.el.addEventListener('pointerleave', () => { hover = false; go(); });
+    });
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; go(); }, { rootMargin: '100px 0px' }).observe(depth);
+    document.addEventListener('visibilitychange', go);
+    draw();
   }
 
   /* índice: a imagem cresce perto do centro da tela */
@@ -319,6 +367,7 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
       t2 = setTimeout(() => { book.hidden = true; document.body.classList.remove('bk-lock'); last && last.focus({ preventScroll: true }); }, reduce ? 0 : 1250);
     };
     document.addEventListener('click', e => {
+      if (e.defaultPrevented) return;                       /* mostra: toque num cartão do fundo só traz ele à frente */
       const a = e.target.closest('.strip a, .scene a, .ix a');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       if (open(a.getAttribute('href'), a)) e.preventDefault();
