@@ -222,10 +222,10 @@ menu_previa.gerar_miniaturas()
 
 # versão dos arquivos de estilo e script, para o navegador não usar cópia antiga depois de uma mudança 🔄
 import hashlib
-VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js', 'recursos.css', 'recursos.js'))).hexdigest()[:8]
+VER = hashlib.sha1(b''.join((OUT / 'assets' / f).read_bytes() for f in ('site.css', 'site.js', 'image-compare.js', 'ascii-wake.js', 'menu-previa.css', 'menu-previa.js', 'recursos.css', 'recursos.js', 'series-fila.css', 'series-fila.js'))).hexdigest()[:8]
 
 
-def page(file, title, search, color, body, current=None, lb=False, js=()):
+def page(file, title, search, color, body, current=None, lb=False, js=(), css=()):
     cur = current or file
     nav = menu_previa.nav_html(NAV, cur)
     dialog = ('<dialog id="lb" aria-label="Mapa ampliado"><div class="lb"><img id="lb-img" src="" alt=""></div>'
@@ -255,7 +255,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=()):
 <link rel="stylesheet" href="assets/site.css?v={VER}">
 <link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
 <link rel="stylesheet" href="assets/recursos.css?v={VER}">
-</head>
+{''.join(f'<link rel="stylesheet" href="assets/{c}?v={VER}">' + chr(10) for c in css)}</head>
 <body class="c-{color}">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="top">
@@ -504,6 +504,22 @@ def ix_row(n, left, right, name, media, href, tags='', cor=None):
             f'<span class="ix-m">{media}{selo(href)}</span><span class="lab ix-r">{right}</span></a>')
 
 
+def album_html(ids):
+    """Álbum fluido (ref. "Fluid Album Viewer", Framer University; pedido do Luiz 2026-12-11):
+    grade de mapas; ao tocar num, ele cresce e os outros se rearrumam com movimento (FLIP em site.js). 🖼️"""
+    out = []
+    for i, mid in enumerate(ids, 1):
+        m = M[mid]
+        href = m.get('href', f'serie-circuito-inferior.html#{mid}')
+        out.append(f'<figure class="al-i{emb_cls(href)}" data-t="{m["tags"]}"{emb_at(href)}>'
+                   f'<button class="al-b" type="button" aria-expanded="false" aria-label="Abrir no álbum: {m["t"]}">{mimg(mid)}{selo(href)}</button>'
+                   f'<figcaption class="al-c"><p class="lab"><b>{i:02d}</b> · {m["ano"]} · {m.get("serie", "Série 1")}</p>'
+                   f'<h3>{m["t"]}</h3>{"" if emb(href) else f"<p class=al-d>{m[chr(100)]}</p>"}<p class="lab mute">Fonte: {m["f"]}</p>'
+                   f'<p class="al-ac"><a class="pill-a" href="{href}">Ver na série →</a>'
+                   f'<button class="al-x lab" type="button">Fechar</button></p></figcaption></figure>')
+    return ''.join(out)
+
+
 def map_rows(start=1, ids=None):
     ms = [M[i] for i in ids] if ids else MAPS
     return ''.join(ix_row(i, f'{m["ano"]} · São Paulo', m.get('serie', 'Série 1'), m['ix'], mimg(m['id'], '40% 40%'), m.get('href', f'serie-circuito-inferior.html#{m["id"]}'), m['tags'])
@@ -658,6 +674,38 @@ colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})"
 ONDE_HOME = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'O que a economia urbana esconde, a Zona Leste expõe',
     'Série 1. Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?',
     serie_href='serie-circuito-inferior.html', hid='novo-t')
+# ───────── Séries em fila (início): números grandes em linha; o ativo abre ao lado (ref. pin "Evrone Website", Behance, pedido do Luiz 2026-12-11) 🔢 ─────────
+# Publicadas primeiro (com link), depois as próximas (NEXT), em cinza e sem link. Série 2 respeita o embargo (fonte/embargo.py). ⏳
+def series_fila_html():
+    pub = [
+        ('serie-circuito-inferior.html', 'azul', 'Série 1 · 2021 a 2022 · UFABC', 'O circuito inferior da economia urbana da Zona Leste',
+         BOOKS['serie-circuito-inferior.html']['text'][0], f'{len(MAPS)} mapas · fotos e vídeo de campo'),
+        (S2, 'verde', 'Série 2 · 2022 a 2023 · UFABC', 'Onde a varrição não chega', BOOKS[S2]['text'][0], '2 mapas · 3 gráficos'),
+    ]
+    itens = []
+    for i, (h, c, k, t, d, m) in enumerate(pub, 1):
+        e = emb(h)
+        aviso = (f'<p class="sx-emb lab" data-ate="{e[0]}"><i class="ns" aria-hidden="true"></i>{e[1]}</p>' if e and e[0] else '')
+        itens.append(dict(n=i, c=c, k=k, t=t, d=d, m=m, h=h, aviso=aviso))
+    for i, t in enumerate(menu_previa.PROXIMAS, len(pub) + 1):
+        itens.append(dict(n=i, c=None, k='Em preparação', t=t, d='Logo mais. Lista provisória, a partir do material da graduação; a ordem ainda será decidida.', m='', h=None, aviso=''))
+    lis = []
+    for it in itens:
+        n, c = it['n'], it['c']
+        cls = f' c-{c}' if c else ' sx-prox'
+        link = (f'<a class="pill-a sx-go" href="{it["h"]}">Abrir a série <span aria-hidden="true">→</span></a>' if it['h'] else '')
+        meta = f'<p class="sx-m lab">{it["m"]}</p>' if it['m'] else ''
+        lis.append(f'<li class="sx-i{cls}" style="--i:{n - 1}">'
+                   f'<button class="sx-n" type="button" id="sx-b{n}" aria-expanded="false" aria-controls="sx-p{n}" aria-label="{n}: {html.escape(it["t"])}">{n}</button>'
+                   f'<div class="sx-p" id="sx-p{n}" role="region" aria-labelledby="sx-b{n}"><div class="sx-in">'
+                   f'<p class="sx-k lab">{it["k"]}</p><h3 class="sx-t">{it["t"]}</h3><p class="sx-d">{it["d"]}</p>{meta}{it["aviso"]}{link}'
+                   f'</div></div></li>')
+    return f'''<section class="ix-wrap sx-wrap" aria-labelledby="sx-h">
+  <div class="ix-head"><h2 class="huge2 rv" id="sx-h">Séries<sup>({len(pub):02d})</sup></h2><p class="lab rv">Cada pesquisa vira uma série: mapas, fotos de campo e fragmentos de texto. Toque num número para abrir. <a href="series.html">Todas as séries</a></p></div>
+  <div class="sx" data-sx><ol class="sx-track">{''.join(lis)}</ol></div>
+</section>'''
+
+
 index = f'''<section class="hero">
   <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
   <div class="colagem">{colagem}</div>
@@ -670,6 +718,8 @@ index = f'''<section class="hero">
 </section>
 
 {ONDE_HOME}
+
+{series_fila_html()}
 
 <section class="depth" aria-label="Mostra de trabalhos">
   <div class="depth-pin">
@@ -699,7 +749,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + assine_html() + BOOK_HTML
-page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index)
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, séries em fila de números grandes que se abrem ao lado, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, js=('series-fila.js',), css=('series-fila.css',))
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS) + 2) + f'''
@@ -708,8 +758,12 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
     <button type="button" data-f="todos">Todos</button><button type="button" data-f="raca">Relações raciais</button><button type="button" data-f="mobilidade">Mobilidade e acesso</button><button type="button" data-f="limpeza">Limpeza urbana</button>
     <label class="busca"><span class="lab">Buscar</span><input type="search" placeholder="raça, emprego, varrição…" autocomplete="off" aria-label="Buscar mapa pelo nome"></label>
     <span class="lab mute" id="mcount" aria-live="polite"></span>
+    <span class="vistas" role="group" aria-label="Ver como"><button type="button" data-vista="lista" aria-pressed="true">Lista</button><button type="button" data-vista="album" aria-pressed="false">Álbum</button></span>
   </div>
-  <div class="ix" id="mlist">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
+  <div id="mlist">
+    <div class="ix vista" data-v="lista">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
+    <div class="album vista" data-v="album" hidden>{album_html([m['id'] for m in MAPS] + [m['id'] for m in MAPS2[:2]])}</div>
+  </div>
   <p class="note">Quando entrarem mapas de outras pesquisas (Itaquera, Maricá, Taboão da Serra, Tocantins), eles aparecem aqui com novos filtros.</p>
 </section>'''
 page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
@@ -790,7 +844,8 @@ serie = f'''<section class="phead">
   </article>
 </section>
 
-<section class="campo" id="campo">
+<section class="campo stk" id="campo"><!-- sticky avançado (ref. "Advanced Sticky Scroll", Framer University): site.js liga .stk-on 📌 -->
+<div class="stk-pin">
   <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataf<span class="o-ns">o</span>rma</h2></div>
   <div class="campo-g">
     <figure class="campo-v rv" id="campo-plataforma"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
@@ -800,6 +855,7 @@ serie = f'''<section class="phead">
     <figure class="campo-f campo-f2 rv" id="campo-estacao"><div class="plate" tabindex="0" role="button" aria-label="Ampliar foto da estação" data-src="img/campo/zl-foto-2.webp"><img src="img/campo/zl-foto-2.webp" width="1210" height="908" loading="lazy" alt="Foto em duotone azul do acesso a uma estação de trem na Zona Leste, com escadas rolantes e um mural com rostos e texto ao fundo."></div>
     <figcaption class="lab"><span>Acesso à estação, com mural ao fundo</span><span>Fotos: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
   </div>
+</div>
 </section>
 
 <section class="refs">

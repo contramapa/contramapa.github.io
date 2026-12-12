@@ -1,0 +1,50 @@
+/* ───────── Séries em fila (início) 🔢 ─────────
+   Números grandes em linha; o ativo fica escuro e abre o texto ao lado, os outros ficam em cinza.
+   Ref.: pin "Evrone Website" (Behance), pedido do Luiz em 2026-12-11. Lógica em series-fila.js. */
+.sx{margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);--fs:clamp(120px,15vw,240px);--nw:calc(var(--fs) * .62);--pw:min(400px,34vw);--dur:7s;position:relative;overflow:hidden;overflow:clip;
+  padding-bottom:clamp(20px,4vh,40px);
+  /* bordas que se apagam: o número que sai pela esquerda some aos poucos */
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 var(--pad),#000 calc(100% - var(--pad)),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 var(--pad),#000 calc(100% - var(--pad)),transparent 100%)}
+.sx-track{display:flex;align-items:flex-start;list-style:none;margin:0;padding:0;transform:translate3d(var(--tx,0px),0,0);
+  transition:transform .8s var(--ease);will-change:transform}
+.sx-i{flex:none;position:relative;display:flex;align-items:flex-start;border-top:1px solid var(--line)}
+/* barra de tempo do ativo: enche na cor da série; no fim, passa para a próxima */
+.sx-i::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--a);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.sx-i.on::before{transform:scaleX(1)}
+.sx.auto .sx-i.on::before{animation:sx-prog var(--dur) linear both;animation-play-state:paused}
+.sx.auto.vis:not(:hover):not(:focus-within) .sx-i.on::before{animation-play-state:running}
+.sx-prox.on::before{background:var(--ink)}
+@keyframes sx-prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.sx-n{flex:none;width:var(--nw);margin:0;padding:.08em 0 0;border:0;background:none;cursor:pointer;text-align:left;
+  font:300 var(--fs)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.05em;
+  color:color-mix(in srgb,var(--ink) 20%,var(--bg));transition:color .5s var(--ease)}
+.sx-i.on .sx-n{color:var(--ink);cursor:default}
+/* o próximo da fila acende de leve na cor da sua série; passar o mouse acende de vez */
+.sx-i.on + .sx-i:not(.sx-prox) .sx-n{color:color-mix(in srgb,var(--a) 55%,var(--bg))}
+.sx-i:not(.on) .sx-n:hover,.sx-i:not(.on) .sx-n:focus-visible{color:var(--a)}
+.sx-prox:not(.on) .sx-n:hover,.sx-prox:not(.on) .sx-n:focus-visible{color:var(--mute)}
+.sx-n:focus-visible{outline:2px solid var(--a);outline-offset:-6px;border-radius:var(--r)}
+
+.sx-p{flex:none;width:0;overflow:hidden;transition:width .8s var(--ease)}
+.sx-i.on .sx-p{width:var(--pw)}
+.sx-in{width:var(--pw);padding:calc(var(--fs) * .14) clamp(16px,2vw,32px) 0 4px;opacity:0;transform:translateX(18px);visibility:hidden;
+  transition:opacity .35s,transform .6s var(--ease),visibility 0s .6s}
+.sx-i.on .sx-in{opacity:1;transform:none;visibility:visible;transition:opacity .5s .25s,transform .8s .15s var(--ease),visibility 0s}
+.sx-k{color:var(--mute);margin:0 0 10px}
+.sx-t{font-size:clamp(22px,2.1vw,30px);margin:0 0 12px;max-width:22ch}
+.sx-d{margin:0 0 12px;font-size:15px;line-height:1.55;max-width:40ch}
+.sx-m{color:var(--mute);margin:0 0 16px}
+.sx-emb{display:flex;align-items:center;gap:8px;color:var(--mute);margin:0 0 16px}
+.sx-go{margin-top:4px}
+.sx-wrap .ix-head a{color:inherit}
+
+@media (max-width:760px){
+  .sx{--fs:clamp(80px,24vw,150px);--pw:min(340px,calc(100vw - 2 * var(--pad) - 2 * var(--nw)))} /* meio número de cada lado fica à vista: dá para ver que é uma fila */
+  .sx-in{padding-top:calc(var(--fs) * .1)}
+  .sx-d{font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sx-track,.sx-n,.sx-p,.sx-in,.sx-i.on .sx-in{transition:none}
+  .sx.auto .sx-i.on::before{animation:none}
+}
