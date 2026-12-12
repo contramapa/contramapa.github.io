@@ -1044,3 +1044,14 @@ main:focus{outline:none}
 .al-i.emb .al-b img{filter:blur(16px) saturate(.85);transform:scale(1.08)}
 .al-i.emb .al-c h3{filter:blur(6px);user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){.al-i.on .al-c{animation:none}.al-b img{transition:none}}
+
+/* ── colagem do início: janelas com cantos arredondados e desfoque leve (pedido do Luiz, 2026-12-12) 🫧 ──
+   Raio --r do design system; mesmo aro na cor da forma. Desfoque bem leve: a foto por trás aparece levemente
+   desfocada sob o duotone, que fica quase opaco. Sem backdrop-filter: duotone opaco, como antes. */
+.cx-w{border-radius:var(--r)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cx-w{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .cx-d{opacity:.9}
+}
+/* a cortina de entrada usa inset com o mesmo raio */
+@keyframes wipe{from{clip-path:inset(50% 50% 50% 50% round var(--r))}to{clip-path:inset(0 round var(--r))}}

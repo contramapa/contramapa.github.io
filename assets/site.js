@@ -382,8 +382,14 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
         it.d.style.width = W + 'px'; it.d.style.height = H + 'px';
         it.d.style.left = -left + 'px'; it.d.style.top = -top + 'px';
       }
-      if (!reduce) requestAnimationFrame(tick);
+      if (!reduce && vis) requestAnimationFrame(tick); else rodando = false;
     };
+    /* fora da tela o laço para (economiza o desfoque) */
+    let vis = true, rodando = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => {
+      vis = es[0].isIntersecting;
+      if (vis && !rodando && !reduce) { rodando = true; requestAnimationFrame(tick); }
+    }).observe(col);
     requestAnimationFrame(tick);
     if (reduce) addEventListener('resize', () => tick(0));
   }
