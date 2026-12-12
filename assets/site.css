@@ -472,6 +472,15 @@ body.bk-lock{overflow:hidden}
 .colagem.sw-in .cx-w{animation:wipe 1.1s var(--ease) both}
 @keyframes wipe{from{clip-path:inset(50% 50% 50% 50%)}to{clip-path:inset(0)}}
 @media (max-width:900px){.colagem{justify-content:flex-start;overflow-x:auto;height:200px}.cx:nth-child(n+5){display:none}}
+/* celular (design-dna, item 5): sem vão grande entre a faixa e a colagem; a colagem rola de lado com encaixe e
+   esmaece na borda direita, para a foto cortada ler como "tem mais" 📱 */
+@media (max-width:560px){
+  .hero{min-height:auto;justify-content:flex-start;gap:12px}
+  .colagem{scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+  .colagem::-webkit-scrollbar{display:none}
+  .colagem .cx{scroll-snap-align:start}
+}
 
 /* ── Ananse Ntontan (adinkra): símbolo do contramapa ── */
 .ns{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:url(ananse.svg) center/contain no-repeat;mask:url(ananse.svg) center/contain no-repeat;vertical-align:-.12em}
@@ -505,11 +514,12 @@ h1:hover .o-ns::after,h2:hover .o-ns::after,.hero-t:hover .o-ns::after,.foot-big
 @media (prefers-reduced-motion:reduce){.hero-t .o-ns::after{animation:none}}
 
 /* adinkra troca de cor a cada passada do mouse */
-.o-ns::after{background:var(--nc,var(--a))!important;transition:transform 1.2s var(--ease),background-color .35s}
+.o-ns::after{background:var(--nc,var(--post,var(--a)))!important;transition:transform 1.2s var(--ease),background-color .35s}
 .ns{transition:background-color .35s,transform .8s var(--ease)}
-.brand .ns,.foot-sym .ns,.scroll-cue .ns{background:var(--nc,var(--a))}
+/* Ananse (marca, kicker, rodapé) segue a cor do post mais recente, igual ao botão Redes sociais: uma cor só no topo de cada página (design-dna, item 6) 🎨 */
+.brand .ns,.foot-sym .ns,.scroll-cue .ns{background:var(--nc,var(--post,var(--a)))}
 .bk-ns{background:var(--nc,currentColor)}
-.kick::before,.read::before,.ix-head .huge2 sup::before,.depth-l sup::before{background:var(--nc,var(--a));transition:background-color .35s}
+.kick::before,.read::before,.ix-head .huge2 sup::before,.depth-l sup::before{background:var(--nc,var(--post,var(--a)));transition:background-color .35s}
 .o-ns,.ns,.kick,.read,.ix-head sup,.depth-l sup{cursor:default}
 a .o-ns,a .ns{cursor:pointer}
 
@@ -709,17 +719,17 @@ html:not([data-paleta="viva"]) .pub:hover,html:not([data-paleta="viva"]) .pub:fo
 /* o Ananse do título do início em pontos e caracteres, na cor de destaque
    (a mesma que troca a cada passada do mouse, --nc). Um pouco maior que a
    máscara (.74em) porque a meia-tinta clareia a borda do símbolo */
-.asc-ns{position:absolute;left:50%;top:50%;width:.8em;height:.8em;translate:-50% -40%;--fill-on:var(--nc,var(--a))}
+.asc-ns{position:absolute;left:50%;top:50%;width:.8em;height:.8em;translate:-50% -40%;--fill-on:var(--nc,var(--post,var(--a)))}
 /* a meia-tinta cobre metade do papel, então a cor suave ganha um quarto de tinta para pesar como o símbolo cheio */
-@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--nc,var(--a)) 78%,var(--ink))}}
+@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--nc,var(--post,var(--a))) 78%,var(--ink))}}
 .asc-ns .asc-canvas{width:100%;height:100%}
 .o-ns.o-ascii::after{content:none}
 /* ══ Ananse em ASCII em todos os títulos grandes (2026-12-10) ══════════════
    --pc: cor do post ligado ao título (no título trocado do início, a do cartão).
    Vence a troca de cor por passada (--nc), que segue valendo nos outros títulos. */
-.o-ns::after{background:var(--pc,var(--nc,var(--a)))!important}
-.asc-ns{--fill-on:var(--pc,var(--nc,var(--a)))}
-@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--pc,var(--nc,var(--a))) 78%,var(--ink))}}
+.o-ns::after{background:var(--pc,var(--nc,var(--post,var(--a))))!important}
+.asc-ns{--fill-on:var(--pc,var(--nc,var(--post,var(--a))))}
+@supports (color:color-mix(in srgb,red,blue)){.asc-ns{--fill-on:color-mix(in srgb,var(--pc,var(--nc,var(--post,var(--a)))) 78%,var(--ink))}}
 /* no toque, o símbolo do tamanho de uma letra não pode prender a rolagem da página */
 .asc-ns.asc{touch-action:pan-y}
 /* ══ Image compare ════════════════════════════════════════
