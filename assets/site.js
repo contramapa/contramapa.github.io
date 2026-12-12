@@ -381,14 +381,10 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
         it.w.style.left = left + 'px'; it.w.style.top = top + 'px';
         it.d.style.width = W + 'px'; it.d.style.height = H + 'px';
         it.d.style.left = -left + 'px'; it.d.style.top = -top + 'px';
-        /* liquid glass: lente aumenta a partir do centro da janela; brilho segue a posição */
-        it.d.style.setProperty('--ox', (left + ww / 2) + 'px'); it.d.style.setProperty('--oy', (top + wh / 2) + 'px');
-        it.w.style.setProperty('--lx', (20 + 40 * (left / Math.max(1, W - ww))).toFixed(1) + '%');
-        it.w.style.setProperty('--ly', (-10 + 30 * (top / Math.max(1, H - wh))).toFixed(1) + '%');
       }
       if (!reduce && vis) requestAnimationFrame(tick); else rodando = false;
     };
-    /* fora da tela o laço para (economiza o vidro com desfoque) */
+    /* fora da tela o laço para (economiza o desfoque) */
     let vis = true, rodando = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(es => {
       vis = es[0].isIntersecting;
