@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera as páginas do site contramapa (v3, estilo editorial claro). 🗺️"""
-import pathlib, html
+import pathlib, html, datetime
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
 import menu_previa  # prévia animada no menu (Mapas, Séries, Oficinas) 🎞️
@@ -496,9 +496,21 @@ def ms(name, alt):
 COR_SERIE = {'serie-circuito-inferior.html': 'azul', S2: 'verde'}
 
 
+# data e hora em que cada série saiu (ou vai sair) nas redes: o índice do início põe primeiro o que já saiu,
+# do mais recente ao mais antigo, e depois o que ainda vem (pedido do Luiz, 2026-12-13) 🗓️
+# série nova: acrescente aqui a data do post (a mesma de POSTS_COR em assets/site.js). Sem data = "logo mais", vai para o fim.
+from embargo import EMBARGO as _EMBARGO
+PUB = {'serie-circuito-inferior.html': '2026-12-10T19:20:00-03:00',
+       **{pg: e[0] for pg, e in _EMBARGO.items() if e[0]}}
+
+
+def pub(href):
+    return PUB.get(href.split('#')[0], '')
+
+
 def ix_row(n, left, right, name, media, href, tags='', cor=None):
     cor = cor or COR_SERIE.get(href.split('#')[0])
-    return (f'<a class="ix-row rv{emb_cls(href)}{f" c-{cor}" if cor else ""}" href="{href}"{emb_at(href)}{f" data-t=\"{tags}\"" if tags else ""}>'
+    return (f'<a class="ix-row rv{emb_cls(href)}{f" c-{cor}" if cor else ""}" href="{href}"{emb_at(href)}{f" data-pub=\"{pub(href)}\"" if pub(href) else ""}{f" data-t=\"{tags}\"" if tags else ""}>'
             f'<span class="ix-side"><span class="lab ix-l"><b class="ix-n">{n:02d}</b>{left}</span>'
             f'<span class="ix-name"><span>{name}</span></span><span class="ix-go lab">Abrir →</span></span>'
             f'<span class="ix-m">{media}{selo(href)}</span><span class="lab ix-r">{right}</span></a>')
@@ -531,6 +543,27 @@ def of_rows(start=1, tags=True):
                    for i, o in enumerate(OFICINAS, start))
 
 
+
+def ix_home():
+    """Índice do início em ordem de publicação: já saiu (mais recente primeiro), depois o que vem (mais próximo primeiro),
+    e por fim o que ainda não tem data (oficinas). O site.js refaz essa ordem no navegador quando uma data passa. 🗓️"""
+    agora = datetime.datetime.now(datetime.timezone.utc)
+    grupos = [(pub('serie-circuito-inferior.html'), 'S1'), (pub(S2), 'S2'), ('', 'OF')]
+
+    def chave(g):
+        d = g[0]
+        if not d:
+            return (2, 0)
+        t = datetime.datetime.fromisoformat(d)
+        return (0, -t.timestamp()) if t <= agora else (1, t.timestamp())
+    out, n = [], 1
+    for _, g in sorted(grupos, key=chave):
+        if g == 'OF':
+            out.append(of_rows(n, tags=False)); n += len(OFICINAS)
+        else:
+            ids = HOME_MAPS if g == 'S1' else HOME_MAPS2
+            out.append(map_rows(n, ids=ids)); n += len(ids)
+    return ''.join(out)
 
 import re as _re
 def osw(t):
@@ -751,8 +784,8 @@ index = f'''<section class="hero">
 </section>
 
 <section class="ix-wrap">
-  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas e gráficos das Séries 2 e 1 e oficinas de planejamento.</p></div>
-  <div class="ix">{map_rows(ids=HOME_MAPS2)}{map_rows(len(HOME_MAPS2)+1, ids=HOME_MAPS)}{of_rows(len(HOME_MAPS2)+len(HOME_MAPS)+1, tags=False)}</div>
+  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Primeiro o que já saiu, do mais recente ao mais antigo. Depois, o que vem logo mais.</p></div>
+  <div class="ix" data-ordem>{ix_home()}</div>
 </section>
 
 <section class="about-strip">

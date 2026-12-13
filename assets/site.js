@@ -37,6 +37,29 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
   });
 }
 
+/* índice do início em ordem de publicação: o que já saiu vem primeiro (mais recente no topo),
+   depois o que ainda vem (mais próximo primeiro) e por fim o que não tem data. Refaz a ordem quando uma data passa. 🗓️ */
+{
+  const ix = document.querySelector('.ix[data-ordem]');
+  if (ix) {
+    const ordena = () => {
+      const agora = Date.now();
+      const linhas = [...ix.querySelectorAll(':scope > .ix-row')];
+      const chave = r => {
+        const t = Date.parse(r.dataset.pub || '');
+        if (isNaN(t)) return [2, 0];
+        return t <= agora ? [0, -t] : [1, t];
+      };
+      const ks = new Map(linhas.map((r, i) => [r, [...chave(r), i]]));
+      linhas.sort((a, b) => { const x = ks.get(a), y = ks.get(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+      linhas.forEach((r, i) => { ix.appendChild(r); const n = r.querySelector('.ix-n'); if (n) n.textContent = String(i + 1).padStart(2, '0'); });
+      const prox = linhas.map(r => Date.parse(r.dataset.pub || '')).filter(t => t > agora).sort((a, b) => a - b)[0];
+      if (prox && prox - agora < 2147483647) setTimeout(ordena, prox - agora + 1000);
+    };
+    ordena();
+  }
+}
+
 {
   /* ampliar mapas em tela cheia */
   const lb = document.getElementById('lb');
