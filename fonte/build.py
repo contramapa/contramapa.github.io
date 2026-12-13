@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera as páginas do site contramapa (v3, estilo editorial claro). 🗺️"""
-import pathlib, html
+import pathlib, html, datetime
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
 import menu_previa  # prévia animada no menu (Mapas, Séries, Oficinas) 🎞️
@@ -496,9 +496,21 @@ def ms(name, alt):
 COR_SERIE = {'serie-circuito-inferior.html': 'azul', S2: 'verde'}
 
 
+# data e hora em que cada série saiu (ou vai sair) nas redes: o índice do início põe primeiro o que já saiu,
+# do mais recente ao mais antigo, e depois o que ainda vem (pedido do Luiz, 2026-12-13) 🗓️
+# série nova: acrescente aqui a data do post (a mesma de POSTS_COR em assets/site.js). Sem data = "logo mais", vai para o fim.
+from embargo import EMBARGO as _EMBARGO
+PUB = {'serie-circuito-inferior.html': '2026-12-10T19:20:00-03:00',
+       **{pg: e[0] for pg, e in _EMBARGO.items() if e[0]}}
+
+
+def pub(href):
+    return PUB.get(href.split('#')[0], '')
+
+
 def ix_row(n, left, right, name, media, href, tags='', cor=None):
     cor = cor or COR_SERIE.get(href.split('#')[0])
-    return (f'<a class="ix-row rv{emb_cls(href)}{f" c-{cor}" if cor else ""}" href="{href}"{emb_at(href)}{f" data-t=\"{tags}\"" if tags else ""}>'
+    return (f'<a class="ix-row rv{emb_cls(href)}{f" c-{cor}" if cor else ""}" href="{href}"{emb_at(href)}{f" data-pub=\"{pub(href)}\"" if pub(href) else ""}{f" data-t=\"{tags}\"" if tags else ""}>'
             f'<span class="ix-side"><span class="lab ix-l"><b class="ix-n">{n:02d}</b>{left}</span>'
             f'<span class="ix-name"><span>{name}</span></span><span class="ix-go lab">Abrir →</span></span>'
             f'<span class="ix-m">{media}{selo(href)}</span><span class="lab ix-r">{right}</span></a>')
@@ -531,6 +543,60 @@ def of_rows(start=1, tags=True):
                    for i, o in enumerate(OFICINAS, start))
 
 
+
+
+# ───────── índice do início em pilhas de fotos (ref. pin "sky log" do Luiz, 2026-12-13) 🗂️ ─────────
+# Cada série é uma linha: rótulo à esquerda e as imagens empilhadas, um pouco giradas, com borda branca e sombra.
+# Tocar/clicar abre a série: as imagens saem da pilha e se espalham com legenda; as outras linhas ficam compactas.
+# A ordem segue a publicação (PUB), refeita no navegador quando uma data passa (site.js). Sem JS: tudo aberto.
+GIRO = (-3, 2.2, -1.4, 3, -2.2, 1.6)
+
+
+def _dm(iso):
+    t = datetime.datetime.fromisoformat(iso)
+    return f'{t.day:02d}/{t.month:02d}' + (f' às {t.hour}h{t.minute:02d}' if t > datetime.datetime.now(datetime.timezone.utc) else '')
+
+
+def lg_grupo(gid, nome, curto, kick, texto, href, itens, cor, data):
+    e = emb(href) if href != 'oficinas.html' else ('', 'Logo mais')
+    cls = (' emb' if e and href != 'oficinas.html' else '') + (' emb-img' if href == 'oficinas.html' else '')
+    lis = ''.join(f'<li class="lg-i" style="--g:{GIRO[i % len(GIRO)]}deg"><a href="{h}" tabindex="-1">'
+                  f'<span class="lg-f">{media}</span><span class="lg-cap lab"><b class="ix-n">{0:02d}</b><span>{t}</span></span></a></li>'
+                  for i, (h, t, media) in enumerate(itens))
+    selo_t = f'<span class="lg-selo lab"><i aria-hidden="true"></i>{e[1]}</span>' if e else ''
+    return (f'<article class="lg-g c-{cor}{cls}" id="ix-{gid}" data-curto="{curto}"{f" data-pub=\"{data}\"" if data else ""}'
+            f'{f" data-ate=\"{e[0]}\"" if e and e[0] else ""}>'
+            f'<button class="lg-h" type="button" aria-expanded="false" aria-controls="lg-s-{gid}">'
+            f'<span class="lg-k lab">{kick}</span><span class="lg-t">{nome}</span>'
+            f'<span class="lg-n lab">{len(itens):02d} itens</span>{selo_t}</button>'
+            f'<ol class="lg-st" id="lg-s-{gid}">{lis}</ol>'
+            f'<div class="lg-x"><p class="lg-d">{texto}</p><a class="pill-a" href="{href}">Abrir {"as oficinas" if href == "oficinas.html" else "a série"} →</a></div></article>')
+
+
+def lg_html():
+    s1 = 'serie-circuito-inferior.html'
+    grupos = {
+        'S1': lg_grupo('s1', 'O circuito inferior da economia urbana da Zona Leste', 'Série 1', f'Série 1 · {_dm(PUB[s1])}',
+                       BOOKS[s1]['text'][0], s1,
+                       [(M[i].get('href', f'{s1}#{i}'), M[i]['ix'], mimg(i, '40% 40%')) for i in HOME_MAPS], 'azul', PUB[s1]),
+        'S2': lg_grupo('s2', 'Onde a varrição não chega', 'Série 2', f'Série 2 · {_dm(PUB[S2])}', BOOKS[S2]['text'][0], S2,
+                       [(M[i]['href'], M[i]['ix'], mimg(i, '40% 40%')) for i in HOME_MAPS2], 'verde', PUB[S2]),
+        'OF': lg_grupo('of', 'Oficinas de planejamento', 'Oficinas', 'Oficinas · sem data',
+                       'Seis oficinas de planejamento territorial, da escala do bairro à da bacia, feitas na graduação na UFABC e no tirocínio docente na UFBA.',
+                       'oficinas.html',
+                       [('oficinas.html#' + o[2].lower() + o[0].replace('.', ''), o[9], tile(o[2], o[8], o[3])) for o in OFICINAS], 'laranja', ''),
+    }
+    agora = datetime.datetime.now(datetime.timezone.utc)
+
+    def chave(k):
+        d = {'S1': PUB[s1], 'S2': PUB[S2]}.get(k, '')
+        if not d:
+            return (2, 0)
+        t = datetime.datetime.fromisoformat(d)
+        return (0, -t.timestamp()) if t <= agora else (1, t.timestamp())
+    out = ''.join(grupos[k] for k in sorted(grupos, key=chave))
+    n = iter(range(1, 999))
+    return _re.sub(r'<b class="ix-n">00</b>', lambda _: f'<b class="ix-n">{next(n):02d}</b>', out)
 
 import re as _re
 def osw(t):
@@ -750,9 +816,9 @@ index = f'''<section class="hero">
   </div>
 </section>
 
-<section class="ix-wrap">
-  <div class="ix-head"><h2 class="huge2 rv">Índice<sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Mapas e gráficos das Séries 2 e 1 e oficinas de planejamento.</p></div>
-  <div class="ix">{map_rows(ids=HOME_MAPS2)}{map_rows(len(HOME_MAPS2)+1, ids=HOME_MAPS)}{of_rows(len(HOME_MAPS2)+len(HOME_MAPS)+1, tags=False)}</div>
+<section class="ix-wrap lg-wrap" id="indice">
+  <div class="ix-head lg-head"><h2 class="huge2 rv"><button class="lg-volta lab" type="button" hidden>‹ Índice</button><span class="lg-ht">Índice</span><sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Primeiro o que já saiu, do mais recente ao mais antigo. Depois, o que vem logo mais. Toque numa série para abrir.</p></div>
+  <div class="lg" data-ordem>{lg_html()}</div>
 </section>
 
 <section class="about-strip">

@@ -30,11 +30,95 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     const libera = () => {
       if (el.classList.contains('emb-aviso')) { el.remove(); return; }
       if (el.dataset.depois) { el.textContent = el.dataset.depois; return; }
-      el.classList.remove('emb'); el.querySelectorAll('.emb-selo').forEach(s => s.remove());
+      el.classList.remove('emb'); el.querySelectorAll('.emb-selo, .lg-selo').forEach(s => s.remove());
     };
     const falta = t - Date.now();
     if (falta <= 0) libera(); else if (falta < 2147483647) setTimeout(libera, falta + 500);
   });
+}
+
+/* índice do início em ordem de publicação: o que já saiu vem primeiro (mais recente no topo),
+   depois o que ainda vem (mais próximo primeiro) e por fim o que não tem data. Refaz a ordem quando uma data passa. 🗓️ */
+{
+  const ix = document.querySelector('[data-ordem]');
+  if (ix) {
+    const ordena = () => {
+      const agora = Date.now();
+      const linhas = [...ix.children];
+      const chave = r => {
+        const t = Date.parse(r.dataset.pub || '');
+        if (isNaN(t)) return [2, 0];
+        return t <= agora ? [0, -t] : [1, t];
+      };
+      const ks = new Map(linhas.map((r, i) => [r, [...chave(r), i]]));
+      linhas.sort((a, b) => { const x = ks.get(a), y = ks.get(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+      linhas.forEach((r, i) => { ix.appendChild(r); r.classList.toggle('lg-1', i === 0); });
+      ix.querySelectorAll('.ix-n').forEach((n, i) => { n.textContent = String(i + 1).padStart(2, '0'); });
+      const prox = linhas.map(r => Date.parse(r.dataset.pub || '')).filter(t => t > agora).sort((a, b) => a - b)[0];
+      if (prox && prox - agora < 2147483647) setTimeout(ordena, prox - agora + 1000);
+    };
+    ordena();
+  }
+}
+
+/* índice em pilhas (ref. pin "sky log", pedido do Luiz 2026-12-13): tocar numa série tira as imagens da pilha
+   e espalha com legenda; as outras séries ficam compactas. Movimento FLIP; sem movimento com reduced-motion. 🗂️ */
+{
+  const lg = document.querySelector('.lg');
+  if (lg) {
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+    const head = document.querySelector('.lg-head'), ht = head && head.querySelector('.lg-ht'), volta = head && head.querySelector('.lg-volta');
+    lg.classList.add('on');
+    const flip = muda => {
+      const els = [...lg.querySelectorAll('.lg-i, .lg-h, .lg-x')];
+      const antes = new Map(els.map(e => [e, e.getBoundingClientRect()]));
+      muda();
+      if (calmo.matches) return;
+      els.forEach((e, i) => {
+        const a = antes.get(e), b = e.getBoundingClientRect();
+        if (!b.width || !a.width) return;
+        const dx = a.left - b.left, dy = a.top - b.top, sx = a.width / b.width, sy = a.height / b.height;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < .01) return;
+        const item = e.classList.contains('lg-i');
+        e.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px)${item ? ` scale(${sx},${sy})` : ''}` },
+                   { transformOrigin: '0 0', transform: 'none' }],
+                  { duration: 620, delay: item ? Math.min(i % 8, 6) * 35 : 0, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+      });
+    };
+    const titulo = t => {
+      if (!ht) return;
+      if (calmo.matches) { ht.textContent = t; return; }
+      ht.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 160 }).onfinish = () => {
+        ht.textContent = t; ht.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260 });
+      };
+    };
+    const abre = (g, rola) => {
+      const atual = lg.querySelector('.lg-g.aberto');
+      flip(() => {
+        lg.querySelectorAll('.lg-g').forEach(x => {
+          const on = x === g && x !== atual;
+          x.classList.toggle('aberto', on);
+          x.querySelector('.lg-h').setAttribute('aria-expanded', on);
+          x.querySelectorAll('.lg-i a').forEach(a => { a.tabIndex = on ? 0 : -1; });
+        });
+        lg.classList.toggle('tem-aberto', !!(g && g !== atual));
+      });
+      const novo = g && g !== atual ? g : null;
+      titulo(novo ? novo.dataset.curto : 'Índice');
+      if (volta) volta.hidden = !novo;
+      if (novo && rola) {
+        const r = novo.getBoundingClientRect();
+        if (r.top < 70 || r.top > innerHeight * .5) scrollTo({ top: scrollY + r.top - 110, behavior: calmo.matches ? 'auto' : 'smooth' });
+      }
+    };
+    lg.addEventListener('click', e => {
+      const g = e.target.closest('.lg-g'); if (!g) return;
+      if (e.target.closest('.lg-h')) { abre(g, true); return; }
+      if (!g.classList.contains('aberto') && e.target.closest('.lg-st')) { e.preventDefault(); abre(g, true); }
+    });
+    if (volta) volta.addEventListener('click', () => abre(null));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lg.querySelector('.lg-g.aberto')) abre(null); });
+  }
 }
 
 {
