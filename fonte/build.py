@@ -706,7 +706,13 @@ def post_cor(h, media):
     m = _re.search(r'--t:var\(--([a-z-]+)\)', media)
     return m.group(1) if m else ''
 
-strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}"{f" data-cor=\"{post_cor(h, media)}\"" if post_cor(h, media) else ""}>{media}{selo(h)}</a>' for n, media, h, c in STRIP)
+# Varal (pedido do Luiz, 2026-12-14): a faixa que corria em laço virou um varal de roldana. Cada cartão fica preso por
+# pregador(es) na cor do post (dois nos largos), pende do fio e balança com o vento; arrastar, deslizar ou rolar na
+# horizontal puxa o varal e as fotos correm pelo fio com inércia (assets/varal.js). Sem JS ou com reduced-motion:
+# faixa parada com rolagem lateral. 🧺
+def pregadores(c):
+    return ''.join(f'<i class="pg pg{k}" aria-hidden="true"></i>' for k in ((1, 2) if c == 'w2' else (0,)))
+strip = ''.join(f'<a class="st {c}{emb_cls(h)}" href="{h}"{emb_at(h)} data-name="{n}"{f" data-cor=\"{post_cor(h, media)}\"" if post_cor(h, media) else ""}>{pregadores(c)}<span class="st-c">{media}{selo(h)}</span></a>' for n, media, h, c in STRIP)
 
 # Mostra (pedido do Luiz, 2026-12-12): as imagens vêm sozinhas para a frente, num laço de tempo, sem depender da rolagem.
 # Ao fundo ficam em preto e branco e desfocadas; perto da frente ganham cor e nitidez (site.js). Série embargada segue
@@ -786,7 +792,7 @@ def series_fila_html():
 
 
 index = f'''<section class="hero">
-  <div class="strip" aria-label="Trabalhos"><div class="track">{strip}</div><div class="track" aria-hidden="true">{strip}</div></div>
+  <div class="strip varal" aria-label="Trabalhos, num varal: arraste para os lados"><svg class="vr-fio" aria-hidden="true" preserveAspectRatio="none"><path/></svg><div class="track">{strip}</div></div>
   <div class="colagem">{colagem}</div>
   <h1 class="hero-t" aria-label="contramapa"><span id="hero-t" class="is-base">c<span class="o-ns">o</span>ntramapa</span></h1>
   <div class="hero-f lab">
@@ -828,7 +834,7 @@ index = f'''<section class="hero">
   <a class="pill-a rv" href="sobre.html">Linha do tempo</a>
 </section>
 ''' + assine_html() + BOOK_HTML
-page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: faixa horizontal de miniaturas com um título gigante que muda conforme o item, séries em fila de números grandes que se abrem ao lado, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, js=('series-fila.js',), css=('series-fila.css',))
+page('index.html', 'contramapa', 'Página inicial editorial e clara de um site de mapas: varal de miniaturas que balançam ao vento, com um título gigante que muda conforme o item, séries em fila de números grandes que se abrem ao lado, mostra de cartões flutuando em profundidade e índice com imagens que crescem no centro da tela.', 'azul', index, js=('series-fila.js', 'varal.js'), css=('series-fila.css', 'varal.css'))
 
 # ═════════ Mapas ═════════
 mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. Toque num mapa para abrir a série a que ele pertence; ali ele aparece ampliado e com a leitura.', len(MAPS) + 2) + f'''
