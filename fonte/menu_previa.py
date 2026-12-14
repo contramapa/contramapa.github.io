@@ -24,8 +24,18 @@ S2 = 'serie-limpeza-urbana.html'
 LARG = 320          # largura das miniaturas (o quadro maior tem ~330 px de largura na tela)
 QUAL = 62           # qualidade webp: cada miniatura fica entre 8 e 25 KB
 
-# Próximas séries (também usadas na página Séries, em build.py: NEXT = PROXIMAS)
-PROXIMAS = ['De Itaquera à cidade', 'Maricá nas bordas da metrópole', 'Taboão da Serra', 'Bacia do Tocantins-Araguaia', 'TCC: saneamento e racismo ambiental']
+# Próximas séries, na ordem do calendário de posts (também usadas na página Séries, em build.py: NEXT = PROXIMAS) 🗓️
+# QUANDO: dia já definido pelo Luiz ou só o mês previsto. Mudou o calendário (PLANO do artefato), mude aqui também.
+# Limpeza urbana parte 2 (14/01) e TCC parte 2 (13/05) não entram: são a Série 2 e a série do TCC.
+QUANDO = {
+    'TCC: saneamento e racismo ambiental': '17/12',
+    'A questão regional do Acre': '22/12',
+    'De Itaquera à cidade': 'janeiro',
+    'Taboão da Serra': 'março',
+    'Maricá nas bordas da metrópole': 'março',
+    'Bacia do Tocantins-Araguaia': 'abril',
+}
+PROXIMAS = list(QUANDO)
 
 # Quadro: rótulo do alto, título, linha de baixo, destino, cor, imagens (caminho em img/, sem .webp),
 # série embargada (ou None), largo (ocupa as duas colunas)

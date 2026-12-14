@@ -766,7 +766,7 @@ def series_fila_html():
         aviso = (f'<p class="sx-emb lab" data-ate="{e[0]}"><i class="ns" aria-hidden="true"></i>{e[1]}</p>' if e and e[0] else '')
         itens.append(dict(n=i, c=c, k=k, t=t, d=d, m=m, h=h, aviso=aviso))
     for i, t in enumerate(menu_previa.PROXIMAS, len(pub) + 1):
-        itens.append(dict(n=i, c=None, k='Em preparação', t=t, d='Logo mais. Lista provisória, a partir do material da graduação; a ordem ainda será decidida.', m='', h=None, aviso=''))
+        itens.append(dict(n=i, c=None, k='Em preparação', t=t, d=f'Logo mais · {menu_previa.QUANDO[t]}. A partir do material da graduação.', m='', h=None, aviso=''))
     lis = []
     for it in itens:
         n, c = it['n'], it['c']
@@ -842,7 +842,7 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
     <div class="ix vista" data-v="lista">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
     <div class="album vista" data-v="album" hidden>{album_html([m['id'] for m in MAPS] + [m['id'] for m in MAPS2[:2]])}</div>
   </div>
-  <p class="note">Quando entrarem mapas de outras pesquisas (Itaquera, Maricá, Taboão da Serra, Tocantins), eles aparecem aqui com novos filtros.</p>
+  <p class="note">Quando entrarem mapas de outras pesquisas (TCC, Acre, Itaquera, Taboão da Serra, Maricá, Tocantins), eles aparecem aqui com novos filtros.</p>
 </section>'''
 page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
 
@@ -851,8 +851,8 @@ NEXT = menu_previa.PROXIMAS  # lista em fonte/menu_previa.py (a prévia do menu 
 series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 2) + f'''
 <section class="ix-wrap">
   <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', f'{len(MAPS)} mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}{ix_row(2, '2022 a 2023 · UFABC', '2 mapas · 3 gráficos', 'Limpeza urbana', mimg('varricao-zl2'), S2)}</div>
-  <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t}</li>' for i, t in enumerate(NEXT, 3))}</ul>
-  <p class="note">Lista provisória, a partir do material da graduação. A ordem ainda será decidida.</p></div>
+  <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t} <span class="lab">· {menu_previa.QUANDO[t]}</span></li>' for i, t in enumerate(NEXT, 3))}</ul>
+  <p class="note">Na ordem do calendário de posts, a partir do material da graduação. Datas de janeiro em diante ainda podem mudar.</p></div>
 </section>'''
 page('series.html', 'Séries · contramapa', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
