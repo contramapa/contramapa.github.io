@@ -12,7 +12,7 @@ IG_AT = '@contramapa'
 _SV = '<svg class="ri" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{}</svg>'
 REDES = [
     ('Instagram', IG, '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>'),
-    ('Substack', 'https://substack.com/@contramapa', '<path d="M5 4.5h14M5 8.5h14"/><path d="M5 12.5h14v8l-7-4-7 4z"/>'),
+    ('Substack', 'https://contramapa.substack.com/', '<path d="M5 4.5h14M5 8.5h14"/><path d="M5 12.5h14v8l-7-4-7 4z"/>'),
     ('SpatialNode', 'https://spatialnode.net/contramapa/about', '<circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8.2 7.6 15.8 6.4M7.2 9 11 16M16.9 8.1 13 16"/>'),
     ('Threads', 'https://www.threads.com/@contramapa', '<path d="M16.5 11.2c-.3-3-2.2-4.2-4.4-4.2-2.6 0-4.6 1.9-4.6 5s2 5 4.8 5c2.9 0 4.9-1.6 4.9-4.1 0-2.2-1.8-3.3-4-3.3-1.9 0-3.1.9-3.1 2.3 0 1.3 1.1 2 2.4 2 2.2 0 3.3-1.9 3.3-4.6"/><path d="M20 12c0 5-3.4 8.5-8 8.5S4 17 4 12s3.4-8.5 8-8.5c3.5 0 6 1.9 7.2 4.6"/>'),
     ('Facebook', 'https://www.facebook.com/profile.php?id=61597077341651', '<path d="M14.5 21v-7.5h2.7l.4-3.2h-3.1V8.4c0-.9.3-1.6 1.6-1.6h1.7V4a20 20 0 0 0-2.5-.1c-2.5 0-4.1 1.5-4.1 4.2v2.3H8.5v3.2h2.7V21"/>'),
@@ -26,7 +26,7 @@ REDES = [
 # Botão "Redes sociais" do cabeçalho (pedido do Luiz, 2026-12-10): abre uma lista suspensa com os perfis,
 # no hover (mouse) ou no clique/toque. Ordem da lista e itens "logo mais". Comportamento em assets/site.js. 🌐
 RS_ORDEM = ['Instagram', 'Threads', 'Facebook', 'TikTok', 'X', 'LinkedIn', 'Pinterest', 'SpatialNode', 'Substack']
-RS_BREVE = {'Substack'}
+RS_BREVE = set()  # Substack saiu do "logo mais" em 2026-12-14, com o primeiro ensaio publicado
 _CHEV = '<svg class="rs-chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
@@ -59,11 +59,12 @@ PUB_S1 = [
     dict(nome='Instagram', tipo='Carrossel', quando='10/12/2026, 19h20', url=IG, post=None,
          texto='O post de origem: mapas, campo, manuscritos e fragmentos de texto num carrossel só.'),
     dict(nome='SpatialNode', tipo='Artigo', quando='08/12/2026', url='https://spatialnode.net/articles/o-que-a-economia-urbana-esconde-a-zona-leste-expoe76da66'),
+    dict(nome='Substack', tipo='Ensaio', quando='14/12/2026', url='https://contramapa.substack.com/',
+         post='https://contramapa.substack.com/p/o-que-a-economia-urbana-esconde-a'),
     dict(nome='Boletim Campineiro de Geografia', tipo='Artigo científico', quando='2023', url='https://doi.org/10.54446/bcg.v13i2.3016',
          det='v. 13, n. 2. DOI 10.54446/bcg.v13i2.3016', icon=_DOC),
     dict(nome='XX ENANPUR', tipo='Anais', quando='Belém, 2023', url='https://anpur.org.br/wp-content/uploads/2023/10/st12-16.pdf',
          det='Sessão Temática 12', icon=_DOC),
-    dict(nome='Substack', tipo='Ensaio', quando='', url='https://substack.com/@contramapa', breve=True),
     dict(nome='Facebook', tipo='Post', quando='a partir de 10/12', url='https://www.facebook.com/profile.php?id=61597077341651', post=None),
     dict(nome='Threads', tipo='Post', quando='a partir de 10/12', url='https://www.threads.com/@contramapa', post=None),
     dict(nome='X', tipo='Post', quando='a partir de 10/12', url='https://x.com/contramapaa', post=None),
@@ -625,7 +626,7 @@ for i, m in enumerate(MAPS, 1):
 BOOKS['serie-circuito-inferior.html'] = dict(n='S1', c='azul', kick='Série 1 · 2021 a 2022', t='O circuito inferior da economia urbana da Zona Leste',
     media='<img src="img/raca-negra-p.webp" alt="Mapa da população negra por distrito em São Paulo.">', paper=True,
     text=['Onze mapas sobre como a periferização paulistana marca os usos do território, a partir da teoria dos dois circuitos da economia urbana, de Milton Santos, e das expressões espaciais das relações raciais.'],
-    meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Instagram, SpatialNode, Boletim Campineiro de Geografia (2023) e XX ENANPUR (2023)')], go='Abrir a série')
+    meta=[('Origem', 'Iniciação científica, UFABC'), ('Publicado', 'Instagram, SpatialNode, Substack, Boletim Campineiro de Geografia (2023) e XX ENANPUR (2023)')], go='Abrir a série')
 for i, m in enumerate(MAPS2, 1):
     BOOKS[m['href']] = dict(n=f'{i:02d}', c='verde', kick=f'Série 2 · {m["ano"]} · São Paulo', t=m['t'],
         media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d']],
@@ -639,10 +640,10 @@ for o in OFICINAS:
         media=tile(o[2], o[8], o[3]), paper=False, text=[o[6]], meta=[('Território', o[3]), ('Formato', ', '.join(o[7]))], go='Ver nas oficinas',
         emb=(_of_emb(o[2].lower() + o[0].replace('.', '')) or None) and ('', 'Logo mais', 'img'))
 BOOKS_JSON = json.dumps(BOOKS, ensure_ascii=False).replace('</', '<\\/')
-# Inscrição: o Substack ainda não tem texto (RS_BREVE). Quando a publicação tiver endereço próprio
-# (ex.: contramapa.substack.com), ponha em SUBSTACK_PUB: o botão vira um campo de e-mail que assina direto. ✉️
+# Inscrição: a publicação tem endereço próprio desde 2026-12-14 (contramapa.substack.com). O botão leva à página
+# de inscrição. Para trocar por um campo de e-mail que assina direto, ponha o endereço em SUBSTACK_PUB. ✉️
 SUBSTACK_PUB = None
-SUBSTACK_PERFIL = 'https://substack.com/@contramapa'
+SUBSTACK_PERFIL = 'https://contramapa.substack.com/subscribe'
 
 
 def assine_html():
@@ -652,10 +653,10 @@ def assine_html():
                 '<input id="as-e" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.com">'
                 '<button class="pill-a" type="submit">Assinar</button></form>')
     else:
-        acao = f'<a class="pill-a" href="{SUBSTACK_PERFIL}">Seguir no Substack</a>'
+        acao = f'<a class="pill-a" href="{SUBSTACK_PERFIL}">Assinar no Substack</a>'
     return f'''<section class="assine rv" aria-labelledby="as-t">
   <div><p class="lab">Por e-mail</p><h2 id="as-t">Os mapas chegam por e-mail</h2></div>
-  <div><p>Cada série vai ganhar um texto mais longo no Substack, com o que não coube no carrossel: o método, as dúvidas, o que o campo mostrou. Ainda não publiquei lá. Quem seguir agora recebe o primeiro.</p>
+  <div><p>Cada série vai ganhar um texto mais longo no Substack, com o que não coube no carrossel: o método, as dúvidas, o que o campo mostrou. O primeiro, sobre o circuito inferior da Zona Leste, já está lá.</p>
   <div class="as-a">{acao}<a class="as-rss lab" href="feed.xml">Prefere leitor de feed? Assine o RSS</a></div></div>
 </section>'''
 
@@ -858,7 +859,7 @@ page('series.html', 'Séries · contramapa', 'Lista das séries cartográficas d
 
 # ═════════ Série 1 ═════════
 ONDE_S1 = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'Onde esta série foi publicada',
-    'A mesma pesquisa circula em vários lugares: o carrossel no Instagram, que é a origem do post, o artigo no SpatialNode, o artigo científico e os anais, e as outras redes do contramapa.', hid='onde-s1')
+    'A mesma pesquisa circula em vários lugares: o carrossel no Instagram, que é a origem do post, o artigo no SpatialNode, o ensaio no Substack, o artigo científico e os anais, e as outras redes do contramapa.', hid='onde-s1')
 PLATES = [(m['id'], m['t'], {'raca': 'Prancha 1 · Raça', 'empregos': 'Prancha 2 · Empregos', 'acesso': 'Prancha 3 · Quem chega'}[m['g']]) for m in MAPS]
 ed = ''.join(f'<figure class="ed-fig" id="{mid}" data-title="{t}" data-k="{k}">'
              f'<div class="plate" tabindex="0" role="button" aria-label="Ampliar: {M[mid]["t"]}" data-src="img/{mid}.webp">{mimg(mid, big=True, lazy=i > 0)}</div>'
