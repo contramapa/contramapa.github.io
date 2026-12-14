@@ -34,6 +34,7 @@ QUANDO = {
     'Taboão da Serra': 'março',
     'Maricá nas bordas da metrópole': 'março',
     'Bacia do Tocantins-Araguaia': 'abril',
+    'São Vicente': 'abril',
 }
 PROXIMAS = list(QUANDO)
 

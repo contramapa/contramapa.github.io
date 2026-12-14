@@ -843,7 +843,7 @@ mapas = head('Arquivo', 'Mapas', 'Todos os mapas publicados, com fonte e ano. To
     <div class="ix vista" data-v="lista">{map_rows()}{map_rows(len(MAPS) + 1, [m['id'] for m in MAPS2[:2]])}</div>
     <div class="album vista" data-v="album" hidden>{album_html([m['id'] for m in MAPS] + [m['id'] for m in MAPS2[:2]])}</div>
   </div>
-  <p class="note">Quando entrarem mapas de outras pesquisas (TCC, Acre, Itaquera, Taboão da Serra, Maricá, Tocantins), eles aparecem aqui com novos filtros.</p>
+  <p class="note">Quando entrarem mapas de outras pesquisas (TCC, Acre, Itaquera, Taboão da Serra, Maricá, Tocantins, São Vicente), eles aparecem aqui com novos filtros.</p>
 </section>'''
 page('mapas.html', 'Mapas · contramapa', 'Arquivo de mapas em lista editorial: cada linha tem ano, série e uma miniatura que cresce ao passar pelo centro da tela, com o título grande atravessando a linha. Filtro por tema.', 'vermelho', mapas)
 
