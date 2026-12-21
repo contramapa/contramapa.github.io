@@ -10,7 +10,7 @@ import datetime as _dt
 
 EMBARGO = {
     # página da série: (data e hora de liberação com fuso, texto do selo)
-    'serie-limpeza-urbana.html': ('2026-12-21T19:00:00-03:00', 'Logo mais · 21/12 às 19h'),
+    'serie-limpeza-urbana.html': ('2026-12-21T20:40:00-03:00', 'Logo mais · 21/12 às 20h40'),
 }
 
 # imagens de cada série embargada (para a prévia de compartilhamento em fonte/og.py)

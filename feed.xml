@@ -14,5 +14,13 @@
     <description>Onze mapas sobre como a periferização paulistana marca os usos do território, com fotos de campo e anotações da pesquisa.</description>
     <enclosure url="https://contramapa.github.io/img/og/serie-circuito-inferior.jpg" type="image/jpeg" length="122750"/>
   </item>
+  <item>
+    <title>Série 2 · Onde a varrição não chega (parte 1)</title>
+    <link>https://contramapa.github.io/serie-limpeza-urbana.html</link>
+    <guid isPermaLink="true">https://contramapa.github.io/serie-limpeza-urbana.html</guid>
+    <pubDate>Mon, 21 Dec 2026 20:40:00 -0300</pubDate>
+    <description>O plano de varrição de 2021 cruzado com quem mora em cada rua, num recorte da Zona Leste e na Zona Oeste de São Paulo.</description>
+    <enclosure url="https://contramapa.github.io/img/og/serie-limpeza-urbana.jpg" type="image/jpeg" length="102614"/>
+  </item>
 </channel>
 </rss>
