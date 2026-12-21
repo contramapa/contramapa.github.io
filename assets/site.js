@@ -2,8 +2,8 @@
    Troca sozinha no horário de cada post, sem novo deploy. Para um post novo, acrescente [data e hora, cor]. 🎨 */
 const POSTS_COR = [
   ['2026-12-10T19:20:00-03:00', 'azul'],          // circuito inferior
-  ['2026-12-16T19:20:00-03:00', 'verde'],         // limpeza urbana, parte 1
   ['2026-12-18T19:20:00-03:00', 'vermelho'],      // TCC, parte 1
+  ['2026-12-21T19:00:00-03:00', 'verde'],         // limpeza urbana, parte 1 (adiada pelo Luiz para 21/12 19h)
   ['2026-12-22T19:20:00-03:00', 'laranja'],       // Acre, PPRe
   ['2027-01-14T19:20:00-03:00', 'amarelo-verde'], // limpeza urbana, parte 2
 ];
