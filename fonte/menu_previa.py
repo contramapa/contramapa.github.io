@@ -28,8 +28,8 @@ QUAL = 62           # qualidade webp: cada miniatura fica entre 8 e 25 KB
 # QUANDO: dia já definido pelo Luiz ou só o mês previsto. Mudou o calendário (PLANO do artefato), mude aqui também.
 # Limpeza urbana parte 2 (14/01) e TCC parte 2 (13/05) não entram: são a Série 2 e a série do TCC.
 QUANDO = {
-    'TCC: saneamento e racismo ambiental': '18/12',
-    'A questão regional do Acre': '22/12',
+    'TCC: saneamento e racismo ambiental': '23/12',
+    'A questão regional do Acre': '27/12',
     'De Itaquera à cidade': 'janeiro',
     'Taboão da Serra': 'março',
     'Maricá nas bordas da metrópole': 'março',
