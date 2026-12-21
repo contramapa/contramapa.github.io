@@ -972,7 +972,6 @@ serie2 = f'''<section class="phead">
     <div><dt class="lab">Origem</dt><dd>Iniciação científica, UFABC, 2022 a 2023</dd></div>
     <div><dt class="lab">Orientação</dt><dd>Thais Tartalha do Nascimento Lombardi</dd></div>
     <div><dt class="lab">Apresentado</dt><dd>Resumo expandido, ABEP, 2023</dd></div>
-    <div><dt class="lab">Números</dt><dd>Recalculados em 2026, a partir dos dados originais</dd></div>
   </dl>
   {aviso2}
 </section>
