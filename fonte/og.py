@@ -39,7 +39,7 @@ CARTOES = [
       ('img/colagem/estacao-g.webp', 820, 360, 240, -2)]),
     ('serie-limpeza-urbana', 'verde', 'Série 2 · Limpeza urbana, parte 1',
      'Onde a varrição não chega',
-     'A varrição de ruas na Zona Leste 2 e na Zona Oeste de São Paulo.',
+     'A varrição de ruas num recorte da Zona Leste e na Zona Oeste de São Paulo.',
      [('img/varricao-zo.webp', 905, 70, 270, 5), ('img/varricao-zl2.webp', 680, 40, 290, -4)]),
 ]
 
