@@ -1164,7 +1164,7 @@ _BRT = timezone(timedelta(hours=-3))
 FEED = [
     ('serie-circuito-inferior.html', 'Série 1 · O circuito inferior da economia urbana da Zona Leste', datetime(2026, 12, 10, 19, 20, tzinfo=_BRT),
      'Onze mapas sobre como a periferização paulistana marca os usos do território, com fotos de campo e anotações da pesquisa.', 'img/og/serie-circuito-inferior.jpg'),
-    (S2, 'Série 2 · Onde a varrição não chega (parte 1)', datetime(2026, 12, 15, 19, 20, tzinfo=_BRT),
+    (S2, 'Série 2 · Onde a varrição não chega (parte 1)', datetime(2026, 12, 21, 20, 40, tzinfo=_BRT),
      'O plano de varrição de 2021 cruzado com quem mora em cada rua, num recorte da Zona Leste e na Zona Oeste de São Paulo.', 'img/og/serie-limpeza-urbana.jpg'),
 ]
 _itens = []
