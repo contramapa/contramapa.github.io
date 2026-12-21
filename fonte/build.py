@@ -178,7 +178,7 @@ OG = {  # arquivo: (descrição, imagem em img/og/)
     'mapas.html': ('Arquivo de mapas do contramapa, com fonte e ano: raça, empregos, acesso por transporte e varrição de ruas em São Paulo.', 'contramapa.jpg'),
     'series.html': ('Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 'contramapa.jpg'),
     'serie-circuito-inferior.html': ('Série 1: 11 mapas sobre raça, empregos e acesso por transporte na Zona Leste de São Paulo, com leituras, comparador e referências.', 'serie-circuito-inferior.jpg'),
-    'serie-limpeza-urbana.html': ('Série 2, parte 1: onde a varrição de ruas não chega na Zona Leste 2 e como isso se compara à Zona Oeste de São Paulo.', 'serie-limpeza-urbana.jpg'),
+    'serie-limpeza-urbana.html': ('Série 2, parte 1: onde a varrição de ruas não chega num recorte da Zona Leste e como isso se compara à Zona Oeste de São Paulo.', 'serie-limpeza-urbana.jpg'),
     'oficinas.html': ('Oficinas de planejamento territorial e de prática territorial: diagnósticos, mapas, policy brief e materiais pedagógicos (UFABC e UFBA).', 'contramapa.jpg'),
     'reflexoes.html': ('Ensaios curtos que acompanham os mapas: o que o mapa mostra, e o que ele deixa de fora.', 'contramapa.jpg'),
     'sobre.html': ('Luiz Felipe dos Anjos: planejamento territorial, geoprocessamento, estudos territoriais e relações raciais.', 'contramapa.jpg'),
@@ -404,21 +404,21 @@ def selo(href):
     return f'<span class="emb-selo" aria-label="{e[1]}"><i aria-hidden="true"></i><span class="emb-t">{linhas}</span></span>'
 FONTE_VARR = 'Prefeitura de São Paulo, SELIMP/AMLURB 2021; CEM 2020'
 MAPS2 = [
-    dict(id='varricao-zl2', g='mapa', ix='Varrição na Zona Leste 2', t='Onde a varrição não chega', f=FONTE_VARR, tags='limpeza',
+    dict(id='varricao-zl2', g='mapa', ix='Varrição no recorte da Zona Leste', t='Onde a varrição não chega', f=FONTE_VARR, tags='limpeza',
          d='Frequência de varrição manual por logradouro em São Miguel, Itaim Paulista, Guaianases e Cidade Tiradentes, sobre satélite em preto e branco.',
-         alt='Mapa da Zona Leste 2 de São Paulo sobre satélite em preto e branco, com as ruas em branco e cinza conforme a frequência de varrição e, em verde, as ruas fora do plano de varrição, mais comuns nas bordas do território.'),
+         alt='Mapa de um recorte da Zona Leste de São Paulo (São Miguel, Itaim Paulista, Guaianases e Cidade Tiradentes) sobre satélite em preto e branco, com as ruas em branco e cinza conforme a frequência de varrição e, em verde, as ruas fora do plano de varrição, mais comuns nas bordas do território.'),
     dict(id='varricao-zo', g='mapa', ix='Varrição na Zona Oeste', t='Na Zona Oeste, quase toda rua é varrida', f=FONTE_VARR, tags='limpeza',
          d='Frequência de varrição manual por logradouro no Butantã, na Lapa e em Pinheiros, com vias expressas e acessos separados das ruas sem varrição.',
          alt='Mapa da Zona Oeste de São Paulo sobre satélite em preto e branco, com quase todas as ruas em branco ou cinza claro e poucas ruas em verde, sem varrição, concentradas em campus e parques.'),
-    dict(id='lu-frequencia', g='grafico', ix='Uma rua em cada dez', t='Na Zona Leste 2, uma rua em cada dez fica sem varrição', f=FONTE_VARR, tags='limpeza',
+    dict(id='lu-frequencia', g='grafico', ix='Uma rua em cada dez', t='No recorte da Zona Leste, uma rua em cada dez fica sem varrição', f=FONTE_VARR, tags='limpeza',
          d='Extensão de ruas e avenidas por frequência de varrição, em %, sem vias expressas, acessos, viadutos, túneis, pontes e rodovias.',
-         alt='Gráfico de barras empilhadas: na Zona Leste 2, 26,4% das ruas têm varrição diária, 40,2% bissemanal, 23,2% alternada e 10,2% nenhuma; na Zona Oeste, 28,1% diária, 66,0% bissemanal e 5,9% nenhuma.'),
+         alt='Gráfico de barras empilhadas: no recorte da Zona Leste, 26,4% das ruas têm varrição diária, 40,2% bissemanal, 23,2% alternada e 10,2% nenhuma; na Zona Oeste, 28,1% diária, 66,0% bissemanal e 5,9% nenhuma.'),
     dict(id='lu-raca', g='grafico', ix='Raça e varrição', t='Pessoas negras moram perto de mais ruas sem varrição', f='SELIMP/AMLURB 2021; IBGE, Censo 2010, via Ipea', tags='limpeza raca',
          d='Parcela das ruas do entorno de moradia sem varrição, em %, média por grupo racial, por hexágono H3.',
-         alt='Gráfico de barras: na Zona Leste 2, 10,8% para pessoas negras e 9,2% para brancas; na Zona Oeste, 9,2% e 5,0%; nas duas zonas, 10,4% e 6,8%.'),
-    dict(id='lu-empregos', g='grafico', ix='Empregos a 30, 60 e 90 min', t='Da Zona Leste 2, o trabalho fica mais longe', f=FONTE_IPEA, tags='limpeza mobilidade',
+         alt='Gráfico de barras: no recorte da Zona Leste, 10,8% para pessoas negras e 9,2% para brancas; na Zona Oeste, 9,2% e 5,0%; nas duas regiões, 10,4% e 6,8%.'),
+    dict(id='lu-empregos', g='grafico', ix='Empregos a 30, 60 e 90 min', t='Do recorte da Zona Leste, o trabalho fica mais longe', f=FONTE_IPEA, tags='limpeza mobilidade',
          d='Empregos acessíveis por transporte público, em média por morador, em 30, 60 e 90 minutos.',
-         alt='Gráfico de colunas: em 30 minutos, 18 mil empregos na Zona Leste 2 contra 148 mil na Zona Oeste; em 60 minutos, 162 mil contra 1,29 milhão; em 90 minutos, 927 mil contra 2,60 milhões.'),
+         alt='Gráfico de colunas: em 30 minutos, 18 mil empregos no recorte da Zona Leste contra 148 mil na Zona Oeste; em 60 minutos, 162 mil contra 1,29 milhão; em 90 minutos, 927 mil contra 2,60 milhões.'),
 ]
 for m in MAPS2:
     m.update(ano='2021', w=1275, h=1594, serie='Série 2', href=f'{S2}#{m["id"]}')
@@ -632,8 +632,8 @@ for i, m in enumerate(MAPS2, 1):
         media=f'<img src="img/{m["id"]}-p.webp" alt="{m["alt"]}">', paper=True, text=[m['d']],
         meta=[('Fonte', m['f']), ('Série', 'Limpeza urbana, parte 1')], go='Abrir na série', emb=emb(S2))
 BOOKS[S2] = dict(n='S2', c='verde', kick='Série 2 · 2022 a 2023', t='Onde a varrição não chega',
-    media='<img src="img/varricao-zl2-p.webp" alt="Mapa da varrição na Zona Leste 2.">', paper=True,
-    text=['Dois mapas e três gráficos sobre a varrição de ruas em São Paulo, comparando a Zona Leste 2 com a Zona Oeste, e sobre quem mora perto das ruas sem varrição.'],
+    media='<img src="img/varricao-zl2-p.webp" alt="Mapa da varrição no recorte da Zona Leste.">', paper=True,
+    text=['Dois mapas e três gráficos sobre a varrição de ruas em São Paulo, comparando um recorte da Zona Leste com a Zona Oeste, e sobre quem mora perto das ruas sem varrição.'],
     meta=[('Origem', 'Iniciação científica, UFABC'), ('Orientação', 'Thais Tartalha do Nascimento Lombardi')], go='Abrir a série', emb=emb(S2))
 for o in OFICINAS:
     BOOKS['oficinas.html#' + o[2].lower() + o[0].replace('.', '')] = dict(n=o[0], c=o[8], kick=f'{o[0]} · {o[4]}', t=o[1],
@@ -967,7 +967,7 @@ aviso2 = (f'<p class="emb-aviso rv"{emb_at(S2)}><b><i aria-hidden="true"></i>{em
 serie2 = f'''<section class="phead">
   <p class="lab kick rv">Série 2 · Dinâmicas sociodemográficas da limpeza urbana · parte 1 de 2</p>
   <h1 class="huge-s rv"><span class="o-ns">O</span>nde a varrição não chega</h1>
-  <p class="lede rv">Em 2021, a Prefeitura de São Paulo definia, rua por rua, quantas vezes cada logradouro seria varrido. Cruzei esse cadastro com quem mora em cada lugar, comparando a Zona Leste 2 (São Miguel, Itaim Paulista, Guaianases e Cidade Tiradentes) com a Zona Oeste (Butantã, Lapa e Pinheiros).</p>
+  <p class="lede rv">Em 2021, a Prefeitura de São Paulo definia, rua por rua, quantas vezes cada logradouro seria varrido. Cruzei esse cadastro com quem mora em cada lugar, comparando um recorte da Zona Leste (São Miguel, Itaim Paulista, Guaianases e Cidade Tiradentes) com a Zona Oeste (Butantã, Lapa e Pinheiros).</p>
   <dl class="facts rv">
     <div><dt class="lab">Origem</dt><dd>Iniciação científica, UFABC, 2022 a 2023</dd></div>
     <div><dt class="lab">Orientação</dt><dd>Thais Tartalha do Nascimento Lombardi</dd></div>
@@ -988,8 +988,8 @@ serie2 = f'''<section class="phead">
     <p class="lab num">Prancha 1</p>
     <h2>Uma rua em cada dez</h2>
     <div class="read-b">
-      <p>Em verde estão as ruas que não constam no plano de varrição da Prefeitura. Sem registro no plano, não há varrição programada. Na Zona Leste 2 são 143 km, 10,2% das ruas varríveis. Na Zona Oeste, 111 km, 5,9%.</p>
-      <p class="read">A frequência também muda: na Zona Oeste não existe varrição em dias alternados. Na Zona Leste 2, são 326 km de ruas varridas assim. Boa parte das ruas sem varrição fica nas bordas do território, longe das avenidas principais.</p>
+      <p>Em verde estão as ruas que não constam no plano de varrição da Prefeitura. Sem registro no plano, não há varrição programada. No recorte da Zona Leste são 143 km, 10,2% das ruas varríveis. Na Zona Oeste, 111 km, 5,9%.</p>
+      <p class="read">A frequência também muda: na Zona Oeste não existe varrição em dias alternados. No recorte da Zona Leste, são 326 km de ruas varridas assim. Boa parte das ruas sem varrição fica nas bordas do território, longe das avenidas principais.</p>
       <div class="legend"><span><i style="background:var(--verde)"></i>Mesmo verde em todos os mapas e gráficos da série: ruas sem varrição e população negra</span></div>
     </div>
   </article>
@@ -997,8 +997,8 @@ serie2 = f'''<section class="phead">
     <p class="lab num">Prancha 2</p>
     <h2>A rua sem varrição, o emprego longe e a cor de quem mora ali</h2>
     <div class="read-b">
-      <p>A Zona Leste 2 tem 1,2 milhão de moradores: 52,8% negros, renda média de R$ 468 por pessoa. A Zona Oeste tem 1 milhão: 19,1% negros, R$ 2.667 (IBGE, Censo 2010).</p>
-      <p class="read">Na média, quem é negro mora perto de mais ruas sem varrição do que quem é branco, inclusive na Zona Oeste: 9,2% contra 5,0%. E da Zona Leste 2 se alcançam, em uma hora de transporte público, 162 mil empregos; da Zona Oeste, 1,29 milhão.</p>
+      <p>O recorte da Zona Leste tem 1,2 milhão de moradores: 52,8% negros, renda média de R$ 468 por pessoa. A Zona Oeste tem 1 milhão: 19,1% negros, R$ 2.667 (IBGE, Censo 2010).</p>
+      <p class="read">Na média, quem é negro mora perto de mais ruas sem varrição do que quem é branco, inclusive na Zona Oeste: 9,2% contra 5,0%. E do recorte da Zona Leste se alcançam, em uma hora de transporte público, 162 mil empregos; da Zona Oeste, 1,29 milhão.</p>
       <p class="lab mute">Método: em cada hexágono H3 (cerca de 0,1 km²), a parcela da extensão de ruas sem varrição; média ponderada pela população negra (pretos e pardos) e pela branca</p>
     </div>
   </article>
@@ -1023,7 +1023,7 @@ serie2 = f'''<section class="phead">
   <p class="note">Sem varrição: rua que não consta no plano de varrição da Prefeitura; sem registro no plano, entende-se que não há varrição programada. Sem vias expressas, acessos, viadutos, túneis, pontes e rodovias, que não recebem varrição manual. Mapas, gráficos e texto: <span class="sig">lu(i)z dosanjos</span>.</p>
 </section>''' + assine_html()
 
-page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfica em estilo de portfólio editorial, na cor verde: dois mapas e três gráficos sobre a varrição de ruas na Zona Leste 2 e na Zona Oeste de São Paulo, seguidos das leituras, da pergunta que abre a parte 2 e das referências.', 'verde', serie2, current='series.html', lb=True)
+page(S2, 'Limpeza urbana, parte 1 · contramapa', 'Página de série cartográfica em estilo de portfólio editorial, na cor verde: dois mapas e três gráficos sobre a varrição de ruas num recorte da Zona Leste e na Zona Oeste de São Paulo, seguidos das leituras, da pergunta que abre a parte 2 e das referências.', 'verde', serie2, current='series.html', lb=True)
 
 
 # ═════════ Oficinas ═════════
@@ -1165,7 +1165,7 @@ FEED = [
     ('serie-circuito-inferior.html', 'Série 1 · O circuito inferior da economia urbana da Zona Leste', datetime(2026, 12, 10, 19, 20, tzinfo=_BRT),
      'Onze mapas sobre como a periferização paulistana marca os usos do território, com fotos de campo e anotações da pesquisa.', 'img/og/serie-circuito-inferior.jpg'),
     (S2, 'Série 2 · Onde a varrição não chega (parte 1)', datetime(2026, 12, 15, 19, 20, tzinfo=_BRT),
-     'O plano de varrição de 2021 cruzado com quem mora em cada rua, na Zona Leste 2 e na Zona Oeste de São Paulo.', 'img/og/serie-limpeza-urbana.jpg'),
+     'O plano de varrição de 2021 cruzado com quem mora em cada rua, num recorte da Zona Leste e na Zona Oeste de São Paulo.', 'img/og/serie-limpeza-urbana.jpg'),
 ]
 _itens = []
 for href, tit, quando, desc, img in FEED:
