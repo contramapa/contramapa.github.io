@@ -30,13 +30,26 @@ QUAL = 62           # qualidade webp: cada miniatura fica entre 8 e 25 KB
 QUANDO = {
     'TCC: saneamento e racismo ambiental': '23/12',
     'A questão regional do Acre': '27/12',
-    'De Itaquera à cidade': 'janeiro',
+    'De Itaquera à cidade': '28/01',
     'Taboão da Serra': 'março',
     'Maricá nas bordas da metrópole': 'março',
-    'Bacia do Tocantins-Araguaia': 'abril',
+    'Bacia do Tocantins-Araguaia': '01/04',
     'São Vicente': 'abril',
 }
 PROXIMAS = list(QUANDO)
+# Lista "Em preparação" da página Séries (Luiz, 2026-12-22): os próximos posts na ordem do calendário, com as partes 2
+# das séries já abertas. (número da série, título, quando). Dia exato só onde o Luiz confirmou; o resto, só o mês. 🗓️
+EM_PREP = [
+    (3, 'TCC: saneamento e racismo ambiental, parte 1', '23/12'),
+    (4, 'A questão regional do Acre', '27/12'),
+    (2, 'Limpeza urbana, parte 2: a cidade inteira', 'janeiro'),
+    (5, 'De Itaquera à cidade', '28/01'),
+    (6, 'Taboão da Serra', 'março'),
+    (7, 'Maricá nas bordas da metrópole', 'março'),
+    (8, 'Bacia do Tocantins-Araguaia', '01/04'),
+    (9, 'São Vicente', 'abril'),
+    (3, 'TCC: saneamento e racismo ambiental, parte 2', '13/05'),
+]
 
 # Quadro: rótulo do alto, título, linha de baixo, destino, cor, imagens (caminho em img/, sem .webp),
 # série embargada (ou None), largo (ocupa as duas colunas)
