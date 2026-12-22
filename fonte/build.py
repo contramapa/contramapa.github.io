@@ -97,10 +97,18 @@ BENTO_T = [  # (arquivo, posição do recorte, link, rótulo, x, y, w, h)
     ('img/campo/zl-foto-2.webp', '50% 55%', f'{_S1}#campo-estacao', 'Foto de campo: acesso a estação de trem', 6, 4, 2, 2),
     ('img/campo/zl-foto-1.webp', '50% 30%', f'{_S1}#campo-placa', 'Foto de campo: placa da linha 3766', 8, 4, 2, 2),
 ]
+# Colagem da Série 2 (pedido do Luiz, 2026-12-22): mesmo efeito da Série 1, com a foto dos garis, os mapas e o gráfico. 🧹
+_S2 = 'serie-limpeza-urbana.html'
+BENTO_T2 = [
+    ('img/bento/garis.webp', '50% 30%', _S2, 'Foto: garis da Limpurb em Salvador', 0, 0, 6, 6),
+    ('img/varricao-zl2-p.webp', '45% 40%', f'{_S2}#varricao-zl2', 'Mapa: onde a varrição não chega, recorte da Zona Leste', 6, 0, 4, 4),
+    ('img/lu-raca-s.webp', '50% 55%', f'{_S2}#lu-raca', 'Gráfico: no entorno de quem é negro, mais ruas sem varrição', 6, 4, 2, 2),
+    ('img/varricao-zo-s.webp', '50% 45%', f'{_S2}#varricao-zo', 'Mapa: Zona Oeste, quase toda rua é varrida', 8, 4, 2, 2),
+]
 _IG_SV = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>'
 
 
-def bento_html(ig, ig_txt):
+def bento_html(ig, ig_txt, cards=None):
     """Cartões da colagem. Mouse em cima (ou toque/foco) abre um pop-up com duas opções:
     ver o item na página da série ou ver o post no Instagram. 🧩"""
     def card(f, op, hr, lb, x, y, w, h):
@@ -110,7 +118,7 @@ def bento_html(ig, ig_txt):
                 f'<a class="bt-a" href="{hr}" aria-label="Ver na série: {lb}"><i class="t-l">Ver na série</i><i class="t-s">Série</i> <span aria-hidden="true">→</span></a>'
                 f'<a class="bt-a bt-ig" href="{ig}" target="_blank" rel="noopener" aria-label="{ig_txt} (abre o Instagram)">{_IG_SV}<i class="t-l">{ig_txt}</i> <span aria-hidden="true">↗</span></a>'
                 f'</span></div>')
-    return ''.join(card(*t) for t in BENTO_T)
+    return ''.join(card(*t) for t in (cards or BENTO_T))
 
 
 def pasta_html(resto, card, hid):
@@ -142,7 +150,7 @@ def pasta_html(resto, card, hid):
             f'<ul class="pubs">{"".join(card(p) for p in resto)}</ul></div></div>')
 
 
-def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t', cor='azul', bento=True):
+def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t', cor='azul', bento=True, cards=None):
     """Bloco "Onde foi publicado": o primeiro lugar (Instagram) em destaque, os demais iguais entre si. 📍"""
     d, resto = pubs[0], pubs[1:]
     ver = 'Ver o post no' if d.get('post') else 'Ver no'
@@ -159,7 +167,7 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t', cor='azul'
                 + f'<span class="pub-c"><span class="pub-n">{p["nome"]}</span>{det}'
                 f'<span class="pub-go" aria-hidden="true">↗</span></span></a></li>')
     # a colagem (bento) é da Série 1; as outras séries mostram uma imagem só 🖼️
-    mosaico = (f'<div class="novo-m bento rv" role="group" aria-label="Colagem da série: em cada cartão, ver o item na página da série ou o post no Instagram">{bento_html(_pub_link(d), "Ver o post" if d.get("post") else "Ver no Instagram")}</div>'
+    mosaico = (f'<div class="novo-m bento rv" role="group" aria-label="Colagem da série: em cada cartão, ver o item na página da série ou o post no Instagram">{bento_html(_pub_link(d), "Ver o post" if d.get("post") else "Ver no Instagram", cards)}</div>'
                if bento else f'<a class="novo-m rv" style="align-self:start" href="{_pub_link(pubs[1] if len(pubs) > 1 else d)}" target="_blank" rel="noopener"><img src="{img}" alt="" loading="lazy"></a>')
     return f'''<section class="onde c-{cor}" aria-labelledby="{hid}">
   <div class="novo">
@@ -690,6 +698,22 @@ BOOK_HTML = f'''<div class="book" id="book" hidden>
 </div>
 <script type="application/json" id="books">{BOOKS_JSON}</script>'''
 
+# Faixa de campo (pedido do Luiz, 2026-12-22): fotos e vídeos de campo de cada série numa faixa só, fundo escuro.
+# A caixa cresce até a tela toda e, rolando mais, a mídia do post seguinte entra por cima numa cortina; a do post mais
+# recente (PUB) fica por último e é a que sobra na tela. Série nova com campo: acrescente em FILM_L. 🎞️
+FILM_L = [
+    ('serie-circuito-inferior.html', '<video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>',
+     'a uma hora', 'do centro', 'Campo · Zona Leste de São Paulo'),
+    (S2, '<img src="img/campo/garis-salvador.webp" srcset="img/campo/garis-salvador-s.webp 1080w, img/campo/garis-salvador.webp 2160w" sizes="100vw" loading="lazy" alt="Montagem com duas fotos de garis da Limpurb varrendo uma calçada cheia de papel em Salvador, repetidas em grade, em duotone verde.">',
+     'onde a varrição', 'não chega', 'Garis da Limpurb · Salvador, BA · Foto: Apollo Gustavo (@_aphotto), direção @apollo_gsc'),
+]
+FILM_L = sorted((l for l in FILM_L if not emb(l[0])), key=lambda l: PUB.get(l[0], ''))
+FILM = ('<section class="film" aria-label="Campo das séries" style="--n:%d">\n  <div class="film-pin">\n    <div class="film-box">%s</div>\n%s\n  </div>\n</section>' % (
+    len(FILM_L),
+    ''.join(f'<div class="film-l" data-l="{i}">{m}</div>' for i, (_, m, *_r) in enumerate(FILM_L)),
+    '\n'.join(f'    <p class="film-w film-w1" data-l="{i}" aria-hidden="true">{a}</p>\n    <p class="film-w film-w2" data-l="{i}" aria-hidden="true">{b}</p>\n    <p class="film-c lab" data-l="{i}">{c}</p>'
+              for i, (_, _m, a, b, c) in enumerate(FILM_L))))
+
 # ═════════ Início ═════════
 STRIP = [
     ('Raça', mimg('raca-negra', '35% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
@@ -771,6 +795,22 @@ colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})"
 ONDE_HOME = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'O que a economia urbana esconde, a Zona Leste expõe',
     'Série 1. Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?',
     serie_href='serie-circuito-inferior.html', hid='novo-t')
+# Carrossel de séries no "Onde foi publicado" do início (pedido do Luiz, 2026-12-22): abre no post mais recente (PUB)
+# e as setas passam para os antigos. Série nova: acrescente a dupla (página, bloco) em ONDE_L. 🎠
+ONDE_L = [('serie-circuito-inferior.html', ONDE_HOME),
+          (S2, onde_html(PUB_S2, 'img/og/serie-limpeza-urbana.jpg', 'Onde a varrição não chega',
+              'Série 2. Mapas e gráficos sobre a varrição de ruas num recorte da Zona Leste e na Zona Oeste de São Paulo, cruzada com quem mora em cada rua.',
+              serie_href=S2, hid='novo-t2', cor='verde', cards=BENTO_T2))]
+ONDE_L = sorted((o for o in ONDE_L if not emb(o[0])), key=lambda o: PUB.get(o[0], ''), reverse=True)
+def _oc_nome(h):
+    return {'serie-circuito-inferior.html': 'Série 1', S2: 'Série 2'}.get(h, '')
+ONDE_HOME = ONDE_L[0][1] if len(ONDE_L) == 1 else (
+    '<div class="onde-car" data-oc>\n<div class="oc-track">'
+    + ''.join(f'<div class="oc-s{" on" if i == 0 else ""}" data-i="{i}" data-nome="{_oc_nome(h)}"{"" if i == 0 else " inert"}>{b}</div>' for i, (h, b) in enumerate(ONDE_L))
+    + '</div>\n<div class="oc-nav" role="group" aria-label="Séries publicadas">'
+    '<button class="oc-b" type="button" data-d="-1" aria-label="Post mais recente" disabled>‹ <span>Mais recente</span></button>'
+    f'<span class="oc-n lab" aria-live="polite">1 / {len(ONDE_L)} · {_oc_nome(ONDE_L[0][0])}</span>'
+    '<button class="oc-b" type="button" data-d="1" aria-label="Post anterior"><span>Anterior</span> ›</button></div>\n</div>')
 # ───────── Séries em fila (início): números grandes em linha; o ativo abre ao lado (ref. pin "Evrone Website", Behance, pedido do Luiz 2026-12-11) 🔢 ─────────
 # Publicadas primeiro (com link), depois as próximas (NEXT), em cinza e sem link. Série 2 respeita o embargo (fonte/embargo.py). ⏳
 def series_fila_html():
@@ -826,23 +866,7 @@ index = f'''<section class="hero">
   </div>
 </section>
 
-<section class="film" aria-label="Campo na Zona Leste">
-  <div class="film-pin">
-    <div class="film-box"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video></div>
-    <p class="film-w film-w1" aria-hidden="true">a uma hora</p>
-    <p class="film-w film-w2" aria-hidden="true">do centro</p>
-    <p class="film-c lab">Campo · Zona Leste de São Paulo</p>
-  </div>
-</section>
-
-<section class="film film-s2 c-verde" aria-label="Garis em Salvador">
-  <div class="film-pin">
-    <div class="film-box"><img src="img/campo/garis-salvador.webp" srcset="img/campo/garis-salvador-s.webp 1080w, img/campo/garis-salvador.webp 2160w" sizes="100vw" loading="lazy" alt="Montagem com duas fotos de garis da Limpurb varrendo uma calçada cheia de papel em Salvador, repetidas em grade, em duotone verde."></div>
-    <p class="film-w film-w1" aria-hidden="true">onde a varrição</p>
-    <p class="film-w film-w2" aria-hidden="true">não chega</p>
-    <p class="film-c lab">Garis da Limpurb · Salvador, BA · Foto: Apollo Gustavo (@_aphotto), direção @apollo_gsc</p>
-  </div>
-</section>
+{FILM}
 
 <section class="ix-wrap lg-wrap" id="indice">
   <div class="ix-head lg-head"><h2 class="huge2 rv"><button class="lg-volta lab" type="button" hidden>‹ Índice</button><span class="lg-ht">Índice</span><sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Primeiro o que já saiu, do mais recente ao mais antigo. Depois, o que vem logo mais. Toque numa série para abrir.</p></div>
@@ -879,8 +903,8 @@ NEXT = menu_previa.PROXIMAS  # lista em fonte/menu_previa.py (a prévia do menu 
 series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fotos de campo, fragmentos de texto e manuscritos reunidos numa página só.', 2) + f'''
 <section class="ix-wrap">
   <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', f'{len(MAPS)} mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}{ix_row(2, '2022 a 2023 · UFABC', '2 mapas · 3 gráficos', 'Limpeza urbana', mimg('varricao-zl2'), S2)}</div>
-  <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{i:02d}</span>{t} <span class="lab">· {menu_previa.QUANDO[t]}</span></li>' for i, t in enumerate(NEXT, 3))}</ul>
-  <p class="note">Na ordem do calendário de posts, a partir do material da graduação. Datas de janeiro em diante ainda podem mudar.</p></div>
+  <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{n:02d}</span>{t} <span class="lab">· {q}</span></li>' for n, t, q in menu_previa.EM_PREP)}</ul>
+  <p class="note">Na ordem do calendário de posts. O número é o da série: as partes 2 voltam às séries já abertas. Datas de janeiro em diante ainda podem mudar.</p></div>
 </section>'''
 page('series.html', 'Séries · contramapa', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
@@ -986,7 +1010,7 @@ ed2 = ''.join(f'<figure class="ed-fig{emb_cls(S2)}" id="{mid}"{emb_at(S2)} data-
 aviso2 = (f'<p class="emb-aviso rv"{emb_at(S2)}><b><i aria-hidden="true"></i>{emb(S2)[1]}</b>'
           '<span>Esta série sai nas redes na data acima. Até lá, mapas, gráficos e leituras ficam desfocados; no horário, a página se abre sozinha.</span></p>') if emb(S2) else ''
 ONDE_S2 = onde_html(PUB_S2, 'img/og/serie-limpeza-urbana.jpg', 'Onde esta série foi publicada',
-    'O carrossel no Instagram é a origem do post. No Substack, o ensaio traz a leitura completa, com o método e as perguntas para a parte 2.', hid='onde-s2', cor='verde', bento=False) if not emb(S2) else ''
+    'O carrossel no Instagram é a origem do post. No Substack, o ensaio traz a leitura completa, com o método e as perguntas para a parte 2.', hid='onde-s2', cor='verde', cards=BENTO_T2) if not emb(S2) else ''
 serie2 = f'''<section class="phead">
   <p class="lab kick rv">Série 2 · Dinâmicas sociodemográficas da limpeza urbana · parte 1 de 2</p>
   <h1 class="huge-s rv"><span class="o-ns">O</span>nde a varrição não chega</h1>

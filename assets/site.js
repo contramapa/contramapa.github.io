@@ -386,10 +386,21 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
   /* vale para cada faixa .film da página (vídeo do trem e foto dos garis) */
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.film').forEach(film => {
     const box = film.querySelector('.film-box');
+    const ls = [...film.querySelectorAll('.film-l')], n = ls.length;
+    /* 1ª parte da rolagem: a caixa cresce; depois, cada mídia seguinte abre por cima (a mais recente fica) */
     const run = () => {
       const r = film.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight) * 1.25));
+      const q = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      const g = n > 1 ? 0.4 : 0.8, p = Math.min(1, q / g);
       box.style.setProperty('--p', p.toFixed(3)); film.style.setProperty('--p', p.toFixed(3));
+      let on = 0;
+      ls.forEach((l, i) => {
+        if (!i) return;
+        const a = g + (i - 1) * (0.9 - g) / (n - 1), z = (0.9 - g) / (n - 1);
+        const v = Math.min(1, Math.max(0, (q - a) / (z * 0.7)));
+        l.style.setProperty('--r', v.toFixed(3)); if (v > 0.5) on = i;
+      });
+      film.querySelectorAll('[data-l].film-w,[data-l].film-c').forEach(e => e.classList.toggle('on', +e.dataset.l === on));
     };
     addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
     addEventListener('resize', run); run();
@@ -845,3 +856,23 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     });
   }
 }
+
+/* Carrossel de séries do "Onde foi publicado" (início): setas, teclado (← →) e deslize no celular 🎠 */
+(() => {
+  document.querySelectorAll('[data-oc]').forEach(oc => {
+    const ss = [...oc.querySelectorAll('.oc-s')], bs = oc.querySelectorAll('.oc-b'), n = oc.querySelector('.oc-n');
+    let i = 0;
+    const vai = d => {
+      const j = Math.min(ss.length - 1, Math.max(0, i + d)); if (j === i) return;
+      ss.forEach((s, k) => { s.style.setProperty('--dx', (k < j ? -60 : 60) + 'px'); s.classList.toggle('on', k === j); s.inert = k !== j; });
+      i = j; bs[0].disabled = i === 0; bs[1].disabled = i === ss.length - 1;
+      n.textContent = `${i + 1} / ${ss.length} · ${ss[i].dataset.nome}`;
+      dispatchEvent(new Event('resize'));
+    };
+    bs.forEach(b => b.addEventListener('click', () => vai(+b.dataset.d)));
+    oc.addEventListener('keydown', e => { if (e.key === 'ArrowRight') vai(1); if (e.key === 'ArrowLeft') vai(-1); });
+    let x0 = null;
+    oc.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    oc.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) vai(dx < 0 ? 1 : -1); x0 = null; });
+  });
+})();

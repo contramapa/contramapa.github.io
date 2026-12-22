@@ -278,6 +278,7 @@ a:focus-visible,button:focus-visible,.plate:focus-visible{outline:2px solid var(
 .film-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
 .film-box{--p:0;width:calc(42vw + 58vw*var(--p));height:calc(48vh + 52vh*var(--p));border-radius:calc(var(--r)*(1 - var(--p)));overflow:hidden;background:var(--ink);will-change:width,height}
 .film-box video,.film-box img{width:100%;height:100%;object-fit:cover;display:block}
+.film-box{position:relative}
 .film-w{position:absolute;margin:0;font:500 clamp(48px,9vw,150px)/1 var(--serif);letter-spacing:-.035em;white-space:nowrap;color:var(--branco);mix-blend-mode:difference;pointer-events:none;will-change:transform}
 .film-w1{top:16vh;left:0;transform:translateX(calc(-40vw + 70vw*var(--p,0)))}
 .film-w2{bottom:14vh;right:0;transform:translateX(calc(40vw - 70vw*var(--p,0)))}
@@ -1147,3 +1148,30 @@ main:focus{outline:none}
   .lg-f,.lg-t,.lg.on .lg-g:not(.aberto) .lg-i{transition:none}
   .lg-g.emb .lg-f img{transform:none}
 }
+
+/* Faixa de campo em camadas (pedido do Luiz, 2026-12-22): fundo escuro; cada mídia entra por cima numa cortina
+   que abre do centro, com leve zoom; a do post mais recente é a última e fica na tela. Sem JS, só a mais recente. 🎞️ */
+.film{height:calc(160vh + 110vh*var(--n,1));background:#1b1b19}
+.film-pin{background:#1b1b19}
+.film-l{position:absolute;inset:0;--r:1;clip-path:inset(0 calc(50% - 50%*var(--r)) 0 calc(50% - 50%*var(--r)));overflow:hidden}
+.film-l>*{transform:scale(calc(1.12 - .12*var(--r)))}
+.film-l[data-l="0"]{--r:1}
+.film-w,.film-c{transition:opacity .5s var(--ease)}
+.film [data-l].film-w,.film [data-l].film-c{opacity:0}
+.film [data-l].on{opacity:1}
+.film-c{color:#cfcfc8;mix-blend-mode:normal}
+@media (max-width:900px){.film{height:auto}.film-l:not(:last-child){display:none}.film-l{clip-path:none}.film-l>*{transform:none}.film-c[data-l]:last-of-type{opacity:1}}
+
+/* Carrossel de séries no "Onde foi publicado" do início (pedido do Luiz, 2026-12-22): as séries ficam empilhadas na
+   mesma célula; a ativa aparece e as outras saem de lado com desfoque. Abre no post mais recente. 🎠 */
+.onde-car{position:relative}
+.oc-track{display:grid}
+.oc-s{grid-area:1/1;transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease),visibility 0s .7s}
+.oc-s:not(.on){opacity:0;visibility:hidden;transform:translateX(var(--dx,60px));filter:blur(6px);pointer-events:none}
+.oc-s.on{transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease),visibility 0s}
+.oc-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:-30px auto 60px;position:relative;z-index:2}
+.oc-b{font:500 13px/1 var(--lab);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--paper);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:999px;padding:12px 18px;cursor:pointer;transition:background .3s,transform .3s}
+.oc-b:hover:not(:disabled){background:var(--post,var(--a));transform:translateY(-2px)}
+.oc-b:disabled{opacity:.35;cursor:default}
+.oc-n{color:var(--mute);min-width:9ch;text-align:center}
+@media (prefers-reduced-motion:reduce){.oc-s{transition:none}}
