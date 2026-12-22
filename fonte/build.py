@@ -274,6 +274,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=(), css=()
 <script>/* versão preta (alternativa): ?tema=preta liga, ?tema=clara volta; botão no cabeçalho */try{{var t=new URLSearchParams(location.search).get("tema");if(t)localStorage.setItem("tema",t);if(localStorage.getItem("tema")==="preta")document.documentElement.dataset.tema="preta"}}catch(e){{}}</script>
 <script>/* paleta suave é a padrão; ?paleta=viva mostra a viva antiga, ?paleta=suave volta */try{{var q=new URLSearchParams(location.search).get("paleta");if(q)localStorage.setItem("paleta",q);if(localStorage.getItem("paleta")==="viva")document.documentElement.dataset.paleta="viva"}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/site.css?v={VER}">
+<noscript><style>.rv{{opacity:1;transform:none}}</style></noscript>
 <link rel="stylesheet" href="assets/menu-previa.css?v={VER}">
 <link rel="stylesheet" href="assets/recursos.css?v={VER}">
 {''.join(f'<link rel="stylesheet" href="assets/{c}?v={VER}">' + chr(10) for c in css)}</head>
@@ -622,7 +623,8 @@ def lg_html():
 import re as _re
 def osw(t):
     """Troca o primeiro 'o' do título pelo Ananse Ntontan (a letra fica para leitores de tela e para o espaçamento)."""
-    return _re.sub(r'([oO])', r'<span class="o-ns">\1</span>', t, count=1)
+    # .nw mantém a palavra inteira na mesma linha: o símbolo é inline-block e deixaria "d|os" quebrar no celular
+    return _re.sub(r'(\w*?)([oO])(\w*)', r'<span class="nw">\1<span class="o-ns">\2</span>\3</span>', t, count=1)
 
 def head(kick, title, lede, count=None):
     sup = f'<sup>({count:02d})</sup>' if count is not None else ''
@@ -976,7 +978,7 @@ serie = f'''<section class="phead">
 
 <section class="campo stk" id="campo"><!-- sticky avançado (ref. "Advanced Sticky Scroll", Framer University): site.js liga .stk-on 📌 -->
 <div class="stk-pin">
-  <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na plataf<span class="o-ns">o</span>rma</h2></div>
+  <div class="campo-h"><p class="lab">Campo · Zona Leste</p><h2 class="huge2 rv">Na <span class="nw">plataf<span class="o-ns">o</span>rma</span></h2></div>
   <div class="campo-g">
     <figure class="campo-v rv" id="campo-plataforma"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo em duotone azul: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>
     <figcaption class="lab"><span>Plataforma de trem, Zona Leste</span><span>Vídeo: <span class="sig">lu(i)z dosanjos</span></span></figcaption></figure>
@@ -1013,7 +1015,7 @@ ONDE_S2 = onde_html(PUB_S2, 'img/og/serie-limpeza-urbana.jpg', 'Onde esta série
     'O carrossel no Instagram é a origem do post. No Substack, o ensaio traz a leitura completa, com o método e as perguntas para a parte 2.', hid='onde-s2', cor='verde', cards=BENTO_T2) if not emb(S2) else ''
 serie2 = f'''<section class="phead">
   <p class="lab kick rv">Série 2 · Dinâmicas sociodemográficas da limpeza urbana · parte 1 de 2</p>
-  <h1 class="huge-s rv"><span class="o-ns">O</span>nde a varrição não chega</h1>
+  <h1 class="huge-s rv"><span class="nw"><span class="o-ns">O</span>nde</span> a varrição não chega</h1>
   <p class="lede rv">Em 2021, a Prefeitura de São Paulo definia, rua por rua, quantas vezes cada logradouro seria varrido. Cruzei esse cadastro com quem mora em cada lugar, comparando um recorte da Zona Leste (São Miguel, Itaim Paulista, Guaianases e Cidade Tiradentes) com a Zona Oeste (Butantã, Lapa e Pinheiros).</p>
   <dl class="facts rv">
     <div><dt class="lab">Origem</dt><dd>Iniciação científica, UFABC, 2022 a 2023</dd></div>
@@ -1203,7 +1205,6 @@ sobre = head('Quem faz', 'Luiz Felipe dos Anjos', 'Planejamento territorial, geo
 <section class="about-strip">
   <p class="lab rv">Por que contramapa</p>
   <p class="big-quote rv">Um contramapa lê o território pelo avesso do mapa oficial: mostra quem fica de fora, o que não entra na legenda e o que se disputa no chão. A página junta os mapas que produzo em pesquisa com o que fica de fora deles.</p>
-  <p class="note rv">Texto “Por que contramapa” é uma proposta, para você reescrever.</p>
 </section>'''
 page('sobre.html', 'Sobre · contramapa', 'Página de apresentação do autor com biografia, filiações e uma linha do tempo da formação acadêmica em que o século fica fixo e os anos grandes passam ao rolar.', 'verde', sobre)
 # ═════════ Feed RSS das séries (2026-12-10) 📡 ═════════
