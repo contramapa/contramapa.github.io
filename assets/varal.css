@@ -45,3 +45,4 @@
 .st .tile b{font-size:clamp(12px,1.05vw,15px);letter-spacing:.06em}
 .st.emb .tile~.emb-selo{top:auto;bottom:10px;translate:none;max-width:calc(100% - 16px);padding:6px 9px;font-size:11px;gap:6px}
 .st.emb .tile~.emb-selo .emb-t span{white-space:nowrap}
+.st .tile{justify-content:center;align-items:center;text-align:center;padding-bottom:44px}

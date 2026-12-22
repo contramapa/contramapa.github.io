@@ -386,10 +386,21 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
   /* vale para cada faixa .film da página (vídeo do trem e foto dos garis) */
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.film').forEach(film => {
     const box = film.querySelector('.film-box');
+    const ls = [...film.querySelectorAll('.film-l')], n = ls.length;
+    /* 1ª parte da rolagem: a caixa cresce; depois, cada mídia seguinte abre por cima (a mais recente fica) */
     const run = () => {
       const r = film.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight) * 1.25));
+      const q = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      const g = n > 1 ? 0.4 : 0.8, p = Math.min(1, q / g);
       box.style.setProperty('--p', p.toFixed(3)); film.style.setProperty('--p', p.toFixed(3));
+      let on = 0;
+      ls.forEach((l, i) => {
+        if (!i) return;
+        const a = g + (i - 1) * (0.9 - g) / (n - 1), z = (0.9 - g) / (n - 1);
+        const v = Math.min(1, Math.max(0, (q - a) / (z * 0.7)));
+        l.style.setProperty('--r', v.toFixed(3)); if (v > 0.5) on = i;
+      });
+      film.querySelectorAll('[data-l].film-w,[data-l].film-c').forEach(e => e.classList.toggle('on', +e.dataset.l === on));
     };
     addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
     addEventListener('resize', run); run();

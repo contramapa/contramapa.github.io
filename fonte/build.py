@@ -690,6 +690,22 @@ BOOK_HTML = f'''<div class="book" id="book" hidden>
 </div>
 <script type="application/json" id="books">{BOOKS_JSON}</script>'''
 
+# Faixa de campo (pedido do Luiz, 2026-12-22): fotos e vídeos de campo de cada série numa faixa só, fundo escuro.
+# A caixa cresce até a tela toda e, rolando mais, a mídia do post seguinte entra por cima numa cortina; a do post mais
+# recente (PUB) fica por último e é a que sobra na tela. Série nova com campo: acrescente em FILM_L. 🎞️
+FILM_L = [
+    ('serie-circuito-inferior.html', '<video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem chegando."></video>',
+     'a uma hora', 'do centro', 'Campo · Zona Leste de São Paulo'),
+    (S2, '<img src="img/campo/garis-salvador.webp" srcset="img/campo/garis-salvador-s.webp 1080w, img/campo/garis-salvador.webp 2160w" sizes="100vw" loading="lazy" alt="Montagem com duas fotos de garis da Limpurb varrendo uma calçada cheia de papel em Salvador, repetidas em grade, em duotone verde.">',
+     'onde a varrição', 'não chega', 'Garis da Limpurb · Salvador, BA · Foto: Apollo Gustavo (@_aphotto), direção @apollo_gsc'),
+]
+FILM_L = sorted((l for l in FILM_L if not emb(l[0])), key=lambda l: PUB.get(l[0], ''))
+FILM = ('<section class="film" aria-label="Campo das séries" style="--n:%d">\n  <div class="film-pin">\n    <div class="film-box">%s</div>\n%s\n  </div>\n</section>' % (
+    len(FILM_L),
+    ''.join(f'<div class="film-l" data-l="{i}">{m}</div>' for i, (_, m, *_r) in enumerate(FILM_L)),
+    '\n'.join(f'    <p class="film-w film-w1" data-l="{i}" aria-hidden="true">{a}</p>\n    <p class="film-w film-w2" data-l="{i}" aria-hidden="true">{b}</p>\n    <p class="film-c lab" data-l="{i}">{c}</p>'
+              for i, (_, _m, a, b, c) in enumerate(FILM_L))))
+
 # ═════════ Início ═════════
 STRIP = [
     ('Raça', mimg('raca-negra', '35% 35%'), 'serie-circuito-inferior.html#raca-negra', 'w2'),
@@ -826,23 +842,7 @@ index = f'''<section class="hero">
   </div>
 </section>
 
-<section class="film" aria-label="Campo na Zona Leste">
-  <div class="film-pin">
-    <div class="film-box"><video src="video/campo-zl.mp4" poster="video/campo-zl.webp" muted loop playsinline preload="none" aria-label="Vídeo de campo: plataforma de trem na Zona Leste de São Paulo, com o trem vermelho chegando."></video></div>
-    <p class="film-w film-w1" aria-hidden="true">a uma hora</p>
-    <p class="film-w film-w2" aria-hidden="true">do centro</p>
-    <p class="film-c lab">Campo · Zona Leste de São Paulo</p>
-  </div>
-</section>
-
-<section class="film film-s2 c-verde" aria-label="Garis em Salvador">
-  <div class="film-pin">
-    <div class="film-box"><img src="img/campo/garis-salvador.webp" srcset="img/campo/garis-salvador-s.webp 1080w, img/campo/garis-salvador.webp 2160w" sizes="100vw" loading="lazy" alt="Montagem com duas fotos de garis da Limpurb varrendo uma calçada cheia de papel em Salvador, repetidas em grade, em duotone verde."></div>
-    <p class="film-w film-w1" aria-hidden="true">onde a varrição</p>
-    <p class="film-w film-w2" aria-hidden="true">não chega</p>
-    <p class="film-c lab">Garis da Limpurb · Salvador, BA · Foto: Apollo Gustavo (@_aphotto), direção @apollo_gsc</p>
-  </div>
-</section>
+{FILM}
 
 <section class="ix-wrap lg-wrap" id="indice">
   <div class="ix-head lg-head"><h2 class="huge2 rv"><button class="lg-volta lab" type="button" hidden>‹ Índice</button><span class="lg-ht">Índice</span><sup>({len(HOME_MAPS2)+len(HOME_MAPS)+len(OFICINAS):02d})</sup></h2><p class="lab rv">Primeiro o que já saiu, do mais recente ao mais antigo. Depois, o que vem logo mais. Toque numa série para abrir.</p></div>
