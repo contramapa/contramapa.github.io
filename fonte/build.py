@@ -273,7 +273,7 @@ def page(file, title, search, color, body, current=None, lb=False, js=(), css=()
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="top">
   <a class="brand" href="index.html"><i class="ns" aria-hidden="true"></i>contramapa</a>
-  <span class="clock lab" aria-hidden="true">Salvador · <b id="clock">--:--:--</b> (BRT)</span>
+  <span class="clock lab" aria-hidden="true">Salvador / São Paulo · <b id="clock">--:--:--</b> (BRT)</span>
   <nav class="nav" aria-label="Seções">{nav}</nav>
   <button class="tema-b" type="button" aria-pressed="false" aria-label="Versão preta" title="Versão preta"><i aria-hidden="true"></i></button>
   {redes_menu_html()}
@@ -832,6 +832,15 @@ index = f'''<section class="hero">
     <p class="film-w film-w1" aria-hidden="true">a uma hora</p>
     <p class="film-w film-w2" aria-hidden="true">do centro</p>
     <p class="film-c lab">Campo · Zona Leste de São Paulo</p>
+  </div>
+</section>
+
+<section class="film film-s2 c-verde" aria-label="Garis em Salvador">
+  <div class="film-pin">
+    <div class="film-box"><img src="img/campo/garis-salvador.webp" srcset="img/campo/garis-salvador-s.webp 1080w, img/campo/garis-salvador.webp 2160w" sizes="100vw" loading="lazy" alt="Montagem com duas fotos de garis da Limpurb varrendo uma calçada cheia de papel em Salvador, repetidas em grade, em duotone verde."></div>
+    <p class="film-w film-w1" aria-hidden="true">onde a varrição</p>
+    <p class="film-w film-w2" aria-hidden="true">não chega</p>
+    <p class="film-c lab">Garis da Limpurb · Salvador, BA · Foto: Apollo Gustavo (@_aphotto), direção @apollo_gsc</p>
   </div>
 </section>
 
