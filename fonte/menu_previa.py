@@ -29,11 +29,11 @@ QUAL = 62           # qualidade webp: cada miniatura fica entre 8 e 25 KB
 # Limpeza urbana parte 2 (14/01) e TCC parte 2 (13/05) não entram: são a Série 2 e a série do TCC.
 QUANDO = {
     'TCC: saneamento e racismo ambiental': '23/12',
-    'A questão regional do Acre': '27/12',
+    'A questão regional do Acre': '01/04',
     'De Itaquera à cidade': '28/01',
     'Taboão da Serra': 'março',
     'Maricá nas bordas da metrópole': 'março',
-    'Bacia do Tocantins-Araguaia': '01/04',
+    'Bacia do Tocantins-Araguaia': '27/12',
     'São Vicente': 'abril',
 }
 PROXIMAS = list(QUANDO)
@@ -46,6 +46,7 @@ EM_PREP = [
     (5, 'De Itaquera à cidade', '28/01'),
     (6, 'Taboão da Serra', 'março'),
     (7, 'Maricá nas bordas da metrópole', 'março'),
+    (4, 'A questão regional do Acre', '01/04'),
     (9, 'São Vicente', 'abril'),
     (3, 'TCC: saneamento e racismo ambiental, parte 2', '13/05'),
 ]
