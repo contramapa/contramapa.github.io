@@ -72,6 +72,15 @@ PUB_S1 = [
     dict(nome='LinkedIn', tipo='Post', quando='a partir de 10/12', url='https://www.linkedin.com/company/145582948/', post=None),
     dict(nome='Pinterest', tipo='Pins', quando='a partir de 10/12', url='https://br.pinterest.com/contramapaa/', post=None),
 ]
+# Série 2 (limpeza urbana, parte 1): acrescente as outras redes quando saírem. 🧹
+PUB_S2 = [
+    dict(nome='Instagram', tipo='Carrossel', quando='21/12/2026, 20h40', url=IG, post=None,
+         texto='O post de origem: mapas, gráficos, fotos e fragmentos de texto num carrossel só.'),
+    dict(nome='Substack', tipo='Ensaio', quando='21/12/2026', url='https://contramapa.substack.com/',
+         post='https://contramapa.substack.com/p/onde-a-varricao-nao-chega'),
+    dict(nome='LinkedIn', tipo='Documento', quando='21/12/2026', url='https://www.linkedin.com/company/145582948/',
+         post='https://www.linkedin.com/feed/update/urn:li:ugcPost:7540938255219929088'),
+]
 
 
 def _pub_link(p):
@@ -133,7 +142,7 @@ def pasta_html(resto, card, hid):
             f'<ul class="pubs">{"".join(card(p) for p in resto)}</ul></div></div>')
 
 
-def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
+def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t', cor='azul', bento=True):
     """Bloco "Onde foi publicado": o primeiro lugar (Instagram) em destaque, os demais iguais entre si. 📍"""
     d, resto = pubs[0], pubs[1:]
     ver = 'Ver o post no' if d.get('post') else 'Ver no'
@@ -149,9 +158,12 @@ def onde_html(pubs, img, titulo, lede, serie_href=None, hid='onde-t'):
                 + (f'<span class="pub-q lab">{quando}</span>' if quando else '')
                 + f'<span class="pub-c"><span class="pub-n">{p["nome"]}</span>{det}'
                 f'<span class="pub-go" aria-hidden="true">↗</span></span></a></li>')
-    return f'''<section class="onde c-azul" aria-labelledby="{hid}">
+    # a colagem (bento) é da Série 1; as outras séries mostram uma imagem só 🖼️
+    mosaico = (f'<div class="novo-m bento rv" role="group" aria-label="Colagem da série: em cada cartão, ver o item na página da série ou o post no Instagram">{bento_html(_pub_link(d), "Ver o post" if d.get("post") else "Ver no Instagram")}</div>'
+               if bento else f'<a class="novo-m rv" style="align-self:start" href="{_pub_link(pubs[1] if len(pubs) > 1 else d)}" target="_blank" rel="noopener"><img src="{img}" alt="" loading="lazy"></a>')
+    return f'''<section class="onde c-{cor}" aria-labelledby="{hid}">
   <div class="novo">
-    <div class="novo-m bento rv" role="group" aria-label="Colagem da série: em cada cartão, ver o item na página da série ou o post no Instagram">{bento_html(_pub_link(d), 'Ver o post' if d.get('post') else 'Ver no Instagram')}</div>
+    {mosaico}
     <div class="novo-x">
       <p class="lab novo-k rv"><i class="ns" aria-hidden="true"></i>Onde foi publicado · {d['nome']} · {d['quando']}</p>
       <h2 class="novo-t rv" id="{hid}">{titulo}</h2>
@@ -656,7 +668,7 @@ def assine_html():
         acao = f'<a class="pill-a" href="{SUBSTACK_PERFIL}">Assinar no Substack</a>'
     return f'''<section class="assine rv" aria-labelledby="as-t">
   <div><p class="lab">Por e-mail</p><h2 id="as-t">Os mapas chegam por e-mail</h2></div>
-  <div><p>Cada série vai ganhar um texto mais longo no Substack, com o que não coube no carrossel: o método, as dúvidas, o que o campo mostrou. O primeiro, sobre o circuito inferior da Zona Leste, já está lá.</p>
+  <div><p>Cada série vai ganhar um texto mais longo no Substack, com o que não coube no carrossel: o método, as dúvidas, o que o campo mostrou. Já estão lá o do circuito inferior da Zona Leste e o da varrição de ruas.</p>
   <div class="as-a">{acao}<a class="as-rss lab" href="feed.xml">Prefere leitor de feed? Assine o RSS</a></div></div>
 </section>'''
 
@@ -964,6 +976,8 @@ ed2 = ''.join(f'<figure class="ed-fig{emb_cls(S2)}" id="{mid}"{emb_at(S2)} data-
               for i, (mid, t, k) in enumerate(PL2))
 aviso2 = (f'<p class="emb-aviso rv"{emb_at(S2)}><b><i aria-hidden="true"></i>{emb(S2)[1]}</b>'
           '<span>Esta série sai nas redes na data acima. Até lá, mapas, gráficos e leituras ficam desfocados; no horário, a página se abre sozinha.</span></p>') if emb(S2) else ''
+ONDE_S2 = onde_html(PUB_S2, 'img/og/serie-limpeza-urbana.jpg', 'Onde esta série foi publicada',
+    'O carrossel no Instagram é a origem do post. No Substack, o ensaio traz a leitura completa, com o método e as perguntas para a parte 2.', hid='onde-s2', cor='verde', bento=False) if not emb(S2) else ''
 serie2 = f'''<section class="phead">
   <p class="lab kick rv">Série 2 · Dinâmicas sociodemográficas da limpeza urbana · parte 1 de 2</p>
   <h1 class="huge-s rv"><span class="o-ns">O</span>nde a varrição não chega</h1>
@@ -975,6 +989,8 @@ serie2 = f'''<section class="phead">
   </dl>
   {aviso2}
 </section>
+
+{ONDE_S2}
 
 <section class="ed{emb_cls(S2)}"{emb_at(S2)} aria-label="Pranchas">
   <div class="ed-side ed-l"><div class="ed-stick"><p class="lab" id="ed-k">{PL2[0][2]}</p><h2 id="ed-t">{PL2[0][1]}</h2></div></div>
@@ -1017,7 +1033,9 @@ serie2 = f'''<section class="phead">
     <li>ANJOS, Luiz Felipe dos. As dinâmicas sociodemográficas e a limpeza urbana no município de São Paulo. Relatório final de iniciação científica, UFABC, 2023. Orientação: Thais Tartalha do Nascimento Lombardi.</li>
     <li>PREFEITURA DE SÃO PAULO. SELIMP/AMLURB. Frequência de varrição manual por logradouro, 2021. Logradouros: Centro de Estudos da Metrópole (CEM), 2020.</li>
     <li>PEREIRA, Rafael H. M. et al. Projeto Acesso a Oportunidades. Brasília: Ipea, 2022 (dados de 2019, com população do Censo 2010).</li>
+    <li>HOGAN, Daniel Joseph. Mobilidade populacional, sustentabilidade ambiental e vulnerabilidade social. <i>Revista Brasileira de Estudos de População</i>, v. 22, n. 2, p. 323 a 338, 2005.</li>
     <li>SANTOS, Milton. <i>A natureza do espaço: técnica e tempo, razão e emoção</i>. 4. ed. São Paulo: Edusp, 2006.</li>
+    <li>ANJOS, Luiz Felipe dos. Onde a varrição não chega. <i>contramapa</i>, Substack, 21 dez. 2026. <a href="https://contramapa.substack.com/p/onde-a-varricao-nao-chega">Ensaio completo</a></li>
   </ol>
   <p class="note">Sem varrição: rua que não consta no plano de varrição da Prefeitura; sem registro no plano, entende-se que não há varrição programada. Sem vias expressas, acessos, viadutos, túneis, pontes e rodovias, que não recebem varrição manual. Mapas, gráficos e texto: <span class="sig">lu(i)z dosanjos</span>.</p>
 </section>''' + assine_html()
