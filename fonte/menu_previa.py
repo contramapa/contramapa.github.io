@@ -33,7 +33,7 @@ QUANDO = {
     'De Itaquera à cidade': '28/01',
     'Taboão da Serra': 'março',
     'Maricá nas bordas da metrópole': 'março',
-    'A questão regional do Acre': '01/04',
+    'A questão regional do Acre': 'abril',
     'São Vicente': 'abril',
 }
 PROXIMAS = list(QUANDO)
@@ -46,7 +46,7 @@ EM_PREP = [
     (5, 'De Itaquera à cidade', '28/01'),
     (6, 'Taboão da Serra', 'março'),
     (7, 'Maricá nas bordas da metrópole', 'março'),
-    (4, 'A questão regional do Acre', '01/04'),
+    (4, 'A questão regional do Acre', 'abril'),
     (9, 'São Vicente', 'abril'),
     (3, 'TCC: saneamento e racismo ambiental, parte 2', '13/05'),
 ]
