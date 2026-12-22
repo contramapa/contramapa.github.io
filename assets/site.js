@@ -3,7 +3,7 @@
 const POSTS_COR = [
   ['2026-12-10T19:20:00-03:00', 'azul'],          // circuito inferior
   ['2026-12-21T19:00:00-03:00', 'verde'],         // limpeza urbana, parte 1 (adiada pelo Luiz para 21/12 19h)
-  ['2026-12-23T19:20:00-03:00', 'vermelho'],      // TCC, parte 1 (adiada para 23/12)
+  ['2026-12-23T19:20:00-03:00', 'vermelho'],      // TCC, post único (adiado para 23/12)
   ['2027-01-07T19:20:00-03:00', 'laranja'],       // Bacia do Tocantins-Araguaia, OPMMR (no lugar do Acre; nada na virada do ano)
   ['2027-01-14T19:20:00-03:00', 'amarelo-verde'], // limpeza urbana, parte 2
 ];

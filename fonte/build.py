@@ -904,7 +904,7 @@ series = head('Pesquisas', 'Séries', 'Cada pesquisa vira uma série: mapas, fot
 <section class="ix-wrap">
   <div class="ix">{ix_row(1, '2021 a 2022 · UFABC', f'{len(MAPS)} mapas', 'Circuito inferior', mimg('raca-negra'), 'serie-circuito-inferior.html')}{ix_row(2, '2022 a 2023 · UFABC', '2 mapas · 3 gráficos', 'Limpeza urbana', mimg('varricao-zl2'), S2)}</div>
   <div class="soon rv"><p class="lab">Em preparação</p><ul>{''.join(f'<li><span class="lab">{n:02d}</span>{t} <span class="lab">· {q}</span></li>' for n, t, q in menu_previa.EM_PREP)}</ul>
-  <p class="note">Na ordem do calendário de posts. O número é o da série: as partes 2 voltam às séries já abertas. Datas de janeiro em diante ainda podem mudar.</p></div>
+  <p class="note">Na ordem do calendário de posts. O número é o da série: a parte 2 da limpeza urbana volta à Série 2. Datas de janeiro em diante ainda podem mudar.</p></div>
 </section>'''
 page('series.html', 'Séries · contramapa', 'Lista das séries cartográficas do site em formato de índice editorial, com uma série publicada e a lista das próximas.', 'amarelo', series)
 
