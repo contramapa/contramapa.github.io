@@ -383,8 +383,8 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
 
 /* vídeo de campo: a caixa cresce até a tela toda e as palavras deslizam */
 {
-  const film = document.querySelector('.film');
-  if (film && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  /* vale para cada faixa .film da página (vídeo do trem e foto dos garis) */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.film').forEach(film => {
     const box = film.querySelector('.film-box');
     const run = () => {
       const r = film.getBoundingClientRect();
@@ -393,7 +393,7 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     };
     addEventListener('scroll', () => requestAnimationFrame(run), { passive: true });
     addEventListener('resize', run); run();
-  }
+  });
   /* vídeos só baixam e tocam quando chegam perto da tela (preload="none" no HTML).
      Com movimento reduzido, fica o pôster e aparecem os controles para tocar à mão. */
   const semMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
