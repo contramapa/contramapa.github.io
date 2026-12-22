@@ -146,7 +146,7 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
   /* filtros por etiqueta: botões com data-f, itens com data-t="a b c" */
   document.querySelectorAll('.chips').forEach(group => {
     const target = document.getElementById(group.dataset.for);
-    const btns = [...group.querySelectorAll('button')];
+    const btns = [...group.querySelectorAll('button[data-f]')];  /* só os filtros: Lista e Álbum ficam de fora */
     const count = group.dataset.count ? document.getElementById(group.dataset.count) : null;
     /* busca por texto (sem acento, sem maiúscula) e filtro no endereço (?filtro=raca), para mandar o link já filtrado 🔎 */
     const busca = group.querySelector('input[type=search]');
@@ -386,16 +386,20 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
   /* vale para cada faixa .film da página (vídeo do trem e foto dos garis) */
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.film').forEach(film => {
     const box = film.querySelector('.film-box');
+    const faixaUnica = matchMedia('(max-width: 900px)');
     const ls = [...film.querySelectorAll('.film-l')], n = ls.length;
     /* 1ª parte da rolagem: a caixa cresce; depois, cada mídia seguinte abre por cima (a mais recente fica) */
     const run = () => {
       const r = film.getBoundingClientRect();
-      const q = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-      const g = n > 1 ? 0.4 : 0.8, p = Math.min(1, q / g);
+      /* no celular a faixa tem uma tela só e mostra a mídia mais recente: o avanço vem da entrada na tela,
+         e as palavras e o crédito são sempre os dessa mídia */
+      const uma = faixaUnica.matches;
+      const q = Math.min(1, Math.max(0, uma ? 1 - r.top / innerHeight : -r.top / (r.height - innerHeight)));
+      const g = n > 1 && !uma ? 0.4 : 0.8, p = Math.min(1, q / g);
       box.style.setProperty('--p', p.toFixed(3)); film.style.setProperty('--p', p.toFixed(3));
-      let on = 0;
+      let on = uma ? n - 1 : 0;
       ls.forEach((l, i) => {
-        if (!i) return;
+        if (!i || uma) return;
         const a = g + (i - 1) * (0.9 - g) / (n - 1), z = (0.9 - g) / (n - 1);
         const v = Math.min(1, Math.max(0, (q - a) / (z * 0.7)));
         l.style.setProperty('--r', v.toFixed(3)); if (v > 0.5) on = i;

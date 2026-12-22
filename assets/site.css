@@ -1175,3 +1175,34 @@ main:focus{outline:none}
 .oc-b:disabled{opacity:.35;cursor:default}
 .oc-n{color:var(--mute);min-width:9ch;text-align:center}
 @media (prefers-reduced-motion:reduce){.oc-s{transition:none}}
+
+/* ───────── revisão com a taste-skill (2026-12-22) 🔎 ───────── */
+/* a série fora de cena no carrossel fica 60px à direita: sem o corte, a página inteira alargava e o cabeçalho
+   do celular saía da tela */
+.onde-car{overflow-x:clip}
+/* lista e álbum em Mapas: o display do .album vencia o atributo hidden e as duas vistas apareciam juntas */
+.vista[hidden]{display:none}
+/* palavra com o Ananse no meio não quebra */
+.nw{white-space:nowrap}
+/* palavras sobre a faixa de campo: cor chapada e sombreado só atrás delas, para ler em qualquer foto */
+.film-w{mix-blend-mode:normal;color:#F7F6F3}
+.film-box::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--p);
+  background:linear-gradient(180deg,rgba(14,14,13,.62),rgba(14,14,13,.5) 26%,transparent 46%,transparent 54%,rgba(14,14,13,.55) 76%,rgba(14,14,13,.72))}
+@media (max-width:900px){
+  .film-w{font-size:clamp(36px,12.4vw,92px)}
+  .film-w1{transform:translateX(calc(-40vw + 40vw*var(--p,0) + var(--pad)))}
+  .film-w2{transform:translateX(calc(40vw - 40vw*var(--p,0) - var(--pad)))}
+}
+@media (prefers-reduced-motion:reduce){.film-c[data-l]:last-of-type{opacity:1;position:static;margin-top:12px}.film-box::after{content:none}
+  .dc,.dc>span:first-child{max-width:100%}.depth-pin{overflow-x:clip}}
+/* selo "logo mais" no bloco de 65px das oficinas: duas linhas inteiras, sem o ponto */
+@media (max-width:900px){
+  .of.emb .emb-selo{padding:6px 4px;letter-spacing:0}
+  .of.emb .emb-selo i{display:none}
+  .of.emb .emb-t span{overflow-wrap:normal}
+  .og-h{flex-wrap:wrap}
+}
+/* área de toque: marca, menu e links do rodapé com pelo menos 24px de altura */
+.brand,.nav a{padding-block:6px}
+.foot-row a{display:inline-block;padding-block:5px}
+@media (max-width:900px){.nav a{padding-block:10px}}
