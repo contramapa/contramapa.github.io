@@ -787,6 +787,22 @@ colagem = ''.join(f'<a class="cx rv" href="{h}" style="--ch:{a}%;--c:var(--{c})"
 ONDE_HOME = onde_html(PUB_S1, 'img/serie1-destaque.webp', 'O que a economia urbana esconde, a Zona Leste expõe',
     'Série 1. Mapas, campo e anotações sobre periferização, economia urbana e relações raciais na Zona Leste de São Paulo. O que fica a uma hora de distância de quem mora ali?',
     serie_href='serie-circuito-inferior.html', hid='novo-t')
+# Carrossel de séries no "Onde foi publicado" do início (pedido do Luiz, 2026-12-22): abre no post mais recente (PUB)
+# e as setas passam para os antigos. Série nova: acrescente a dupla (página, bloco) em ONDE_L. 🎠
+ONDE_L = [('serie-circuito-inferior.html', ONDE_HOME),
+          (S2, onde_html(PUB_S2, 'img/og/serie-limpeza-urbana.jpg', 'Onde a varrição não chega',
+              'Série 2. Mapas e gráficos sobre a varrição de ruas num recorte da Zona Leste e na Zona Oeste de São Paulo, cruzada com quem mora em cada rua.',
+              serie_href=S2, hid='novo-t2', cor='verde', bento=False))]
+ONDE_L = sorted((o for o in ONDE_L if not emb(o[0])), key=lambda o: PUB.get(o[0], ''), reverse=True)
+def _oc_nome(h):
+    return {'serie-circuito-inferior.html': 'Série 1', S2: 'Série 2'}.get(h, '')
+ONDE_HOME = ONDE_L[0][1] if len(ONDE_L) == 1 else (
+    '<div class="onde-car" data-oc>\n<div class="oc-track">'
+    + ''.join(f'<div class="oc-s{" on" if i == 0 else ""}" data-i="{i}" data-nome="{_oc_nome(h)}"{"" if i == 0 else " inert"}>{b}</div>' for i, (h, b) in enumerate(ONDE_L))
+    + '</div>\n<div class="oc-nav" role="group" aria-label="Séries publicadas">'
+    '<button class="oc-b" type="button" data-d="-1" aria-label="Post mais recente" disabled>‹ <span>Mais recente</span></button>'
+    f'<span class="oc-n lab" aria-live="polite">1 / {len(ONDE_L)} · {_oc_nome(ONDE_L[0][0])}</span>'
+    '<button class="oc-b" type="button" data-d="1" aria-label="Post anterior"><span>Anterior</span> ›</button></div>\n</div>')
 # ───────── Séries em fila (início): números grandes em linha; o ativo abre ao lado (ref. pin "Evrone Website", Behance, pedido do Luiz 2026-12-11) 🔢 ─────────
 # Publicadas primeiro (com link), depois as próximas (NEXT), em cinza e sem link. Série 2 respeita o embargo (fonte/embargo.py). ⏳
 def series_fila_html():

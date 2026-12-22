@@ -856,3 +856,23 @@ const embAtivo = el => { if (!el) return false; if (!el.dataset.ate) return el.c
     });
   }
 }
+
+/* Carrossel de séries do "Onde foi publicado" (início): setas, teclado (← →) e deslize no celular 🎠 */
+(() => {
+  document.querySelectorAll('[data-oc]').forEach(oc => {
+    const ss = [...oc.querySelectorAll('.oc-s')], bs = oc.querySelectorAll('.oc-b'), n = oc.querySelector('.oc-n');
+    let i = 0;
+    const vai = d => {
+      const j = Math.min(ss.length - 1, Math.max(0, i + d)); if (j === i) return;
+      ss.forEach((s, k) => { s.style.setProperty('--dx', (k < j ? -60 : 60) + 'px'); s.classList.toggle('on', k === j); s.inert = k !== j; });
+      i = j; bs[0].disabled = i === 0; bs[1].disabled = i === ss.length - 1;
+      n.textContent = `${i + 1} / ${ss.length} · ${ss[i].dataset.nome}`;
+      dispatchEvent(new Event('resize'));
+    };
+    bs.forEach(b => b.addEventListener('click', () => vai(+b.dataset.d)));
+    oc.addEventListener('keydown', e => { if (e.key === 'ArrowRight') vai(1); if (e.key === 'ArrowLeft') vai(-1); });
+    let x0 = null;
+    oc.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    oc.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) vai(dx < 0 ? 1 : -1); x0 = null; });
+  });
+})();
