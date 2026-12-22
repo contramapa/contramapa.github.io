@@ -41,12 +41,11 @@ PROXIMAS = list(QUANDO)
 # das séries já abertas. (número da série, título, quando). Dia exato só onde o Luiz confirmou; o resto, só o mês. 🗓️
 EM_PREP = [
     (3, 'TCC: saneamento e racismo ambiental, parte 1', '23/12'),
-    (4, 'A questão regional do Acre', '27/12'),
+    (8, 'Bacia do Tocantins-Araguaia', '27/12'),
     (2, 'Limpeza urbana, parte 2: a cidade inteira', 'janeiro'),
     (5, 'De Itaquera à cidade', '28/01'),
     (6, 'Taboão da Serra', 'março'),
     (7, 'Maricá nas bordas da metrópole', 'março'),
-    (8, 'Bacia do Tocantins-Araguaia', '01/04'),
     (9, 'São Vicente', 'abril'),
     (3, 'TCC: saneamento e racismo ambiental, parte 2', '13/05'),
 ]
