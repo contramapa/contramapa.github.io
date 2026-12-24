@@ -26,11 +26,11 @@ QUAL = 62           # qualidade webp: cada miniatura fica entre 8 e 25 KB
 
 # Próximas séries, na ordem do calendário de posts (também usadas na página Séries, em build.py: NEXT = PROXIMAS) 🗓️
 # QUANDO: dia já definido pelo Luiz ou só o mês previsto. Mudou o calendário (PLANO do artefato), mude aqui também.
-# Limpeza urbana parte 2 (14/01) e TCC parte 2 (13/05) não entram: são a Série 2 e a série do TCC.
+# Limpeza urbana parte 2 (janeiro) não entra: é a Série 2, já aberta.
 QUANDO = {
-    'TCC: saneamento e racismo ambiental': '23/12',
-    'Bacia do Tocantins-Araguaia': '07/01',
-    'De Itaquera à cidade': '28/01',
+    'De Itaquera à cidade': '29/12',
+    'TCC: saneamento e racismo ambiental': 'janeiro',
+    'Bacia do Tocantins-Araguaia': 'janeiro',
     'Taboão da Serra': 'março',
     'Maricá nas bordas da metrópole': 'março',
     'A questão regional do Acre': '01/04',
@@ -40,15 +40,14 @@ PROXIMAS = list(QUANDO)
 # Lista "Em preparação" da página Séries (Luiz, 2026-12-22): os próximos posts na ordem do calendário, com as partes 2
 # das séries já abertas. (número da série, título, quando). Dia exato só onde o Luiz confirmou; o resto, só o mês. 🗓️
 EM_PREP = [
-    (3, 'TCC: saneamento e racismo ambiental, parte 1', '23/12'),
-    (8, 'Bacia do Tocantins-Araguaia', '07/01'),
+    (5, 'De Itaquera à cidade', '29/12'),
+    (3, 'TCC: saneamento e racismo ambiental', 'janeiro'),
     (2, 'Limpeza urbana, parte 2: a cidade inteira', 'janeiro'),
-    (5, 'De Itaquera à cidade', '28/01'),
+    (8, 'Bacia do Tocantins-Araguaia', 'janeiro'),
     (6, 'Taboão da Serra', 'março'),
     (7, 'Maricá nas bordas da metrópole', 'março'),
     (4, 'A questão regional do Acre', '01/04'),
     (9, 'São Vicente', 'abril'),
-    (3, 'TCC: saneamento e racismo ambiental, parte 2', '13/05'),
 ]
 
 # Quadro: rótulo do alto, título, linha de baixo, destino, cor, imagens (caminho em img/, sem .webp),
