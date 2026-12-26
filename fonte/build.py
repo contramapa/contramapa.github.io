@@ -200,7 +200,7 @@ OG = {  # arquivo: (descrição, imagem em img/og/)
     'serie-circuito-inferior.html': ('Série 1: 11 mapas sobre raça, empregos e acesso por transporte na Zona Leste de São Paulo, com leituras, comparador e referências.', 'serie-circuito-inferior.jpg'),
     'serie-limpeza-urbana.html': ('Série 2, parte 1: onde a varrição de ruas não chega num recorte da Zona Leste e como isso se compara à Zona Oeste de São Paulo.', 'serie-limpeza-urbana.jpg'),
     'oficinas.html': ('Oficinas de planejamento territorial e de prática territorial: diagnósticos, mapas, policy brief e materiais pedagógicos (UFABC e UFBA).', 'contramapa.jpg'),
-    'reflexoes.html': ('Ensaios curtos que acompanham os mapas: o que o mapa mostra, e o que ele deixa de fora.', 'contramapa.jpg'),
+    'reflexoes.html': ('Ensaios que acompanham os mapas: o que o mapa mostra, e o que ele deixa de fora.', 'contramapa.jpg'),
     'sobre.html': ('Luiz Felipe dos Anjos: planejamento territorial, geoprocessamento, estudos territoriais e relações raciais.', 'contramapa.jpg'),
 }
 
@@ -1153,19 +1153,28 @@ oficinas = head('Ensino e prática', 'Oficinas', 'Diagnósticos, mapas, policy b
 page('oficinas.html', 'Oficinas · contramapa', 'Lista editorial de oficinas de planejamento territorial e de componentes de ensino, cada uma com um bloco de cor e código, período, território, instituição e resumo, filtrável por instituição.', 'laranja', oficinas, lb=True)
 
 # ═════════ Reflexões ═════════
-reflexoes = head('Ensaios', 'Reflexões', 'Textos curtos que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.') + f'''
+# Ensaios publicados no Substack, do mais recente ao mais antigo. Ensaio novo: acrescente uma linha no topo
+# (data, título, texto, endereço no Substack, id do mapa da miniatura, página da série). ✍️
+ENSAIOS = [
+    ('21/12/2026', 'Onde a varrição não chega',
+     'No plano de varrição da Prefeitura de São Paulo, em 2021, 10,2% das ruas de um recorte da Zona Leste ficavam sem varrição programada. Na Zona Oeste, eram 5,9%. O ensaio pergunta quem mora perto dessas ruas.',
+     'https://contramapa.substack.com/p/onde-a-varricao-nao-chega', 'varricao-zl2', S2),
+    ('14/12/2026', 'O que a economia urbana esconde, a Zona Leste expõe',
+     'Milton Santos chamou de circuito inferior a economia que a cidade faz com pouco capital e muito trabalho. O ensaio parte desse conceito para ler a Zona Leste de São Paulo: a raça de quem mora ali e o tempo que se leva até o emprego.',
+     'https://contramapa.substack.com/p/o-que-a-economia-urbana-esconde-a', 'raca-negra', 'serie-circuito-inferior.html'),
+]
+ens = ''.join(
+    f'<article class="of en rv"><a class="en-i" href="{url}" tabindex="-1" aria-hidden="true">{mimg(mid)}</a>'
+    f'<div class="of-a"><p class="lab">Ensaio · {quando}</p><h2><a href="{url}">{tit}</a></h2></div>'
+    f'<div class="of-b"><p>{txt}</p><p class="en-l"><a class="pill-a" href="{url}">Ler no Substack</a><a class="lab" href="{serie}">Ver os mapas da série</a></p></div></article>'
+    for quando, tit, txt, url, mid, serie in ENSAIOS)
+reflexoes = head('Ensaios', 'Reflexões', 'Ensaios que acompanham os mapas. Técnicos e autorais ao mesmo tempo: o que o mapa mostra, e o que ele deixa de fora.', len(ENSAIOS)) + f'''
 <section class="ix-wrap">
-  <div class="soon rv"><p class="lab">Primeiro ensaio logo mais</p>
-  <p class="big-quote">Os textos saem primeiro no Instagram, às quintas, 19h20, e ficam arquivados aqui.</p>
-  <p class="mute">Enquanto isso, acompanhe em <a href="{IG}">{IG_AT}</a>.</p></div>
-  <div class="cal">
-    <div class="rv"><p class="lab">01 · Mapa</p><p>A prancha principal, com fonte e legenda.</p></div>
-    <div class="rv"><p class="lab">02 · Texto</p><p>Um ensaio curto, de leitura em cinco minutos.</p></div>
-    <div class="rv"><p class="lab">03 · Campo</p><p>Fotos, vídeo ou páginas do caderno de campo.</p></div>
-    <div class="rv"><p class="lab">04 · Série</p><p>Link para a pesquisa completa de onde o mapa veio.</p></div>
-  </div>
+  <div class="soon en-ab rv"><p class="big-quote">Cada série de mapas ganha um ensaio, publicado no Substack.</p>
+  <p>É lá que entra o que não coube no carrossel: o método, as dúvidas, o que o campo mostrou. <a href="{SUBSTACK_PERFIL}">Assine para receber os próximos por e-mail</a>.</p></div>
+  <div class="ofs ens">{ens}</div>
 </section>'''
-page('reflexoes.html', 'Reflexões · contramapa', 'Seção de ensaios curtos que acompanham os mapas, ainda sem textos publicados, com um aviso do primeiro ensaio e o formato de cada publicação.', 'roxo', reflexoes)
+page('reflexoes.html', 'Reflexões · contramapa', 'Ensaios do contramapa publicados no Substack, um para cada série de mapas, com link para o texto completo e para os mapas da série.', 'roxo', reflexoes)
 
 # ═════════ Sobre (linha do tempo da formação) ═════════
 TL = [  # ano (2 dígitos), texto, detalhe, mídia opcional
