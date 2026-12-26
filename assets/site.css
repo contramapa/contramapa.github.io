@@ -182,9 +182,16 @@ main{padding-top:58px}
 .tag{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font:500 12px/1 var(--lab);text-transform:uppercase;letter-spacing:.04em}
 
 /* ── reflexões ── */
-.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
-.cal>div{background:var(--paper);border-radius:var(--r);padding:20px}
-.cal .lab{color:var(--mute)}
+.en-ab .big-quote{margin-bottom:20px}
+.en-ab p:last-child{max-width:60ch}
+.ens{margin-top:40px}
+.en-i{display:block;aspect-ratio:1;border-radius:10px;overflow:hidden}
+.en-i img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.7);transform-origin:8% 55%}
+.en h2{font-size:clamp(23px,2.4vw,34px);line-height:1.15;margin:6px 0 8px}
+.en h2 a{color:inherit;text-decoration:none}
+.en h2 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.en .en-l{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:18px}
+.en-l .lab{padding:10px 0;color:var(--ink)}
 
 /* ── sobre: bio + linha do tempo ── */
 .bio{display:grid;grid-template-columns:2fr 1fr;gap:clamp(24px,5vw,80px);padding:clamp(50px,8vh,90px) var(--pad)}
@@ -251,7 +258,6 @@ a:focus-visible,button:focus-visible,.plate:focus-visible{outline:2px solid var(
   .read-a h2,.read-b,.read-a .num{grid-column:1;grid-row:auto}
   .of{grid-template-columns:80px 1fr}
   .of-b{grid-column:1/-1}
-  .cal{grid-template-columns:1fr 1fr}
   .bio{grid-template-columns:1fr}
   .tl-grid{grid-template-columns:auto 1fr;padding-right:var(--pad)}
   .tl-c span,.tl-y{font-size:clamp(64px,20vw,120px)}
