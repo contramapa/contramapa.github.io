@@ -186,7 +186,7 @@ main{padding-top:58px}
 .en-ab p:last-child{max-width:60ch}
 .ens{margin-top:40px}
 .en-i{display:block;aspect-ratio:1;border-radius:10px;overflow:hidden}
-.en-i img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.7);transform-origin:8% 55%}
+.en-i img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.85);transform-origin:15% 55%}
 .en h2{font-size:clamp(23px,2.4vw,34px);line-height:1.15;margin:6px 0 8px}
 .en h2 a{color:inherit;text-decoration:none}
 .en h2 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
